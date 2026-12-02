@@ -1,9 +1,9 @@
 // =============================================================
 //  Veri katmanı: Firebase (gerçek) veya DEMO (tarayıcı içi)
 // =============================================================
-import { FIREBASE_CONFIG, TEACHER_EMAILS, STUDENT_DOMAIN, DEMO } from "./config.js?v=34";
-import { DEFAULT_SETTINGS } from "./defaults.js?v=34";
-import { SEED_ASSIGNMENTS, SEED_WORDSETS } from "./seed.js?v=34";
+import { FIREBASE_CONFIG, TEACHER_EMAILS, STUDENT_DOMAIN, DEMO } from "./config.js?v=35";
+import { DEFAULT_SETTINGS } from "./defaults.js?v=35";
+import { SEED_ASSIGNMENTS, SEED_WORDSETS } from "./seed.js?v=35";
 
 const PIN_PREFIX = "ewbh-";            // Firebase en az 6 karakter istiyor
 const TR = { "İ": "i", "I": "i", "ı": "i", "Ç": "c", "ç": "c", "Ğ": "g", "ğ": "g", "Ö": "o", "ö": "o", "Ş": "s", "ş": "s", "Ü": "u", "ü": "u" };
@@ -83,6 +83,7 @@ function demoBackend() {
       setSession({ role: "student", uid: st.uid });
     },
     async teacherLogin(email) { setSession({ role: "teacher", email }); },
+    async resetPassword() { },
     async listTeachers() { return Object.values(load().teachers || {}); },
     async saveTeacher(t) { const d = load(); d.teachers = d.teachers || {}; d.teachers[t.email] = t; save(d); },
     async deleteTeacher(email) { const d = load(); delete (d.teachers || {})[email]; save(d); },
@@ -197,6 +198,7 @@ async function firebaseBackend() {
       await A.signInWithEmailAndPassword(auth, studentEmail(grade, section, no), PIN_PREFIX + pin);
     },
     async teacherLogin(email, pw) { await A.signInWithEmailAndPassword(auth, email.trim().toLowerCase(), pw); },
+    async resetPassword(email) { auth.languageCode = "tr"; await A.sendPasswordResetEmail(auth, email.trim().toLowerCase()); },
     async teacherSignup(email, pw) { await A.createUserWithEmailAndPassword(auth, email.trim().toLowerCase(), pw); },
     async listTeachers() { return all(collection(db, "teachers")); },
     async saveTeacher(t) { await setDoc(doc(db, "teachers", t.email), t); },

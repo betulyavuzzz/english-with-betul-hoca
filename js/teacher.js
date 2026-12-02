@@ -1,16 +1,16 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=34";
-import { SITE } from "./config.js?v=34";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=34";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=34";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=34";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints } from "./player.js?v=34";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=34";
-import { SEED_WORDSETS } from "./seed.js?v=34";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=34";
-import { computeBadges, computeStats } from "./badges.js?v=34";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic } from "./fun.js?v=34";
-import { petSVG } from "./petart.js?v=34";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=34";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=35";
+import { SITE } from "./config.js?v=35";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=35";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=35";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=35";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints } from "./player.js?v=35";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=35";
+import { SEED_WORDSETS } from "./seed.js?v=35";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=35";
+import { computeBadges, computeStats } from "./badges.js?v=35";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic } from "./fun.js?v=35";
+import { petSVG } from "./petart.js?v=35";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=35";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -69,8 +69,15 @@ function login(notTeacher) {
       <div class="err" id="terr">${notTeacher ? "Bu e-posta öğretmen olarak tanımlı değil. Yöneticiden (Betül Hoca) eklenmesini isteyin." : ""}</div>
       <button class="btn gold block lg" id="tb">Giriş yap</button>
       <p class="small center" style="margin:14px 0 0"><a href="#" id="sw">İlk kez mi giriyorsunuz? Hesap oluşturun</a></p>
+      <p class="small center" style="margin:8px 0 0"><a href="#" id="fg">🔑 Şifremi unuttum</a></p>
     </form></div>`;
   $("#sw").onclick = (e) => { e.preventDefault(); signup = !signup; $("#tb").textContent = signup ? "Hesap oluştur" : "Giriş yap"; $("#sw").textContent = signup ? "Hesabım var, giriş yap" : "İlk kez mi giriyorsunuz? Hesap oluşturun"; };
+  $("#fg").onclick = async (e) => {
+    e.preventDefault(); const em = $("#em").value.trim();
+    if (!em) { $("#terr").textContent = "Önce e-posta adresinizi yazın, sonra “Şifremi unuttum”a basın."; $("#em").focus(); return; }
+    try { await api.resetPassword(em); $("#terr").innerHTML = `<span style="color:#1f9d63">✅ Şifre yenileme bağlantısı <b>${esc(em)}</b> adresine gönderildi. Gelen kutunuza (ve gereksiz/spam klasörüne) bakın.</span>`; }
+    catch (err) { $("#terr").textContent = friendlyError(err); }
+  };
   $("#tf").onsubmit = async (e) => {
     e.preventDefault(); $("#terr").textContent = "";
     try { signup ? await api.teacherSignup($("#em").value.trim(), $("#pw").value) : await api.teacherLogin($("#em").value.trim(), $("#pw").value); }
