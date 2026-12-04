@@ -61,5 +61,55 @@ export const SEED_WORDSETS = [
       { en: "Be quiet.", tr: "Sessiz ol.", e: "🤫" }, { en: "Listen carefully.", tr: "Dikkatle dinle.", e: "👂" },
       { en: "Raise your hand.", tr: "Parmak kaldır.", e: "🙋" }, { en: "Can I go out?", tr: "Dışarı çıkabilir miyim?", e: "🚶" }
     ]
+  },
+  {
+    grade: 5, unit: 3, published: true,
+    title: "Personal Life — Appearance",
+    words: [
+      { en: "tall", tr: "uzun boylu", e: "🦒" }, { en: "short", tr: "kısa boylu", e: "🐭" },
+      { en: "slim", tr: "zayıf / ince", e: "🧍" }, { en: "curly hair", tr: "kıvırcık saç", e: "👩‍🦱" },
+      { en: "straight hair", tr: "düz saç", e: "💇" }, { en: "long hair", tr: "uzun saç", e: "👱‍♀️" },
+      { en: "short hair", tr: "kısa saç", e: "👦" }, { en: "blonde", tr: "sarışın", e: "👱" },
+      { en: "dark hair", tr: "koyu renk saç", e: "🧑" }, { en: "blue eyes", tr: "mavi gözler", e: "🔵" },
+      { en: "brown eyes", tr: "kahverengi gözler", e: "🟤" }, { en: "glasses", tr: "gözlük", e: "👓" },
+      { en: "beard", tr: "sakal", e: "🧔" }, { en: "freckles", tr: "çil", e: "🙂" }
+    ]
+  },
+  {
+    grade: 5, unit: 3, published: true,
+    title: "Personal Life — Personality",
+    words: [
+      { en: "friendly", tr: "arkadaş canlısı", e: "🤝" }, { en: "funny", tr: "komik", e: "😂" },
+      { en: "kind", tr: "nazik / iyi kalpli", e: "💛" }, { en: "shy", tr: "utangaç", e: "🙈" },
+      { en: "clever", tr: "zeki", e: "🧠" }, { en: "helpful", tr: "yardımsever", e: "🙋" },
+      { en: "hardworking", tr: "çalışkan", e: "📚" }, { en: "lazy", tr: "tembel", e: "🦥" },
+      { en: "polite", tr: "kibar", e: "🎩" }, { en: "brave", tr: "cesur", e: "🦁" },
+      { en: "generous", tr: "cömert", e: "🎁" }, { en: "talkative", tr: "konuşkan", e: "🗣️" },
+      { en: "honest", tr: "dürüst", e: "✅" }, { en: "patient", tr: "sabırlı", e: "⏳" }
+    ]
+  },
+  {
+    grade: 5, unit: 3, published: true,
+    title: "Personal Life — I can / I can't",
+    words: [
+      { en: "swim", tr: "yüzmek", e: "🏊" }, { en: "ride a bike", tr: "bisiklet sürmek", e: "🚲" },
+      { en: "dance", tr: "dans etmek", e: "💃" }, { en: "sing", tr: "şarkı söylemek", e: "🎤" },
+      { en: "draw", tr: "resim çizmek", e: "🎨" }, { en: "cook", tr: "yemek yapmak", e: "🍳" },
+      { en: "skate", tr: "paten kaymak", e: "⛸️" }, { en: "play the guitar", tr: "gitar çalmak", e: "🎸" },
+      { en: "speak English", tr: "İngilizce konuşmak", e: "🇬🇧" }, { en: "jump high", tr: "yükseğe zıplamak", e: "🦘" },
+      { en: "run fast", tr: "hızlı koşmak", e: "🏃" }, { en: "climb a tree", tr: "ağaca tırmanmak", e: "🌳" }
+    ]
+  },
+  {
+    grade: 5, unit: 3, published: true,
+    title: "Personal Life — Describing People",
+    words: [
+      { en: "He is tall.", tr: "O uzun boylu.", e: "🦒" }, { en: "She has got curly hair.", tr: "Onun kıvırcık saçı var.", e: "👩‍🦱" },
+      { en: "He has got blue eyes.", tr: "Onun mavi gözleri var.", e: "🔵" }, { en: "She wears glasses.", tr: "O gözlük takar.", e: "👓" },
+      { en: "My friend is funny.", tr: "Arkadaşım komik.", e: "😂" }, { en: "I can swim.", tr: "Yüzebilirim.", e: "🏊" },
+      { en: "I can't cook.", tr: "Yemek yapamam.", e: "🍳" }, { en: "What does she look like?", tr: "O neye benziyor? (dış görünüş)", e: "👀" },
+      { en: "What is he like?", tr: "O nasıl biri? (kişilik)", e: "💭" }, { en: "Can you dance?", tr: "Dans edebilir misin?", e: "💃" }
+    ]
   }
+
 ];
