@@ -1,13 +1,13 @@
-import { api, isDemo, friendlyError } from "./api.js?v=37";
-import { SITE } from "./config.js?v=37";
-import { SKILLS } from "./defaults.js?v=37";
-import { $, $$, esc, toast, fmtDate, pctClass } from "./ui.js?v=37";
-import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints } from "./player.js?v=37";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=37";
-import { computeBadges, computeStats } from "./badges.js?v=37";
-import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, albumSet, wordKey, petPublic, moodOf } from "./fun.js?v=37";
-import { petSVG, PET_TYPES, gardenHtml } from "./petart.js?v=37";
-import { wordsHome } from "./words.js?v=37";
+import { api, isDemo, friendlyError } from "./api.js?v=38";
+import { SITE } from "./config.js?v=38";
+import { SKILLS } from "./defaults.js?v=38";
+import { $, $$, esc, toast, fmtDate, pctClass } from "./ui.js?v=38";
+import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints } from "./player.js?v=38";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=38";
+import { computeBadges, computeStats } from "./badges.js?v=38";
+import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, albumSet, wordKey, petPublic, moodOf } from "./fun.js?v=38";
+import { petSVG, PET_TYPES, gardenHtml } from "./petart.js?v=38";
+import { wordsHome } from "./words.js?v=38";
 
 const app = $("#app");
 let settings = null;
@@ -447,7 +447,11 @@ function petView() {
     <h2 style="margin:6px 0 0">${esc(pet.name || "Hayvanım")}</h2>
     <p class="muted" style="margin:4px 0">${P.stageName} · ${P.mood.e} ${P.mood.t}</p>
     ${P.next ? `<div style="max-width:320px;margin:10px auto"><div class="xp-top small"><span>${P.next.n} olmasına</span><b>${P.toNext} büyüme puanı</b></div><div class="xp-bar"><span style="width:${Math.max(4, Math.round(((P.gp - P.curMin) / (P.next.min - P.curMin)) * 100))}%"></span></div></div>` : `<p><b>🏆 Hayvanın efsane oldu!</b></p>`}
-    <button class="btn gold" id="petFeed" ${P.fedToday ? "disabled" : ""}>${P.fedToday ? "😋 Bugün doydu" : `🍎 Besle (${PET_FOOD} 🪙)`}</button>
+    <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn gold" id="petFeed" ${P.fedToday ? "disabled" : ""}>${P.fedToday ? "😋 Bugün doydu" : `🍎 Besle (${PET_FOOD} 🪙)`}</button><button class="btn ghost" id="petChange">🔄 Hayvanımı değiştir</button></div>
+    <div id="petChBox" style="display:none;margin-top:12px"><p class="small muted" style="margin:0">Yeni hayvanını seç. <b>Büyümesi, aşaması ve tokluğu aynen kalır</b>, sadece görünüşü değişir.</p>
+      <div class="pet-pick">${PET_SPECIES.map((e) => `<button class="pet-opt ${e === pet.sp ? "on" : ""}" data-csp="${e}">${petSVG(e, Math.max(1, P.stage), "happy", 76)}<small>${PET_TYPES[e]?.n || ""}</small></button>`).join("")}</div>
+      <input id="petNewName" maxlength="12" value="${esc(pet.name || "")}" placeholder="Adı" style="max-width:240px;margin:0 auto 10px;display:block;text-align:center">
+      <button class="btn gold" id="petChSave">✓ Kaydet</button></div>
     <p class="small" style="margin:8px 0 0;color:#2b62c4"><b>👆 Hayvanına dokun, sana İngilizce bir şey söylesin!</b></p>
     <p class="small muted" style="margin-top:10px">Büyüme puanı: her ödev +2, her 5 düzeltilen soru +1, her 3 kelime oyunu +1, her besleme +1. Beslemezsen acıkır ve üzülür!</p></div>`;
 }
@@ -506,6 +510,16 @@ function bindFun() {
     try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(say.textContent.replace(/[^\p{L}\p{N}\s'!?.,]/gu, "")); u.lang = "en-GB"; u.pitch = 1.6; u.rate = 1.05; speechSynthesis.speak(u); } catch {}
     ps.classList.remove("tap"); void ps.offsetWidth; ps.classList.add("tap");
   };
+  if ($("#petChange")) {
+    let nsp = practice.pet.sp;
+    $("#petChange").onclick = () => { const b = $("#petChBox"); b.style.display = b.style.display === "none" ? "block" : "none"; };
+    $$("[data-csp]").forEach((b) => b.onclick = () => { nsp = b.dataset.csp; $$("[data-csp]").forEach((x) => x.classList.toggle("on", x === b)); });
+    $("#petChSave").onclick = async () => {
+      const p = pr0(); const name = ($("#petNewName").value || "").trim().slice(0, 12) || p.pet.name;
+      p.pet = { ...p.pet, sp: nsp, name };   // aşama, besleme ve büyüme puanları korunur
+      if (await savePr(p)) { toast(`✨ ${name} artık bir ${PET_TYPES[nsp]?.n || "hayvan"}!`, "ok"); confetti(); drawTab(); refreshStars(); }
+    };
+  }
   if ($("#petFeed")) $("#petFeed").onclick = async () => {
     if (goldNow().balance < PET_FOOD) return toast(`Beslemek için ${PET_FOOD} 🪙 lazım. Ödev yap, altın kazan! 💪`);
     const p = pr0(); p.spent = (p.spent || 0) + PET_FOOD; p.pet = { ...p.pet, fed: dayKey(), feeds: (p.pet.feeds || 0) + 1 };
