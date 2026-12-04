@@ -1,13 +1,13 @@
-import { api, isDemo, friendlyError } from "./api.js?v=38";
-import { SITE } from "./config.js?v=38";
-import { SKILLS } from "./defaults.js?v=38";
-import { $, $$, esc, toast, fmtDate, pctClass } from "./ui.js?v=38";
-import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints } from "./player.js?v=38";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=38";
-import { computeBadges, computeStats } from "./badges.js?v=38";
-import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, albumSet, wordKey, petPublic, moodOf } from "./fun.js?v=38";
-import { petSVG, PET_TYPES, gardenHtml } from "./petart.js?v=38";
-import { wordsHome } from "./words.js?v=38";
+import { api, isDemo, friendlyError } from "./api.js?v=39";
+import { SITE } from "./config.js?v=39";
+import { SKILLS } from "./defaults.js?v=39";
+import { $, $$, esc, toast, fmtDate, pctClass } from "./ui.js?v=39";
+import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints } from "./player.js?v=39";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=39";
+import { computeBadges, computeStats } from "./badges.js?v=39";
+import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, albumSet, wordKey, petPublic, moodOf } from "./fun.js?v=39";
+import { petSVG, PET_TYPES, gardenHtml } from "./petart.js?v=39";
+import { wordsHome } from "./words.js?v=39";
 
 const app = $("#app");
 let settings = null;

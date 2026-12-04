@@ -1,5 +1,5 @@
 // Etkinlik oynatıcı ve puanlama
-import { esc, shuffle, speak } from "./ui.js?v=38";
+import { esc, shuffle, speak } from "./ui.js?v=39";
 
 export const itemPoints = (it) => (it.type === "write" ? Number(it.points || 3) : Number(it.points || 1));
 
@@ -42,6 +42,7 @@ export function autoWritePoints(a, answers, keep = {}) {
 export function computeResult(a, answers, writingPoints = null) {
   let auto = 0, autoTotal = 0, writeTotal = 0;
   const correct = a.items.map((it, i) => {
+    if (it.type === "note") return null;
     if (it.type === "write") { writeTotal += itemPoints(it); return null; }
     const s = scoreItem(it, answers[i]) * itemPoints(it);
     auto += s; autoTotal += itemPoints(it); return Math.round((s / itemPoints(it)) * 100) / 100;
@@ -55,6 +56,7 @@ export function computeResult(a, answers, writingPoints = null) {
 
 // Soru metni (öğretmen incelemesi ve önizleme için)
 export function itemSummary(it) {
+  if (it.type === "note") return `📒 Not: ${it.title || ""}`;
   if (it.type === "fill") return `${it.text}`;
   if (it.type === "type") return `${it.prompt || ""} ${it.text || ""}`.trim();
   if (it.type === "listen") return `🔊 "${it.audio}" — ${it.prompt}`;
@@ -68,6 +70,7 @@ export function answerText(it, ans) {
     case "match": return it.pairs.map((p, i) => `${p.l} → ${it.pairs[ans[i]]?.r ?? "?"}`).join(", ");
     case "order": return ans.join(" ");
     case "write": case "type": return ans;
+    case "note": return "📒 okundu";
   }
 }
 export function correctText(it) {
@@ -77,6 +80,7 @@ export function correctText(it) {
     case "match": return it.pairs.map((p) => `${p.l} → ${p.r}`).join(", ");
     case "order": return it.words.join(" ");
     case "type": return it.example || (it.accept || [])[0] || "";
+    case "note": return "";
     default: return "";
   }
 }
@@ -113,6 +117,7 @@ export function play(root, a, { onFinish, onExit, practice = false }) {
   function next() {
     const it = a.items[idx];
     const btn = root.querySelector("[data-next]");
+    if (it.type === "note") { answers[idx] = "read"; idx++; if (idx >= a.items.length) return onFinish(answers); return render(); }
     if (!checked) {
       checked = true;
       root.querySelector(".qcard").classList.add("locked");
@@ -228,6 +233,34 @@ export function play(root, a, { onFinish, onExit, practice = false }) {
       inp.oninput = () => { answers[idx] = inp.value; enable(inp.value.trim().length > 0); };
       inp.onkeydown = (e) => { if (e.key === "Enter" && inp.value.trim()) root.querySelector("[data-next]").click(); };
       setTimeout(() => inp.focus(), 50);
+    } else if (it.type === "note") {
+      const md = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+      const wait = it.minSec ?? 8, ch = it.check;
+      frame(`<div class="note-card"><div class="note-tag">📒 Önce oku, sonra devam et!</div><h3>${esc(it.title || "Grammar note")}</h3>
+        ${(it.body || []).map((l) => `<p>${md(l)}</p>`).join("")}
+        ${it.examples?.length ? `<div class="note-ex">${it.examples.map((e) => `<div>✅ ${md(e)}</div>`).join("")}</div>` : ""}
+        ${it.tip ? `<div class="note-tip">💡 ${md(it.tip)}</div>` : ""}
+        ${ch ? `<div class="note-check" style="display:none"><p><b>🧐 Anladın mı?</b> ${md(ch.q)}</p><div class="opts">${ch.options.map((o, i) => `<button class="opt" data-c="${i}">${md(o)}</button>`).join("")}</div><div class="note-msg"></div></div>` : ""}</div>`, false);
+      const btn = root.querySelector("[data-next]"), card = root.querySelector(".qcard");
+      let left = wait; btn.textContent = `⏳ Notu oku… ${left}`;
+      const tm = setInterval(() => {
+        left--;
+        if (left > 0) { btn.textContent = `⏳ Notu oku… ${left}`; return; }
+        clearInterval(tm);
+        if (ch) { btn.textContent = "Soruyu cevapla 👆"; card.querySelector(".note-check").style.display = "block"; card.querySelector(".note-check").scrollIntoView({ behavior: "smooth", block: "center" }); }
+        else { btn.textContent = "Okudum, devam →"; btn.disabled = false; }
+      }, 1000);
+      if (ch) card.querySelectorAll("[data-c]").forEach((b) => b.onclick = () => {
+        if (!btn.disabled) return;
+        const ok = Number(b.dataset.c) === ch.answer, msg = card.querySelector(".note-msg");
+        if (ok) { b.classList.add("right"); msg.innerHTML = `<span class="fb-ok">Harika, anlamışsın! 🎉</span>`; btn.textContent = idx === a.items.length - 1 ? "Bitir ✓" : "Devam →"; btn.disabled = false; }
+        else {
+          b.classList.add("wrong"); card.querySelectorAll("[data-c]").forEach((x) => x.disabled = true);
+          let w = 4; msg.innerHTML = `<span class="fb-no">Notu bir daha oku 👀 (${w})</span>`;
+          const t2 = setInterval(() => { w--; if (w > 0) { msg.innerHTML = `<span class="fb-no">Notu bir daha oku 👀 (${w})</span>`; return; } clearInterval(t2); msg.innerHTML = "Tekrar dene!"; card.querySelectorAll("[data-c]").forEach((x) => { x.disabled = false; x.classList.remove("wrong"); }); }, 1000);
+          card.querySelector(".note-card").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
     } else if (it.type === "write") {
       frame(`${head(it.prompt)}<textarea class="write" rows="6" placeholder="Write here… (İngilizce yaz)"></textarea><div class="wc">0 kelime</div>`, false);
       const ta = root.querySelector("textarea");
