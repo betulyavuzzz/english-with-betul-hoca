@@ -1,5 +1,5 @@
 // Oyun dünyası: altın, günlük seri, haftalık görevler, evcil hayvan, kelime albümü
-import { dayKey, weekStart, weekKey } from "./game.js?v=36";
+import { dayKey, weekStart, weekKey } from "./game.js?v=37";
 
 const DAY = 86400000;
 const keyToDate = (k) => new Date(k + "T12:00:00");
@@ -67,7 +67,7 @@ export function goldInfo(ctx) {
 }
 
 // ---- Evcil hayvan
-export const PET_SPECIES = ["🐶", "🐱", "🐰", "🦊", "🐼", "🐲", "🦄", "🐧", "🐢", "🦖", "🐨", "🐯"];
+export const PET_SPECIES = ["🐶", "🐱", "🐰", "🦊", "🐼", "🐲", "🦄", "🐧", "🐢", "🦖", "🐨", "🐯", "🐻", "🐻‍❄️", "🐷", "🐸", "🐵", "🦁", "🐮", "🐹", "🐭", "🦉", "🐥", "🐙", "🐳", "🐝", "🐞", "🦋", "🐺", "🦝", "🦔", "🐿️", "🦌", "🦒", "🐘", "🦦", "🐑", "🦜"];
 export const PET_STAGES = [
   { n: "Yumurta", min: 0, size: 56 }, { n: "Bebek", min: 2, size: 48 }, { n: "Minik", min: 10, size: 60 },
   { n: "Genç", min: 25, size: 74 }, { n: "Yetişkin", min: 50, size: 88 }, { n: "Efsane", min: 90, size: 100 }

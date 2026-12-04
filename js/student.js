@@ -1,13 +1,13 @@
-import { api, isDemo, friendlyError } from "./api.js?v=36";
-import { SITE } from "./config.js?v=36";
-import { SKILLS } from "./defaults.js?v=36";
-import { $, $$, esc, toast, fmtDate, pctClass } from "./ui.js?v=36";
-import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints } from "./player.js?v=36";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=36";
-import { computeBadges, computeStats } from "./badges.js?v=36";
-import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, albumSet, wordKey, petPublic, moodOf } from "./fun.js?v=36";
-import { petSVG, PET_TYPES, gardenHtml } from "./petart.js?v=36";
-import { wordsHome } from "./words.js?v=36";
+import { api, isDemo, friendlyError } from "./api.js?v=37";
+import { SITE } from "./config.js?v=37";
+import { SKILLS } from "./defaults.js?v=37";
+import { $, $$, esc, toast, fmtDate, pctClass } from "./ui.js?v=37";
+import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints } from "./player.js?v=37";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=37";
+import { computeBadges, computeStats } from "./badges.js?v=37";
+import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, albumSet, wordKey, petPublic, moodOf } from "./fun.js?v=37";
+import { petSVG, PET_TYPES, gardenHtml } from "./petart.js?v=37";
+import { wordsHome } from "./words.js?v=37";
 
 const app = $("#app");
 let settings = null;
@@ -436,7 +436,8 @@ function claimQuests() {
 function petView() {
   const P = petInfo({ subs, practice });
   if (!P.pet) return `<div class="card center"><h3>🥚 Bir yumurtan var!</h3><p class="muted">Bir hayvan seç ve ona isim ver. Ödev yaptıkça büyüyecek: yumurta → bebek → minik → genç → yetişkin → efsane!</p>
-    <div class="pet-pick">${PET_SPECIES.map((e, i) => `<button class="pet-opt ${i === 0 ? "on" : ""}" data-sp="${e}">${petSVG(e, 2, "happy", 84)}<small>${PET_TYPES[e]?.n || ""}</small></button>`).join("")}</div>
+    <p class="small muted" style="margin:0">38 hayvan var, aşağı kaydırıp hepsine bak! 👇 Hiçbiri seçili değil, sen seç.</p>
+    <div class="pet-pick">${PET_SPECIES.map((e, i) => `<button class="pet-opt" data-sp="${e}">${petSVG(e, 2, "happy", 84)}<small>${PET_TYPES[e]?.n || ""}</small></button>`).join("")}</div>
     <input id="petName" maxlength="12" placeholder="Hayvanının adı (örn. Pamuk)" style="max-width:260px;margin:0 auto 12px;display:block;text-align:center">
     <button class="btn gold" id="petGo">🥚 Yumurtamı al</button></div>`;
   const pet = P.pet;
@@ -492,9 +493,9 @@ function bindFun() {
   if (funSub === "quest") claimQuests();
   if (funSub === "garden") loadGarden();
   if ($("#petGo")) {
-    let sp = PET_SPECIES[0];
+    let sp = null;
     $$("[data-sp]").forEach((b) => b.onclick = () => { sp = b.dataset.sp; $$("[data-sp]").forEach((x) => x.classList.toggle("on", x === b)); });
-    $("#petGo").onclick = async () => { const p = pr0(); p.pet = { sp, name: ($("#petName").value || "").trim().slice(0, 12) || "Minik", born: dayKey(), fed: dayKey(), feeds: 0 }; if (await savePr(p)) { confetti(); drawTab(); refreshStars(); } };
+    $("#petGo").onclick = async () => { if (!sp) return toast("Önce bir hayvan seç! 🐾"); const p = pr0(); p.pet = { sp, name: ($("#petName").value || "").trim().slice(0, 12) || "Minik", born: dayKey(), fed: dayKey(), feeds: 0 }; if (await savePr(p)) { confetti(); drawTab(); refreshStars(); } };
   }
   const ps = $(".pet-stage");
   if (ps && practice?.pet) ps.onclick = () => {
