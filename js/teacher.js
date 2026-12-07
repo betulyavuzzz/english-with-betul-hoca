@@ -1,16 +1,16 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=39";
-import { SITE } from "./config.js?v=39";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=39";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=39";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=39";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints } from "./player.js?v=39";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=39";
-import { SEED_WORDSETS } from "./seed.js?v=39";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=39";
-import { computeBadges, computeStats } from "./badges.js?v=39";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic } from "./fun.js?v=39";
-import { petSVG } from "./petart.js?v=39";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=39";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=40";
+import { SITE } from "./config.js?v=40";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=40";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=40";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=40";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints } from "./player.js?v=40";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=40";
+import { SEED_WORDSETS } from "./seed.js?v=40";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=40";
+import { computeBadges, computeStats } from "./badges.js?v=40";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic } from "./fun.js?v=40";
+import { petSVG } from "./petart.js?v=40";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=40";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -931,7 +931,11 @@ function vReports(m) {
   bindSec(() => vReports(m));
   $("#kt").onchange = (e) => { krTerm = e.target.value; vReports(m); };
   $$(".k-obs p").forEach((p) => (p.contentEditable = "true"));
-  $("#kp").onclick = () => window.print();
+  $("#kp").onclick = () => {
+    const html = $("#karneler").innerHTML;   // öğretmen görüşünde yapılan düzenlemeler dahil
+    if (!$("#karneler .karne")) return toast("Yazdırılacak karne yok.");
+    printHtml(html);
+  };
 }
 
 // ---------------------------------------------------------------- Dosyadan öğrenci yükleme (Claude'un hazırladığı liste)
