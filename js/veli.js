@@ -1,9 +1,9 @@
 // Veli sayfası: çocuğun bilgileriyle giriş, salt okunur özet + karne
-import { api, isDemo, friendlyError } from "./api.js?v=53";
-import { SITE } from "./config.js?v=53";
-import { $, $$, esc, fmtDate, pctClass } from "./ui.js?v=53";
-import { avatarHtml, computeXP } from "./game.js?v=53";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=53";
+import { api, isDemo, friendlyError } from "./api.js?v=54";
+import { SITE } from "./config.js?v=54";
+import { $, $$, esc, fmtDate, pctClass } from "./ui.js?v=54";
+import { avatarHtml, computeXP } from "./game.js?v=54";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=54";
 
 const app = $("#app");
 let settings = await api.getSettings();
@@ -75,7 +75,7 @@ function home() {
     ${open.length ? `<div class="remind" style="margin-top:14px">⏳ <div><b>Bekleyen ödevler:</b> ${open.map((a) => `"${esc(a.title)}"${a.dueDate ? ` (son gün ${fmtDate(a.dueDate)})` : ""}`).join(", ")}</div></div>` : ""}
     <div class="grid" style="margin-top:14px">
       <div class="card"><h3>📝 Ödevler</h3>${chrono.length ? `<div class="tbl-wrap"><table class="tbl"><tr><th>Ödev</th><th>Son gün</th><th class="c">Durum</th></tr>${chrono.map((a) => { const s = sm[a.id]; const p = s ? s.best ?? s.percent : null; return `<tr><td><b>${esc(a.title)}</b><br><span class="small muted">Ünite ${a.unit}${a.week ? ` · ${a.week}. hafta` : ""}</span></td><td class="small">${a.dueDate ? fmtDate(a.dueDate) : "–"}</td><td class="c">${s ? `<span class="cell-score score ${pctClass(p)}">${p}</span><br><span class="small muted">${new Date(s.submittedAt).toLocaleDateString("tr-TR")}</span>` : a.dueDate && a.dueDate < today ? `<span class="badge late">Yapılmadı</span>` : `<span class="badge ok">Bekliyor</span>`}</td></tr>`; }).join("")}</table></div>` : `<p class="muted">Henüz ödev yok.</p>`}</div>
-      <div class="card"><h3>💬 Öğretmen notları</h3>${feedback.length ? feedback.sort((a, b) => b.week - a.week).map((f) => `<div class="item-ed"><div class="row between"><b>${f.week}. hafta</b><span class="stars">${"★".repeat(f.stars || 0)}${"☆".repeat(5 - (f.stars || 0))}</span></div>${f.note ? `<p style="margin:6px 0 0">${esc(f.note)}</p>` : ""}${f.strength ? `<p class="small" style="margin:4px 0 0">💪 ${esc(f.strength)}</p>` : ""}${f.work ? `<p class="small" style="margin:2px 0 0">🎯 ${esc(f.work)}</p>` : ""}</div>`).join("") : `<p class="muted">Henüz not yok.</p>`}</div>
+      <div class="card"><h3>💬 Öğretmen notları</h3>${feedback.length ? feedback.sort((a, b) => b.week - a.week).map((f) => `<div class="item-ed"><div class="row between"><b>${f.letter ? esc(f.title || "💌 Özel mesaj") : `${f.week}. hafta`}</b>${f.letter ? "" : `<span class="stars">${"★".repeat(f.stars || 0)}${"☆".repeat(5 - (f.stars || 0))}</span>`}</div>${f.note ? `<p style="margin:6px 0 0;white-space:pre-line">${esc(f.note)}</p>` : ""}${f.strength ? `<p class="small" style="margin:4px 0 0">💪 ${esc(f.strength)}</p>` : ""}${f.work ? `<p class="small" style="margin:2px 0 0">🎯 ${esc(f.work)}</p>` : ""}</div>`).join("") : `<p class="muted">Henüz not yok.</p>`}</div>
       <div class="card"><h3>🙋 Ders içi puanlar</h3>${points.length ? `<div class="plist">${points.slice(0, 15).map((p) => `<div class="pitem ${p.delta > 0 ? "plus" : "minus"}"><span class="pe">${esc(p.emoji || "")}</span><span style="flex:1">${esc(p.reason || "")}</span><b>${p.delta > 0 ? "+" : ""}${p.delta}</b><small>${new Date(p.at).toLocaleDateString("tr-TR", { day: "numeric", month: "short" })}</small></div>`).join("")}</div>` : `<p class="muted">Henüz puan yok.</p>`}</div>
       <div class="card"><div class="row between"><h3 style="margin:0">📄 Karne</h3><span class="row"><select id="kt" style="width:auto">${TERMS().map((t) => `<option value="${t.key}" ${t.key === term ? "selected" : ""}>${t.label}</option>`).join("")}</select><button class="btn gold sm" id="kp">🖨 Yazdır / PDF</button></span></div><div id="kbox" style="margin-top:12px"></div></div>
     </div>

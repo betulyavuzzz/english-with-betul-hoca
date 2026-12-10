@@ -1,14 +1,14 @@
-import { api, isDemo, friendlyError } from "./api.js?v=53";
-import { SITE } from "./config.js?v=53";
-import { SKILLS } from "./defaults.js?v=53";
-import { $, $$, esc, toast, fmtDate, pctClass, speak } from "./ui.js?v=53";
-import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS } from "./player.js?v=53";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=53";
-import { computeBadges, computeStats } from "./badges.js?v=53";
-import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=53";
-import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=53";
-import { wordsHome } from "./words.js?v=53";
-import { srsSession } from "./srs.js?v=53";
+import { api, isDemo, friendlyError } from "./api.js?v=54";
+import { SITE } from "./config.js?v=54";
+import { SKILLS } from "./defaults.js?v=54";
+import { $, $$, esc, toast, fmtDate, pctClass, speak } from "./ui.js?v=54";
+import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS } from "./player.js?v=54";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=54";
+import { computeBadges, computeStats } from "./badges.js?v=54";
+import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=54";
+import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=54";
+import { wordsHome } from "./words.js?v=54";
+import { srsSession } from "./srs.js?v=54";
 
 const app = $("#app");
 let settings = null;
@@ -97,7 +97,7 @@ async function loadMine() {
   wordsets = ws; practice = pr;
   // Demo: Deneme Akademisi'ni otomatik ekle (gerçek sistemde öğretmen JSON ile yükler)
   if (isDemo && !as.some((a) => a.series)) {
-    try { const da = await (await fetch("data/deneme-akademisi.json?v=53")).json();
+    try { const da = await (await fetch("data/deneme-akademisi.json?v=54")).json();
       for (const a of da) { a.published = true; a.sections = []; a.grade = me.grade; as.push({ ...a, id: await api.saveAssignment(a) }); } } catch {}
   }
   assignments = as.filter((a) => !a.sections?.length || a.sections.includes(me.section));
@@ -306,7 +306,7 @@ function drawTab() {
   const body = $("#tabBody");
   if (tab === "wd") { body.innerHTML = `<div id="srsBox"></div><div id="wmBox"></div><div id="wsBox"></div>`; drawSrsCard(); drawWordMasters(); return wordsHome($("#wsBox"), wordsets, practice, onPlayed, settings.units[me.grade] || []); }
   if (tab === "dn" && !series().length) tab = "hw";
-  body.innerHTML = ({ hw: hwList, dn: academyCard, pr: progressView, fb: fbView, bd: badgesView, fun: funView })[tab]();
+  body.innerHTML = (tab === "fun" || tab === "pr" ? gradesCard() : "") + ({ hw: hwList, dn: academyCard, pr: progressView, fb: fbView, bd: badgesView, fun: funView })[tab]();
   if (tab === "fun") bindFun();
   $$("[data-start]").forEach((b) => b.onclick = () => start(b.dataset.start));
   $$("[data-review]").forEach((b) => b.onclick = () => review(b.dataset.review));
@@ -459,13 +459,24 @@ function progressView() {
 
 // ---------------------------------------------------------------- Geri bildirim
 const FB_COLORS = [["#ff9a8b", "#ff6a88"], ["#a1c4fd", "#6c8cff"], ["#84fab0", "#43aa8b"], ["#fddb92", "#f6a04d"], ["#c3a6ff", "#7f7fd5"], ["#fbc2eb", "#ff7eb3"]];
+// Okul notlarım: sadece öğrencinin kendi notları (Firestore kuralı: öğrenci yalnız kendi kaydını okur)
+function gradesCard() {
+  const cols = (settings.gradeColumns || []).filter((c) => me.scores?.[c] != null && me.scores[c] !== "");
+  if (!cols.length) return "";
+  const v = (x) => (x === "G" ? "Girmedi" : String(x).replace(".", ","));
+  const col = (x) => (x === "G" ? "#9aa5b8" : x >= 85 ? "#1f9d63" : x >= 70 ? "#2b7de9" : x >= 50 ? "#f6a04d" : "#d64545");
+  const ort = cols.filter((c) => /ort/i.test(c)), rest = cols.filter((c) => !/ort/i.test(c));
+  return `<div class="card grades-card"><div class="row between"><h3 style="margin:0">📒 Okul notlarım</h3><span class="small muted">🔒 Bu notları sadece sen görürsün</span></div>
+    ${ort.map((c) => { const x = me.scores[c]; return `<div class="gr-big" style="--gc:${col(x)}"><small>${esc(c)}</small><b>${v(x)}</b></div>`; }).join("")}
+    <div class="note-tiles">${rest.map((c, i) => { const x = me.scores[c]; return `<div class="note-tile" style="background:linear-gradient(135deg,${FB_COLORS[i % 6][0]},${FB_COLORS[i % 6][1]})"><small>${esc(c)}</small><b>${v(x)}</b></div>`; }).join("")}</div></div>`;
+}
 function fbView() {
   const cols = settings.gradeColumns || [];
   const sc = me.scores || {};
-  const grades = cols.some((c) => sc[c] != null && sc[c] !== "") ? `<div class="card"><h3>📒 Notlarım</h3><div class="note-tiles">${cols.map((c, i) => `<div class="note-tile" style="background:linear-gradient(135deg,${FB_COLORS[i % 6][0]},${FB_COLORS[i % 6][1]})"><small>${esc(c)}</small><b>${sc[c] ?? "–"}</b></div>`).join("")}</div></div>` : "";
+  const grades = gradesCard();
   const notes = feedback.length ? feedback.map((f, i) => { const [c1, c2] = FB_COLORS[i % FB_COLORS.length]; return `<article class="fbc" style="--c1:${c1};--c2:${c2}">
-      <div class="fbc-head"><span class="wk">${f.week}. hafta</span><span class="stars big">${"★".repeat(f.stars || 0)}<i>${"★".repeat(5 - (f.stars || 0))}</i></span></div>
-      <div class="bubble-row"><span class="t-av">B</span><div class="bubble">${f.note ? esc(f.note) : "Bu hafta için yıldızların var! ⭐"}</div></div>
+      <div class="fbc-head"><span class="wk">${f.letter ? esc(f.title || "💌 Özel mesaj") : `${f.week}. hafta`}</span>${f.letter ? "" : `<span class="stars big">${"★".repeat(f.stars || 0)}<i>${"★".repeat(5 - (f.stars || 0))}</i></span>`}</div>
+      <div class="bubble-row"><span class="t-av">B</span><div class="bubble${f.letter ? " letter" : ""}">${f.note ? esc(f.note) : "Bu hafta için yıldızların var! ⭐"}</div></div>
       ${f.strength ? `<div class="fbc-chip"><span>💪</span><div><small>Güçlü yanın</small><b>${esc(f.strength)}</b></div></div>` : ""}
       ${f.work ? `<div class="fbc-chip"><span>🎯</span><div><small>Bu hafta çalış</small><b>${esc(f.work)}</b></div></div>` : ""}
     </article>`; }).join("") : `<div class="card empty"><div class="big">💌</div><p>Öğretmeninin sana yazdığı mesajlar burada görünecek.</p></div>`;

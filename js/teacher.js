@@ -1,16 +1,17 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=53";
-import { SITE } from "./config.js?v=53";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=53";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=53";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=53";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=53";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=53";
-import { SEED_WORDSETS } from "./seed.js?v=53";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=53";
-import { computeBadges, computeStats } from "./badges.js?v=53";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=53";
-import { petSVG } from "./petart.js?v=53";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=53";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=54";
+import { SITE } from "./config.js?v=54";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=54";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=54";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=54";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=54";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=54";
+import { SEED_WORDSETS } from "./seed.js?v=54";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=54";
+import { computeBadges, computeStats } from "./badges.js?v=54";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=54";
+import { petSVG } from "./petart.js?v=54";
+import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=54";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=54";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -627,6 +628,34 @@ function subModal(aid, uid, after) {
 }
 
 // ---------------------------------------------------------------- Geri bildirim
+// Her öğrenciye bugüne kadarki ödevlerinden kişisel mesaj (taslak → düzenle → gönder)
+function lettersModal(after) {
+  const studs = visStudents().sort((x, y) => String(x.section).localeCompare(y.section) || Number(x.no) - Number(y.no));
+  const { el, close } = modal(`<h3>💌 Kişisel mesajlar</h3>
+    <p class="small muted">Her öğrencinin bugüne kadarki ödevlerine, puanlarına, becerilerine ve serisine göre yazıldı. İstediğini düzelt, istemediğinin işaretini kaldır. Öğrenci mesajı <b>💬 Geri bildirim</b> sekmesinde en üstte, kendi adıyla görür. Tekrar gönderirsen eskisinin yerine geçer.</p>
+    <div class="row" style="gap:8px;margin-bottom:10px"><button class="btn gold" id="lSend">📨 Seçilenleri gönder</button><button class="btn ghost sm" id="lAll">Tümünü seç / kaldır</button><span class="small muted" id="lCnt"></span></div>
+    <div class="stack" style="max-height:62vh;overflow:auto">${studs.map((st) => {
+      const old = feedback.find((f) => f.uid === st.uid && f.week === LETTER_WEEK);
+      return `<div class="card" data-lu="${st.uid}" style="padding:12px"><label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" data-lc checked style="width:auto"><b>${st.section}·${st.no} ${esc(st.name)}</b>${old ? `<span class="badge ok">daha önce gönderildi</span>` : ""}</label>
+        <textarea data-lt rows="9" style="margin-top:8px;font-size:.9rem;line-height:1.45">${esc(personalLetter(st, stuCtx(st)))}</textarea></div>`;
+    }).join("") || `<p>Öğrenci yok.</p>`}</div>`, { wide: true });
+  const cnt = () => { el.querySelector("#lCnt").textContent = `${el.querySelectorAll("[data-lc]:checked").length}/${studs.length} seçili`; };
+  el.querySelectorAll("[data-lc]").forEach((c) => c.onchange = cnt); cnt();
+  el.querySelector("#lAll").onclick = () => { const all = [...el.querySelectorAll("[data-lc]")], on = !all.every((c) => c.checked); all.forEach((c) => (c.checked = on)); cnt(); };
+  el.querySelector("#lSend").onclick = async () => {
+    const b = el.querySelector("#lSend"); b.disabled = true; let n = 0;
+    try {
+      for (const box of el.querySelectorAll("[data-lu]")) {
+        if (!box.querySelector("[data-lc]").checked) continue;
+        const st = students.find((x) => x.uid === box.dataset.lu), note = box.querySelector("[data-lt]").value.trim(); if (!note) continue;
+        await api.saveFeedback({ uid: st.uid, grade, section: st.section, week: LETTER_WEEK, stars: 0, note, strength: "", work: "", title: LETTER_TITLE, letter: true });
+        n++; b.textContent = `Gönderiliyor… ${n}`;
+      }
+      feedback = await api.listFeedback(grade); toast(`💌 ${n} öğrenciye kişisel mesaj gönderildi`, "ok"); close(); after?.();
+    } catch (e) { toast(friendlyError(e), "bad"); b.disabled = false; b.textContent = "📨 Seçilenleri gönder"; }
+  };
+}
+
 function vFb(m) {
   const weeks = [...new Set(assignments.map((a) => a.week).filter(Boolean))].sort((x, y) => y - x);
   let week = Number(m.dataset.week) || weeks[0] || 1;
@@ -634,7 +663,7 @@ function vFb(m) {
   const wAs = assignments.filter((a) => a.week === week && a.published);
   m.innerHTML = `<div class="row between"><h2>Haftalık geri bildirim</h2><div class="row">${secSelect()}
       <select id="wk" style="width:auto">${[...new Set([...weeks, week])].sort((x, y) => y - x).map((w) => `<option value="${w}" ${w === week ? "selected" : ""}>${w}. hafta</option>`).join("")}<option value="new">+ başka hafta</option></select>
-      <button class="btn ghost sm" id="auto">✨ Boşları otomatik doldur</button><button class="btn ghost sm" id="prt">🖨 Kartları yazdır</button><button class="btn gold" id="sall">Hepsini kaydet</button></div></div>
+      <button class="btn gold sm" id="letters">💌 Kişisel mesajlar</button><button class="btn ghost sm" id="auto">✨ Boşları otomatik doldur</button><button class="btn ghost sm" id="prt">🖨 Kartları yazdır</button><button class="btn gold" id="sall">Hepsini kaydet</button></div></div>
     <p class="small muted">Öğrenciler yazdıklarınızı kendi sayfalarındaki "Geri bildirimler" bölümünde görür. Hızlı yorum için çiplere dokunun.</p>
     <div class="stack">${studs.map((s) => {
       const f = feedback.find((x) => x.uid === s.uid && x.week === week) || {};
@@ -646,6 +675,7 @@ function vFb(m) {
         <div class="row" style="margin-top:6px;gap:4px">${COMMENT_TEMPLATES.map((t, k) => `<button class="btn ghost sm" data-tpl="${k}" style="font-size:.75rem;padding:3px 8px">${esc(t.slice(0, 28))}…</button>`).join("")}</div></div>`;
     }).join("") || `<div class="card empty"><p>Öğrenci yok.</p></div>`}</div>`;
   bindSec(() => vFb(m));
+  $("#letters").onclick = () => lettersModal(() => vFb(m));
   $("#wk").onchange = (e) => { let v = e.target.value; if (v === "new") v = prompt("Hafta numarası?", String(week + 1)); if (v) { m.dataset.week = v; vFb(m); } };
   $$("[data-stars]").forEach((st) => st.querySelectorAll("[data-k]").forEach((x) => x.onclick = () => { const k = Number(x.dataset.k); st.dataset.stars = st.dataset.stars == k ? 0 : k; st.querySelectorAll("[data-k]").forEach((y) => (y.textContent = Number(y.dataset.k) <= Number(st.dataset.stars) ? "★" : "☆")); }));
   $$("[data-tpl]").forEach((b) => b.onclick = () => { const inp = b.closest("[data-fu]").querySelector("[data-n]"); const t = COMMENT_TEMPLATES[b.dataset.tpl]; inp.value = inp.value ? inp.value + " " + t : t; });
@@ -688,17 +718,40 @@ function printCards(week, studs, wAs) {
 }
 
 // ---------------------------------------------------------------- Not defteri
+// Claude'un hazırladığı not dosyası: { columns: [...], students: [{ no, name, scores: {sütun: not} }] }
+function importGrades(after) {
+  const { el, close } = modal(`<h3>⬆ Notları dosyadan yükle</h3><p class="small muted">Claude'un hazırladığı not dosyasını (.json) seçin. Öğrenciler okul numarasıyla eşleşir; her öğrenci sadece kendi notunu görür.</p>
+    <input type="file" id="gf" accept=".json,application/json"><div id="gbox" style="margin-top:10px"></div>`);
+  el.querySelector("#gf").onchange = async (e) => {
+    let d; try { d = JSON.parse(await e.target.files[0].text()); } catch { el.querySelector("#gbox").innerHTML = `<p class="err">Dosya okunamadı.</p>`; return; }
+    const cols = d.columns || [], rows = (d.students || []).map((r) => ({ r, st: students.find((s) => String(s.no) === String(r.no)) }));
+    const ok = rows.filter((x) => x.st), miss = rows.filter((x) => !x.st);
+    el.querySelector("#gbox").innerHTML = `<p><b>${ok.length}</b> öğrenci eşleşti${miss.length ? `, <b style="color:var(--red)">${miss.length}</b> eşleşmedi: ${miss.map((x) => `${esc(x.r.no)} ${esc(x.r.name || "")}`).join(", ")}` : ""}.</p>
+      <p class="small">Sütunlar: ${cols.map(esc).join(" · ")}</p><button class="btn gold" id="gsave">Kaydet</button>`;
+    el.querySelector("#gsave").onclick = async () => {
+      const b = el.querySelector("#gsave"); b.disabled = true;
+      try {
+        const nc = cols.filter((c) => !(settings.gradeColumns || []).includes(c));
+        if (nc.length) { if (!me.admin) throw new Error("Yeni sütun eklemek için yönetici hesabı gerekli"); settings.gradeColumns = [...nc, ...(settings.gradeColumns || [])]; await api.saveSettings(settings); }
+        let n = 0;
+        for (const { r, st } of ok) { for (const c of cols) if (r.scores?.[c] !== undefined) { await api.saveScore(st.uid, c, r.scores[c]); st.scores = { ...(st.scores || {}), [c]: r.scores[c] }; } n++; b.textContent = `Kaydediliyor… ${n}/${ok.length}`; }
+        toast(`📒 ${n} öğrencinin notu yüklendi`, "ok"); close(); after?.();
+      } catch (err) { toast(friendlyError(err), "bad"); b.disabled = false; b.textContent = "Kaydet"; }
+    };
+  };
+}
 function vGb(m) {
   const studs = visStudents();
   const cols = settings.gradeColumns || [];
   const pub = assignments.filter((a) => a.published);
-  m.innerHTML = `<div class="row between"><h2>Not defteri</h2><div class="row">${secSelect()}<button class="btn ghost sm" id="csv">⬇ Excel (CSV)</button></div></div>
+  m.innerHTML = `<div class="row between"><h2>Not defteri</h2><div class="row">${secSelect()}<button class="btn gold sm" id="gimp">⬆ Notları dosyadan yükle</button><button class="btn ghost sm" id="csv">⬇ Excel (CSV)</button></div></div>
     <p class="small muted">Notları yazıp başka kutuya geçtiğinizde otomatik kaydedilir. Öğrenci kendi notlarını görür. Sütun adlarını Ayarlar'dan değiştirebilirsiniz.</p>
     <div class="tbl-wrap"><table class="tbl"><tr><th>Şube</th><th>No</th><th>Ad Soyad</th><th class="c">Yapılan ödev</th><th class="c">Ödev ort.</th>${cols.map((c) => `<th class="c">${esc(c)}</th>`).join("")}</tr>
-    ${studs.map((s) => { const mine = pub.filter((a) => forSec(a, s.section)); const ps = mine.map((a) => best(subOf(a.id, s.uid))).filter((p) => p != null); return `<tr><td>${s.section}</td><td>${s.no}</td><td>${esc(s.name)}</td><td class="c">${ps.length}/${mine.length}</td><td class="c"><b>${avg(ps) ?? "–"}</b></td>${cols.map((c) => `<td class="c"><input type="number" min="0" max="100" data-sc="${s.uid}" data-col="${esc(c)}" value="${s.scores?.[c] ?? ""}"></td>`).join("")}</tr>`; }).join("")}</table></div>`;
+    ${studs.map((s) => { const mine = pub.filter((a) => forSec(a, s.section)); const ps = mine.map((a) => best(subOf(a.id, s.uid))).filter((p) => p != null); return `<tr><td>${s.section}</td><td>${s.no}</td><td>${esc(s.name)}</td><td class="c">${ps.length}/${mine.length}</td><td class="c"><b>${avg(ps) ?? "–"}</b></td>${cols.map((c) => `<td class="c"><input type="text" inputmode="decimal" style="max-width:70px;text-align:center" title="Girmedi için G yazın" data-sc="${s.uid}" data-col="${esc(c)}" value="${s.scores?.[c] ?? ""}"></td>`).join("")}</tr>`; }).join("")}</table></div>`;
   bindSec(() => vGb(m));
+  $("#gimp").onclick = () => importGrades(() => vGb(m));
   $$("[data-sc]").forEach((inp) => inp.onchange = async () => {
-    const s = students.find((x) => x.uid === inp.dataset.sc); const v = inp.value === "" ? null : Number(inp.value);
+    const s = students.find((x) => x.uid === inp.dataset.sc); const raw = inp.value.trim().replace(",", "."); const v = raw === "" ? null : /^g$/i.test(raw) ? "G" : Number(raw); if (v !== null && v !== "G" && !Number.isFinite(v)) { inp.style.background = "var(--red-soft)"; return toast("Sayı ya da G (girmedi) yazın", "bad"); }
     try { await api.saveScore(s.uid, inp.dataset.col, v); s.scores = { ...(s.scores || {}), [inp.dataset.col]: v }; inp.style.background = "var(--green-soft)"; }
     catch (e) { toast(friendlyError(e), "bad"); inp.style.background = "var(--red-soft)"; }
   });
