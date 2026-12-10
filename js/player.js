@@ -1,5 +1,5 @@
 // Etkinlik oynatıcı ve puanlama
-import { esc, shuffle, speak } from "./ui.js?v=41";
+import { esc, shuffle, speak } from "./ui.js?v=42";
 
 export const itemPoints = (it) => (it.type === "write" ? Number(it.points || 3) : Number(it.points || 1));
 
@@ -174,9 +174,13 @@ export function play(root, a, { onFinish, onExit, practice = false }) {
         if (it.type === "fill") card.querySelector(".blank").textContent = it.options[answers[idx]];
       });
       if (it.type === "listen") {
-        card.querySelector("[data-say]").onclick = () => speak(it.audio);
-        card.querySelector("[data-slow]").onclick = () => { const u = new SpeechSynthesisUtterance(it.audio); u.lang = "en-GB"; u.rate = 0.6; speechSynthesis.cancel(); speechSynthesis.speak(u); };
-        setTimeout(() => speak(it.audio), 400);
+        const noSound = () => {
+          if (card.querySelector(".nosound")) return;
+          card.querySelector(".qprompt").insertAdjacentHTML("afterend", `<div class="nosound">🔇 Bu cihazda ses çalınamadı. Cümleyi oku ve cevapla:<br><b>“${esc(it.audio)}”</b><br><span class="small">İpucu: sesi açık mı? iPhone'da yan taraftaki sessiz düğmesini kapatın.</span></div>`);
+        };
+        card.querySelector("[data-say]").onclick = () => speak(it.audio, { onFail: noSound });
+        card.querySelector("[data-slow]").onclick = () => speak(it.audio, { rate: 0.6, onFail: noSound });
+        setTimeout(() => speak(it.audio), 400);   // otomatik çalma: telefonlar engelleyebilir, o yüzden burada uyarı yok
       }
     } else if (it.type === "tf") {
       frame(`${head(it.prompt)}<div class="opts two"><button class="opt tf" data-v="true">👍 True</button><button class="opt tf" data-v="false">👎 False</button></div>`, false);

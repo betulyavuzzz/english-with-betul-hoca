@@ -1,13 +1,13 @@
-import { api, isDemo, friendlyError } from "./api.js?v=41";
-import { SITE } from "./config.js?v=41";
-import { SKILLS } from "./defaults.js?v=41";
-import { $, $$, esc, toast, fmtDate, pctClass } from "./ui.js?v=41";
-import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints } from "./player.js?v=41";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=41";
-import { computeBadges, computeStats } from "./badges.js?v=41";
-import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, albumSet, wordKey, petPublic, moodOf } from "./fun.js?v=41";
-import { petSVG, PET_TYPES, gardenHtml } from "./petart.js?v=41";
-import { wordsHome } from "./words.js?v=41";
+import { api, isDemo, friendlyError } from "./api.js?v=42";
+import { SITE } from "./config.js?v=42";
+import { SKILLS } from "./defaults.js?v=42";
+import { $, $$, esc, toast, fmtDate, pctClass, speak } from "./ui.js?v=42";
+import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints } from "./player.js?v=42";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=42";
+import { computeBadges, computeStats } from "./badges.js?v=42";
+import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, albumSet, wordKey, petPublic, moodOf } from "./fun.js?v=42";
+import { petSVG, PET_TYPES, gardenHtml } from "./petart.js?v=42";
+import { wordsHome } from "./words.js?v=42";
 
 const app = $("#app");
 let settings = null;
@@ -507,7 +507,7 @@ function bindFun() {
     const w = words.length ? words[Math.floor(Math.random() * words.length)] : null;
     const lines = { happy: ["Hello! 👋", "I love English! 💛", "Let's play! 🎮", "You are my best friend! 🤗", w ? `I know the word “${w}”! 📒` : "Teach me new words! 📒", "Do your homework, I grow! 🌱"], hungry: ["I'm hungry! 🍎", "Can I have an apple, please? 🍎", "Yummy food? 😋"], sad: ["I'm so hungry… 😢", "Please feed me! 🍎", "I miss you! 💧"] }[P.mood.k];
     const say = $(".pet-say"); if (say) say.textContent = lines[Math.floor(Math.random() * lines.length)];
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(say.textContent.replace(/[^\p{L}\p{N}\s'!?.,]/gu, "")); u.lang = "en-GB"; u.pitch = 1.6; u.rate = 1.05; speechSynthesis.speak(u); } catch {}
+    speak(say.textContent.replace(/[^\p{L}\p{N}\s'!?.,]/gu, ""), { pitch: 1.6, rate: 1.05, onFail: () => {} });
     ps.classList.remove("tap"); void ps.offsetWidth; ps.classList.add("tap");
   };
   if ($("#petChange")) {

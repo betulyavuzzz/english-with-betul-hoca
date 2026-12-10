@@ -619,3 +619,5 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#fff8e1}
 .note-ex{background:#e3f6ec;border-radius:14px;padding:10px 14px;margin:10px 0;font-size:17px;line-height:1.7}
 .note-tip{background:#eef4ff;border-radius:14px;padding:10px 14px;color:#2b62c4;font-weight:700}
 .note-check{margin-top:14px;border-top:2px dashed #e6e0cf;padding-top:12px}.note-msg{margin-top:8px;font-weight:800}
+
+.nosound{background:#fff8e1;border:2px dashed #c9a227;border-radius:14px;padding:10px 14px;margin:10px 0;text-align:center;line-height:1.6}
