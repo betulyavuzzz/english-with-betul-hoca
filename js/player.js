@@ -1,5 +1,5 @@
 // Etkinlik oynatıcı ve puanlama
-import { esc, shuffle, speak } from "./ui.js?v=46";
+import { esc, shuffle, speak } from "./ui.js?v=47";
 
 export const itemPoints = (it) => (it.type === "write" ? Number(it.points || 3) : Number(it.points || 1));
 
@@ -86,12 +86,52 @@ export function correctText(it) {
 }
 
 // ---------------------------------------------------------------
+//  Deneme Akademisi: soru havuzundan her denemede yeni set çek
+//  notlar hep gelir (sırasıyla), sorular havuzdan rastgele; zorluk (lv) sırasına dizilir
+// ---------------------------------------------------------------
+export const TAGS = {
+  kok: ["🎯", "Soru kökü okuma", 0], dlg: ["💬", "Diyalog tamamlama", 1], vis: ["📅", "Tablo / görsel", 2], read: ["📖", "Okuma parçası", 3],
+  neg: ["🚫", "Olumsuz soru (NOT)", 4], voc: ["🔤", "Kelime & anlam", 5], ord: ["🔢", "Sıralama & eleme", 6]
+};
+export function drawSet(a) {
+  const qs = a.items.map((it, i) => i).filter((i) => a.items[i].type !== "note");
+  const notes = a.items.map((it, i) => i).filter((i) => a.items[i].type === "note");
+  const n = Math.min(a.draw || qs.length, qs.length);
+  let pick = shuffle(qs).slice(0, n);
+  // her etiketten en az biri gelsin (varsa)
+  if (a.draw && a.draw < qs.length) {
+    const tags = [...new Set(qs.map((i) => a.items[i].tag).filter(Boolean))];
+    for (const t of tags) if (!pick.some((i) => a.items[i].tag === t)) {
+      const cand = shuffle(qs.filter((i) => a.items[i].tag === t && !pick.includes(i)))[0];
+      const counts = {}; pick.forEach((i) => counts[a.items[i].tag] = (counts[a.items[i].tag] || 0) + 1);
+      const k = pick.findIndex((i) => counts[a.items[i].tag] > 1);
+      if (cand != null && k >= 0) pick[k] = cand;
+    }
+  }
+  pick.sort((x, y) => (a.items[x].lv || 1) - (a.items[y].lv || 1) || Math.random() - 0.5);
+  const map = [...notes, ...pick];
+  return { map, sub: { ...a, items: map.map((i) => a.items[i]) } };
+}
+
+// ---------------------------------------------------------------
 //  Oynatıcı: root içine ödevi soru soru çizer; bitince onFinish(answers)
 // ---------------------------------------------------------------
-export function play(root, a, { onFinish, onExit, practice = false }) {
+export function play(root, a, { onFinish: finishCb, onExit: exitCb, practice = false }) {
   const answers = new Array(a.items.length).fill(null);
   let idx = 0;
   let checked = false;
+  const exam = a.mode === "exam", dn = !!a.series;   // dn: Deneme Akademisi (cevap gösterilmez)
+  let deadline = a.timeLimit ? Date.now() + a.timeLimit * 1000 : 0, T = null, ended = false;
+  const stop = () => { ended = true; clearInterval(T); };
+  const onFinish = (ans) => { if (ended) return; stop(); finishCb(ans); };
+  const onExit = () => { stop(); exitCb?.(); };
+  const fmtT = (ms) => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
+  if (deadline) T = setInterval(() => {
+    const left = deadline - Date.now(), el = root.querySelector(".ptimer");
+    if (el) { el.textContent = "⏱ " + fmtT(left); el.classList.toggle("warn", left < 60000); }
+    if (left <= 0) { alert("⏰ Süre bitti! Cevapların kaydediliyor."); onFinish(answers); }
+  }, 500);
+  const L = (k) => dn ? `<b class="optl">${"ABCD"[k]})</b> ` : "";
 
   function frame(inner, canCheck) {
     const pct = Math.round((idx / a.items.length) * 100);
@@ -100,24 +140,29 @@ export function play(root, a, { onFinish, onExit, practice = false }) {
         <div class="player-top">
           <button class="btn ghost sm" data-exit>✕ Çık</button>
           <div class="pbar"><span style="width:${pct}%"></span></div>
-          <div class="pcount">${idx + 1}/${a.items.length}</div>
+          <div class="pcount">${idx + 1}/${a.items.length}</div>${deadline ? `<div class="ptimer">⏱ ${fmtT(deadline - Date.now())}</div>` : ""}
         </div>
         <div class="qcard">${inner}</div>
         <div class="player-foot">
           <div class="fb" aria-live="polite"></div>
-          <button class="btn gold lg" data-next ${canCheck ? "" : "disabled"}>Kontrol et</button>
+          <button class="btn gold lg" data-next ${canCheck || exam ? "" : "disabled"}>${exam ? "Boş bırak →" : "Kontrol et"}</button>
         </div>
       </div>`;
-    root.querySelector("[data-exit]").onclick = () => { if (confirm("Ödevden çıkmak istiyor musun? Cevapların kaydedilmez.")) onExit?.(); };
+    root.querySelector("[data-exit]").onclick = () => { if (confirm("Ödevden çıkmak istiyor musun? Cevapların kaydedilmez.")) onExit(); };
     root.querySelector("[data-next]").onclick = next;
     checked = false;
   }
-  const enable = (on = true) => { const b = root.querySelector("[data-next]"); if (b) b.disabled = !on; };
+  const enable = (on = true) => {
+    const b = root.querySelector("[data-next]"); if (!b) return;
+    if (exam) { b.disabled = false; b.textContent = on ? (idx === a.items.length - 1 ? "Bitir ✓" : "Sonraki →") : "Boş bırak →"; return; }
+    b.disabled = !on;
+  };
 
   function next() {
     const it = a.items[idx];
     const btn = root.querySelector("[data-next]");
     if (it.type === "note") { answers[idx] = "read"; idx++; if (idx >= a.items.length) return onFinish(answers); return render(); }
+    if (exam && it.type !== "note") { idx++; if (idx >= a.items.length) return onFinish(answers); return render(); }
     if (!checked) {
       checked = true;
       root.querySelector(".qcard").classList.add("locked");
@@ -126,7 +171,8 @@ export function play(root, a, { onFinish, onExit, practice = false }) {
         fb.innerHTML = `<span class="fb-ok">✍️ Cevabın kaydedildi ve puanlandı. Öğretmenin puanı değiştirebilir.</span>`;
       } else {
         const s = scoreItem(it, answers[idx]);
-        if (s === 1) fb.innerHTML = `<span class="fb-ok">${pick(["Great job!", "Excellent!", "Well done!", "Super!", "Perfect!"])} 🎉</span>`;
+        if (dn) fb.innerHTML = s === 1 ? `<span class="fb-ok">✅ Doğru! ${it.why ? `<span class="why">💡 ${esc(it.why)}</span>` : ""}</span>` : `<span class="fb-no">❌ Yanlış. ${it.why ? `<span class="why">💡 İpucu: ${esc(it.why)}</span>` : "Taktiği hatırla!"}</span>`;
+        else if (s === 1) fb.innerHTML = `<span class="fb-ok">${pick(["Great job!", "Excellent!", "Well done!", "Super!", "Perfect!"])} 🎉</span>`;
         else fb.innerHTML = `<span class="fb-no">${s > 0 ? "Neredeyse!" : "Oops!"} Doğru cevap: <b>${esc(correctText(it))}</b></span>`;
         markCorrect(it);
       }
@@ -145,6 +191,7 @@ export function play(root, a, { onFinish, onExit, practice = false }) {
     if (["mcq", "listen", "fill", "tf"].includes(it.type)) {
       card.querySelectorAll("[data-v]").forEach((b) => {
         const v = it.type === "tf" ? b.dataset.v === "true" : Number(b.dataset.v);
+        if (dn) { if (b.classList.contains("sel")) b.classList.add(v === it.answer ? "right" : "wrong"); return; }
         if (v === it.answer) b.classList.add("right");
         else if (b.classList.contains("sel")) b.classList.add("wrong");
       });
@@ -158,15 +205,18 @@ export function play(root, a, { onFinish, onExit, practice = false }) {
 
   function render() {
     const it = a.items[idx];
-    const passage = it.passage ? `<div class="passage">📖 ${esc(it.passage)}</div>` : "";
-    const head = (txt) => `${passage}<div class="qprompt">${it.emoji ? `<div class="qemoji">${it.emoji}</div>` : ""}<p>${esc(txt)}</p></div>`;
+    const table = it.table ? `<div class="qtable-w"><table class="qtable">${it.table.map((r, k) => `<tr>${r.map((c) => k ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`).join("")}</tr>`).join("")}</table></div>` : "";
+    const passage = (it.passage ? `<div class="passage${dn ? " dn" : ""}">${dn ? "" : "📖 "}${esc(it.passage).replace(/___/g, '<span class="blank">______</span>')}</div>` : "") + table;
+    const head = (txt) => `${passage}<div class="qprompt">${it.emoji ? `<div class="qemoji">${it.emoji}</div>` : ""}<p>${esc(txt).replace(/\*\*(.+?)\*\*/g, "<b><u>$1</u></b>")}</p></div>`;
     if (it.type === "mcq" || it.type === "listen" || it.type === "fill") {
       const order = shuffle(it.options.map((_, i) => i));
       let top = head(it.prompt || "");
       if (it.type === "listen") top = `<div class="qprompt"><button class="listen-btn" data-say>🔊</button><p>${esc(it.prompt || "Listen and choose.")}</p><button class="btn ghost sm" data-slow>🐢 Yavaş dinle</button></div>`;
       if (it.type === "fill") top = `<div class="qprompt"><p class="small">${esc(it.prompt || "Choose the correct word.")}</p><p class="fill-text">${esc(it.text).replace("___", '<span class="blank">____</span>')}</p></div>`;
-      frame(`${top}<div class="opts">${order.map((i) => `<button class="opt" data-v="${i}">${esc(it.options[i])}</button>`).join("")}</div>`, false);
+      if (dn && it.type === "mcq") top = top.replace('<div class="qprompt">', '<div class="qprompt stem">');
+      frame(`${top}<div class="opts${dn ? " dn" : ""}${dn && !exam ? " wait" : ""}">${order.map((i, k) => `<button class="opt" data-v="${i}">${L(k)}${esc(it.options[i])}</button>`).join("")}</div>`, false);
       const card = root.querySelector(".qcard");
+      if (dn && !exam) { const o = card.querySelector(".opts"); o.insertAdjacentHTML("beforebegin", `<p class="stem-wait">👀 Önce soru kökünü oku: ne isteniyor?</p>`); setTimeout(() => { o.classList.remove("wait"); card.querySelector(".stem-wait")?.remove(); }, 2200); }
       card.querySelectorAll(".opt").forEach((b) => b.onclick = () => {
         if (checked) return;
         card.querySelectorAll(".opt").forEach((x) => x.classList.remove("sel"));

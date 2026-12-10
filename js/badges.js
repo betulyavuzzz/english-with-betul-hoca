@@ -1,5 +1,5 @@
 // Rozetler ve avatar kilit istatistikleri — öğrenci sayfası ve öğretmen paneli aynı hesabı kullanır
-import { computeXP } from "./game.js?v=46";
+import { computeXP } from "./game.js?v=47";
 
 // ctx: { assignments, subs: {aid: sub}, points, feedback, practice, profile, isStar }
 const today = () => new Date().toISOString().slice(0, 10);
@@ -9,9 +9,11 @@ const late = (ctx, a) => !ctx.subs[a.id] && a.dueDate && a.dueDate < today();
 
 export function boxLeft(ctx) {
   const fixed = new Set(ctx.practice?.fixed || []); let n = 0;
-  for (const a of ctx.assignments) { const s = ctx.subs[a.id]; if (!s?.correct) continue; a.items.forEach((it, i) => { const c = s.correct[i]; if (it.type !== "write" && c != null && c < 1 && !fixed.has(`${a.id}:${i}`)) n++; }); }
+  for (const a of ctx.assignments) { const s = ctx.subs[a.id]; if (!s?.correct || a.series) continue; a.items.forEach((it, i) => { const c = s.correct[i]; if (it.type !== "write" && c != null && c < 1 && !fixed.has(`${a.id}:${i}`)) n++; }); }
   return n;
 }
+export const academyDone = (ctx) => ctx.assignments.filter((a) => a.series && (ctx.subs[a.id]?.passes || 0) >= (a.passNeed || 1)).length;
+export const exam80 = (ctx) => ctx.assignments.filter((a) => a.series && a.mode === "exam" && (ctx.subs[a.id]?.best || 0) >= 80).length;
 export const campDone = (ctx) => ctx.assignments.filter((a) => /kelime kampı/i.test(a.title || "") && ctx.subs[a.id]).length;
 export const holidayDone = (ctx) => ctx.assignments.filter((a) => /holiday challenge/i.test(a.title || "") && ctx.subs[a.id]).length;
 function bestStreak(ctx) {
@@ -56,6 +58,9 @@ export function computeBadges(ctx) {
     { e: "🎤", n: "Sınıfın Sesi", d: "Derste 20 artı puan al", on: plus >= 20, c: "#e63946" },
     { e: "👑", n: "Efsane", d: "8. seviyeye ulaş", on: lv >= 8, c: "#c9a227" },
     { e: "🏖️", n: "Holiday Hero", d: "4 tatil ödevinin hepsini yap", on: holidayDone(ctx) >= 4, c: "#4facfe" },
+    { e: "🕵️", n: "Soru Kökü Dedektifi", d: "Deneme Akademisi'nde ilk adımı geç", on: academyDone(ctx) >= 1, c: "#142850" },
+    { e: "🎯", n: "8/10 Kulübü", d: "Bir mini denemede 10'da 8 yap", on: exam80(ctx) >= 1, c: "#c9a227" },
+    { e: "🏁", n: "Akademi Mezunu", d: "Deneme Akademisi'nin 13 adımını da geç", on: academyDone(ctx) >= 13, c: "#1f9d63" },
     { e: "⛺", n: "Kelime Kampı", d: "6 Kelime Kampı ödevinin hepsini bitir", on: campDone(ctx) >= 6, c: "#2b9348" }
   ];
 }
@@ -66,6 +71,6 @@ export function computeStats(ctx) {
     lv: levelOf(ctx), hw: done.length, perfect: done.filter((x) => scoreOf(x) >= 100).length,
     games: ctx.practice?.xpGames || 0, plus: (ctx.points || []).filter((p) => p.delta > 0).reduce((x, p) => x + p.delta, 0),
     star: (ctx.profile?.wasStar || ctx.isStar) ? 1 : 0,
-    streak: bestStreak(ctx), badges: computeBadges(ctx).filter((x) => x.on).length, fix: (ctx.practice?.fixed || []).length, holiday: holidayDone(ctx), camp: campDone(ctx), owned: ctx.practice?.owned || []
+    streak: bestStreak(ctx), badges: computeBadges(ctx).filter((x) => x.on).length, fix: (ctx.practice?.fixed || []).length, holiday: holidayDone(ctx), camp: campDone(ctx), academy: academyDone(ctx), exam80: exam80(ctx), owned: ctx.practice?.owned || []
   };
 }

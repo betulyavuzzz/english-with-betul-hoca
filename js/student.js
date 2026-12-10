@@ -1,14 +1,14 @@
-import { api, isDemo, friendlyError } from "./api.js?v=46";
-import { SITE } from "./config.js?v=46";
-import { SKILLS } from "./defaults.js?v=46";
-import { $, $$, esc, toast, fmtDate, pctClass, speak } from "./ui.js?v=46";
-import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints } from "./player.js?v=46";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=46";
-import { computeBadges, computeStats } from "./badges.js?v=46";
-import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=46";
-import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=46";
-import { wordsHome } from "./words.js?v=46";
-import { srsSession } from "./srs.js?v=46";
+import { api, isDemo, friendlyError } from "./api.js?v=47";
+import { SITE } from "./config.js?v=47";
+import { SKILLS } from "./defaults.js?v=47";
+import { $, $$, esc, toast, fmtDate, pctClass, speak } from "./ui.js?v=47";
+import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS } from "./player.js?v=47";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=47";
+import { computeBadges, computeStats } from "./badges.js?v=47";
+import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=47";
+import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=47";
+import { wordsHome } from "./words.js?v=47";
+import { srsSession } from "./srs.js?v=47";
 
 const app = $("#app");
 let settings = null;
@@ -141,6 +141,44 @@ const today = () => new Date().toISOString().slice(0, 10);
 const avg = (a) => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0);
 const scoreOf = (s) => s.best ?? s.percent;
 const expired = (a) => !!(a.closed || (a.dueDate && a.dueDate < today()));
+// ---- Deneme Akademisi: sıralı kilit, bekleme süresi, geçme şartı
+const series = () => assignments.filter((a) => a.series && !expired(a)).sort((x, y) => (x.step || 0) - (y.step || 0));
+const passed = (a) => (subs[a.id]?.passes || 0) >= (a.passNeed || 1);
+function lockOf(a) {
+  if (!a.series) return null;
+  if (a.openDate && a.openDate > today()) return { date: a.openDate, why: `${fmtDate(a.openDate)} günü açılacak` };
+  const prev = assignments.filter((x) => x.series === a.series && (x.step || 0) < (a.step || 0)).sort((x, y) => y.step - x.step)[0];
+  if (prev && !passed(prev)) return { why: `Önce "${prev.title}" adımını geç` };
+  const s = subs[a.id], wait = (a.cooldown || 0) * 60000 - (Date.now() - (s?.submittedAt || 0));
+  if (s && wait > 0 && !passed(a)) return { wait: Math.ceil(wait / 60000) };
+  return null;
+}
+function tagStats() {   // tüm akademi denemelerinde soru tipine göre doğru oranı
+  const t = {};
+  for (const a of assignments.filter((x) => x.series)) {
+    const s = subs[a.id]; (s?.tagLog || []).forEach((g) => Object.entries(g).forEach(([k, [d, n]]) => { t[k] = t[k] || [0, 0]; t[k][0] += d; t[k][1] += n; }));
+  }
+  return t;
+}
+function academyCard() {
+  const L = series(); if (!L.length) return "";
+  const done = L.filter(passed).length, T = tagStats();
+  const rows = L.map((a) => {
+    const s = subs[a.id], lk = lockOf(a), ok = passed(a), need = a.passNeed || 1;
+    const info = s ? `En iyi: <b>${s.best ?? s.percent}</b> · ${s.attempts || 1} deneme${need > 1 ? ` · ✅ ${Math.min(s.passes || 0, need)}/${need} geçiş` : ""}` : (a.description ? esc(a.description) : "");
+    const btn = lk?.date ? `<span class="ak-lock" title="${esc(lk.why)}">📅</span>` : lk?.why ? `<span class="ak-lock">🔒</span>`
+      : lk?.wait ? `<span class="small muted">⏳ ${lk.wait} dk sonra</span>`
+      : `<button class="btn ${ok ? "ghost" : "gold"} sm" data-start="${a.id}">${ok ? "🔁 Yeni set" : s ? "🔁 Yeni set çöz" : "Başla →"}</button>`;
+    return `<div class="ak-row ${ok ? "ok" : lk?.why ? "lk" : "cur"}"><div class="ak-n">${ok ? "✅" : a.step}</div>
+      <div class="ak-m"><b>${esc(a.title)}</b><br><span class="small muted">${lk?.date ? `📅 ${esc(lk.why)}` : lk?.why ? esc(lk.why) + ` (${a.minScore || 80} puan${need > 1 ? `, ${need} kez` : ""})` : info}</span></div>${btn}
+      ${s && !lk?.why ? `<button class="btn ghost sm" data-review="${a.id}" title="Son denemem">👀</button>` : ""}</div>`;
+  }).join("");
+  const tg = Object.keys(TAGS).filter((k) => T[k]).map((k) => { const p = Math.round(100 * T[k][0] / T[k][1]); return `<div class="ak-tag"><span>${TAGS[k][0]} ${TAGS[k][1]}</span><div class="ak-bar"><i style="width:${p}%;background:${p >= 80 ? "#1f9d63" : p >= 60 ? "#f6a04d" : "#d64545"}"></i></div><b>${p}%</b></div>`; }).join("");
+  return `<div class="card academy"><div class="row between"><h3 style="margin:0">🎯 Deneme Akademisi</h3><span class="badge ok">${done}/${L.length} adım</span></div>
+    <p class="small muted" style="margin:4px 0 10px">30 Aralık denemesi için hedef: <b>10 soruda 8 doğru</b>. Her adımı geçmeden sonraki açılmaz. Her girişte <b>yeni sorular</b> gelir, ezber işe yaramaz! 😉 Her gün yeni adım açılır. 80+ ile geçtiğin her set: <b>+15 XP</b> ve <b>+5 🪙</b>!</p>
+    <div class="ak-prog"><span style="width:${(done / L.length) * 100}%"></span></div>${rows}
+    ${tg ? `<div class="ak-tags"><b class="small">📊 Soru tiplerinde durumun</b>${tg}</div>` : ""}</div>`;
+}
 function status(a) {
   const s = subs[a.id];
   if (s) return { done: true, s };
@@ -295,12 +333,12 @@ function starsCard() {
     ${stars.list.slice(0, 3).some((x) => x.uid === me.uid) ? `<p class="center" style="margin:8px 0 0;font-weight:800">Bu hafta sen de yıldızlar arasındasın! 🎉</p>` : `<p class="center small" style="margin:8px 0 0;opacity:.85">Ödev yap, kelime oyunu oyna, derste katıl; gelecek hafta sen de burada ol!</p>`}</div>` + (stars.rank && stars.rank <= 3 ? "" : rankLine());
 }
 function hwList() {
-  const urgent = assignments.filter((a) => status(a).open && daysLeft(a.dueDate) != null && daysLeft(a.dueDate) <= 2);
+  const urgent = assignments.filter((a) => !a.series && status(a).open && daysLeft(a.dueDate) != null && daysLeft(a.dueDate) <= 2);
   const top = starsCard() + (urgent.length ? `<div class="remind">⏰ <div><b>Unutma!</b> ${urgent.map((a) => `"${esc(a.title)}" ${daysLeft(a.dueDate) === 0 ? "bugün" : daysLeft(a.dueDate) === 1 ? "yarın" : "2 gün sonra"}`).join(", ")} bitiyor.</div></div>` : "");
-  return top + boxCard() + hwListInner();
+  return top + academyCard() + boxCard() + hwListInner();
 }
 function hwListInner() {
-  const live = assignments.filter((a) => !expired(a)), gone = assignments.length - live.length;
+  const live = assignments.filter((a) => !expired(a) && !a.series), gone = assignments.length - live.length;
   const goneNote = gone ? `<p class="small muted center" style="margin-top:12px">📁 Süresi dolan <b>${gone}</b> ödev artık yapılamaz. Sonuçlarını <b>🚀 Gelişimim</b> sekmesinde görebilirsin.</p>` : "";
   if (!live.length) return `<div class="card empty"><div class="big">📭</div><p>${gone ? "Şu an açık ödevin yok. Yeni ödev gelince burada göreceksin." : "Henüz ödev yok. Öğretmenin ödev verince burada göreceksin."}</p></div>` + goneNote;
   const units = settings.units[me.grade] || [];
@@ -581,7 +619,7 @@ function boxItems() {
   const fixed = new Set(practice?.fixed || []);
   const out = [];
   for (const a of assignments) {
-    const s = subs[a.id]; if (!s?.correct) continue;
+    const s = subs[a.id]; if (!s?.correct || a.series) continue;
     a.items.forEach((it, i) => {
       const c = s.correct[i];
       if (it.type !== "write" && c != null && c < 1 && !fixed.has(`${a.id}:${i}`)) out.push({ key: `${a.id}:${i}`, it });
@@ -628,6 +666,7 @@ function startBox() {
 function start(id) {
   const a = assignments.find((x) => x.id === id);
   if (!a || expired(a)) { toast("Bu ödevin süresi doldu, artık yapılamaz. ⏰"); return showHome(); }
+  if (a.series) { const lk = lockOf(a); if (lk) { toast(lk.why ? lk.why + " 🔒" : `Yeni set ${lk.wait} dakika sonra açılır ⏳ Bu sürede taktik notlarını hatırla!`); return showHome(); } return startDeneme(a); }
   app.className = "wrap";
   window.scrollTo(0, 0);
   const lvBefore = xpNow().level;
@@ -656,6 +695,54 @@ function start(id) {
   play(app, a, { onExit: showHome, onFinish: finish });
 }
 
+function startDeneme(a) {
+  app.className = "wrap"; window.scrollTo(0, 0);
+  const lvBefore = xpNow().level, { map, sub: A } = drawSet(a);
+  const intro = a.mode === "exam"
+    ? `<p>Gerçek deneme gibi: <b>${A.items.length} soru</b>${a.timeLimit ? `, <b>${Math.round(a.timeLimit / 60)} dakika</b>` : ""}. Cevaplar sona kadar gösterilmez.</p><p class="small">💡 Hatırla: <b>3 yanlış 1 doğruyu götürür.</b> Hiç fikrin yoksa boş bırak; 2 şıkkı eleyebildiysen işaretle!</p><p class="small">📖 Uzun sorudan korkma: <b>soru kökü → anahtar kelime → kanıt cümlesi</b>. Cevap metinde tek bir cümlede!</p>`
+    : `<p>Önce <b>taktik notunu</b> oku, sonra <b>${A.items.filter((x) => x.type !== "note").length} soru</b> çöz. Geçmek için <b>${a.minScore || 80}</b> puan${(a.passNeed || 1) > 1 ? ` (<b>${a.passNeed} farklı sette</b>)` : ""} gerekiyor.</p>`;
+  app.innerHTML = `<div class="card result"><div class="big">🎯</div><h2>${esc(a.title)}</h2>${intro}<div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost" id="bk">← Geri</button><button class="btn gold lg" id="go">Başla →</button></div></div>`;
+  $("#bk").onclick = showHome;
+  $("#go").onclick = () => play(app, A, { onExit: showHome, onFinish: async (answers) => {
+    const prev = subs[a.id], r = computeResult(A, Object.fromEntries(answers.map((v, i) => [i, v])));
+    const correct = a.items.map(() => null), ans = {};
+    map.forEach((orig, k) => { correct[orig] = r.correct[k]; ans[orig] = Array.isArray(answers[k]) ? [...answers[k]] : answers[k]; });
+    const qk = map.filter((o) => a.items[o].type !== "note");
+    const D = qk.filter((o) => correct[o] === 1).length, B = qk.filter((o) => ans[o] == null).length, Y = qk.length - D - B;
+    const tg = {}; qk.forEach((o) => { const t = a.items[o].tag || "voc"; tg[t] = tg[t] || [0, 0]; tg[t][0] += correct[o] === 1 ? 1 : 0; tg[t][1]++; });
+    const pass = r.percent >= (a.minScore || 80);
+    const sub = {
+      assignmentId: a.id, uid: me.uid, grade: me.grade, section: me.section, no: me.no, name: me.name,
+      week: a.week || 0, unit: a.unit, answers: ans, correct, picked: map, auto: r.auto, autoTotal: r.autoTotal, writeTotal: 0,
+      percent: r.percent, writingGraded: true, writingPoints: null, best: Math.max(r.percent, prev?.best ?? 0),
+      attempts: (prev?.attempts || 0) + 1, passes: (prev?.passes || 0) + (pass ? 1 : 0), submittedAt: Date.now(),
+      dyb: [D, Y, B], tagLog: [...(prev?.tagLog || []), tg].slice(-12), hist: [...(prev?.hist || []), r.percent].slice(-30)
+    };
+    app.innerHTML = `<div class="card result"><div class="big spin">⭐</div><p>Kaydediliyor…</p></div>`;
+    try { await api.saveSubmission(sub); subs[a.id] = { ...prev, ...sub }; await refreshStars(); }
+    catch (e) { toast("Kaydedilemedi: " + friendlyError(e), "bad"); return showHome(); }
+    denemeResult(a, sub, tg, lvBefore);
+  } });
+}
+function denemeResult(a, s, tg, lvBefore) {
+  const [D, Y, B] = s.dyb, net = Math.round((D - Y / 3) * 100) / 100, ok = passed(a), need = a.passNeed || 1, pass = s.percent >= (a.minScore || 80);
+  const nxt = series().find((x) => (x.step || 0) > (a.step || 0));
+  const weak = Object.entries(tg).filter(([, [d, n]]) => d < n).sort((x, y) => x[1][0] / x[1][1] - y[1][0] / y[1][1]);
+  const tips = weak.slice(0, 2).map(([k]) => { const t = TAGS[k] || ["❓", k, "?"]; const lesson = series().find((x) => x.focus === k); return `<li>${t[0]} <b>${t[1]}</b> sorularında hata yaptın → ${lesson ? `<b>${esc(lesson.title)}</b> taktik notunu tekrar oku.` : "taktiği hatırla."}</li>`; }).join("");
+  const bonus = pass && (s.passes || 0) <= 2 ? `<div class="levelup" style="margin:8px auto">+15 XP · +5 🪙 akademi bonusu! ⭐</div>` : "";
+  const head = pass ? (ok ? ["🏆", nxt ? "Adım geçildi! Sıradaki adım açıldı." : "Akademiyi bitirdin!"] : ["🌟", `Geçtin! Bu adımı açmak için <b>${need - (s.passes || 0)}</b> kez daha ${a.minScore || 80}+ almalısın (yeni sorularla).`])
+    : ["💪", `Geçmek için <b>${a.minScore || 80}</b> puan lazım. ${a.mode === "exam" ? "Aşağıdaki zayıf soru tiplerinin taktiklerini hatırla" : "Notu tekrar oku"}; ${a.cooldown ? `<b>${a.cooldown} dakika</b> sonra` : ""} yeni sorularla dene!`];
+  app.innerHTML = `<div class="card result"><div class="big">${head[0]}</div><h2>${esc(a.title)}</h2>
+    <div class="pct ${pctClass(s.percent)}">${s.percent}<small>/100</small></div>
+    <div class="dyb"><span class="d">✅ ${D} doğru</span><span class="y">❌ ${Y} yanlış</span><span class="b">⬜ ${B} boş</span>${a.mode === "exam" ? `<span class="n">Net: <b>${net}</b></span>` : ""}</div>
+    <p>${head[1]}</p>${bonus}
+    <div class="ak-tags" style="text-align:left;max-width:420px;margin:10px auto">${Object.entries(tg).map(([k, [d, n]]) => `<div class="ak-tag"><span>${(TAGS[k] || ["❓", k])[0]} ${(TAGS[k] || ["", k])[1]}</span><div class="ak-bar"><i style="width:${100 * d / n}%;background:${d === n ? "#1f9d63" : d / n >= 0.5 ? "#f6a04d" : "#d64545"}"></i></div><b>${d}/${n}</b></div>`).join("")}</div>
+    ${tips ? `<ul class="small" style="text-align:left;max-width:420px;margin:8px auto">${tips}</ul>` : ""}
+    <div class="row" style="justify-content:center;margin-top:16px"><button class="btn ghost" id="rv">👀 Cevaplarım</button><button class="btn gold" id="hm">🏠 Ana sayfa</button></div></div>`;
+  if (pass) confetti();
+  $("#hm").onclick = showHome; $("#rv").onclick = () => review(a.id);
+}
+
 function resultScreen(a, r, lvBefore) {
   const p = r.percent, X = xpNow();
   const up = X.level > lvBefore;
@@ -680,6 +767,17 @@ function resultScreen(a, r, lvBefore) {
 function review(id) {
   const a = assignments.find((x) => x.id === id);
   const s = subs[id];
+  if (a.series) {
+    const rows = (s.picked || []).filter((o) => a.items[o].type !== "note").map((o, k) => {
+      const it = a.items[o], c = s.correct?.[o], blank = s.answers?.[o] == null;
+      return `<div class="item-ed rv ${c === 1 ? "ok" : "no"}"><div class="row between"><b>${k + 1}. ${esc(it.prompt || "")}</b><span>${c === 1 ? "✅" : blank ? "⬜" : "❌"}</span></div>
+        <p class="small" style="margin:6px 0 0">${(TAGS[it.tag] || ["", ""])[0]} ${(TAGS[it.tag] || ["", ""])[1]} · Senin cevabın: <b>${blank ? "boş" : esc(answerText(it, s.answers[o]))}</b></p>
+        ${c !== 1 && it.why ? `<p class="small" style="margin:2px 0 0">💡 ${esc(it.why)}</p>` : ""}</div>`;
+    }).join("");
+    app.innerHTML = `<div class="row between" style="margin-bottom:14px"><h2 style="margin:0">${esc(a.title)}</h2><button class="btn ghost" id="bk">← Geri</button></div>
+      <p class="muted">Son denemen: <b>${s.percent}</b> · En iyi: <b>${s.best ?? s.percent}</b><br><span class="small">🔐 Doğru cevaplar gösterilmez: ipucunu oku, bir sonraki sette kendin bul!</span></p>${rows}`;
+    $("#bk").onclick = showHome; window.scrollTo(0, 0); return;
+  }
   const rows = a.items.map((it, i) => {
     const c = s.correct?.[i];
     const icon = it.type === "write" ? "✍️" : c === 1 ? "✅" : c > 0 ? "🟡" : "❌";

@@ -1,5 +1,5 @@
 // Oyun dünyası: altın, günlük seri, haftalık görevler, evcil hayvan, kelime albümü
-import { dayKey, weekStart, weekKey } from "./game.js?v=46";
+import { dayKey, weekStart, weekKey } from "./game.js?v=47";
 
 const DAY = 86400000;
 const keyToDate = (k) => new Date(k + "T12:00:00");
@@ -60,7 +60,8 @@ export function goldInfo(ctx) {
     days: streakInfo(practice).gold,
     quests: questGold(practice),
     album: albumGold(practice, wordsets),
-    srs: Object.keys(practice?.srsLog || {}).length * SRS_GOLD
+    srs: Object.keys(practice?.srsLog || {}).length * SRS_GOLD,
+    academy: Object.values(subs).reduce((x, s) => x + Math.min(s?.passes || 0, 2) * 5, 0)
   };
   const earned = Object.values(parts).reduce((x, y) => x + y, 0);
   const spent = practice?.spent || 0;

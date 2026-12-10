@@ -1,16 +1,16 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=46";
-import { SITE } from "./config.js?v=46";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=46";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=46";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=46";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints } from "./player.js?v=46";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=46";
-import { SEED_WORDSETS } from "./seed.js?v=46";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=46";
-import { computeBadges, computeStats } from "./badges.js?v=46";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=46";
-import { petSVG } from "./petart.js?v=46";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=46";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=47";
+import { SITE } from "./config.js?v=47";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=47";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=47";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=47";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=47";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=47";
+import { SEED_WORDSETS } from "./seed.js?v=47";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=47";
+import { computeBadges, computeStats } from "./badges.js?v=47";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=47";
+import { petSVG } from "./petart.js?v=47";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=47";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -86,7 +86,7 @@ function login(notTeacher) {
 }
 
 // ---------------------------------------------------------------- İskelet
-const NAV = [["home", "🏠", "Genel bakış"], ["last", "🎯", "Son ödev"], ["cls", "📱", "Sınıf modu"], ["wd", "🃏", "Kelimeler"], ["hw", "📝", "Ödevler"], ["res", "📊", "Sonuçlar"], ["fb", "💬", "Geri bildirim"], ["gb", "📒", "Not defteri"], ["kr", "📄", "Karneler"], ["bd", "🏅", "Rozetler"], ["zoo", "🏞️", "Sınıf bahçesi"], ["st", "👥", "Öğrenciler"], ["set", "⚙️", "Ayarlar"]];
+const NAV = [["home", "🏠", "Genel bakış"], ["last", "🎯", "Son ödev"], ["dn", "🏁", "Deneme Akademisi"], ["cls", "📱", "Sınıf modu"], ["wd", "🃏", "Kelimeler"], ["hw", "📝", "Ödevler"], ["res", "📊", "Sonuçlar"], ["fb", "💬", "Geri bildirim"], ["gb", "📒", "Not defteri"], ["kr", "📄", "Karneler"], ["bd", "🏅", "Rozetler"], ["zoo", "🏞️", "Sınıf bahçesi"], ["st", "👥", "Öğrenciler"], ["set", "⚙️", "Ayarlar"]];
 function shell() {
   app.innerHTML = `<div class="tlayout"><nav class="side">
       <div class="gsel"><select id="gs">${(me.admin ? [5, 6, 7, 8] : myGrades()).map((g) => `<option value="${g}" ${g === grade ? "selected" : ""}>${g}. sınıflar${settings.activeGrades.includes(g) ? "" : " (kapalı)"}</option>`).join("")}</select></div>
@@ -99,7 +99,7 @@ function shell() {
 function draw() {
   $$(".side [data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === view));
   const m = $("#main");
-  ({ zoo: vZoo, bd: vBadges, home: vHome, last: vLast, cls: vClass, wd: vWords, kr: vReports, hw: vHw, res: vRes, fb: vFb, gb: vGb, st: vSt, set: vSet })[view](m);
+  ({ dn: vDeneme, zoo: vZoo, bd: vBadges, home: vHome, last: vLast, cls: vClass, wd: vWords, kr: vReports, hw: vHw, res: vRes, fb: vFb, gb: vGb, st: vSt, set: vSet })[view](m);
   window.scrollTo(0, 0);
 }
 const myKeys = () => (me.sections || []).map((k) => ({ g: Number(String(k).match(/^\d+/)?.[0]), s: String(k).replace(/^\d+-?/, "") }));
@@ -115,6 +115,41 @@ const forSec = (a, sec) => !a.sections?.length || a.sections.includes(sec);
 const unitName = (u) => (settings.units[grade] || [])[u - 1] || "";
 const avg = (a) => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null);
 const visStudents = () => students.filter((s) => !secFilter || s.section === secFilter);
+
+// ---------------------------------------------------------------- Deneme Akademisi takibi
+function vDeneme(m) {
+  const draft = assignments.filter((a) => a.series && !a.published);
+  const L = assignments.filter((a) => a.series && a.published).sort((x, y) => (x.step || 0) - (y.step || 0));
+  const pubBtn = draft.length ? `<div class="remind" style="margin-bottom:12px">📝 <div><b>${draft.length}</b> akademi adımı taslakta. <button class="btn gold sm" id="dnPub">Hepsini yayınla</button></div></div>` : "";
+  const bindPub = () => { const b = $("#dnPub"); if (b) b.onclick = async () => { b.disabled = true; for (const a of draft) { a.published = true; await api.saveAssignment(a); } toast("Deneme Akademisi yayında 🎯", "ok"); vDeneme(m); }; };
+  if (!L.length) { m.innerHTML = `<h2>🏁 Deneme Akademisi</h2>${pubBtn}<div class="card empty"><p>Henüz akademi adımı yayında değil. <b>Ödevler → ⬇ JSON ile ekle</b> ile <i>deneme-akademisi.json</i> dosyasını yükleyin, sonra burada yayınlayın.</p></div>`; bindPub(); return; }
+  const studs = visStudents().filter((st) => forSec(L[0], st.section)).sort((x, y) => Number(x.no) - Number(y.no));
+  const passed = (a, s) => (s?.passes || 0) >= (a.passNeed || 1);
+  const tagOf = (s) => { const t = {}; (s?.tagLog || []).forEach((g) => Object.entries(g).forEach(([k, [d, n]]) => { t[k] = t[k] || [0, 0]; t[k][0] += d; t[k][1] += n; })); return t; };
+  const exams = L.filter((a) => a.mode === "exam");
+  const rows = studs.map((st) => {
+    const ss = L.map((a) => subOf(a.id, st.uid));
+    const T = {}; ss.forEach((s) => Object.entries(tagOf(s)).forEach(([k, [d, n]]) => { T[k] = T[k] || [0, 0]; T[k][0] += d; T[k][1] += n; }));
+    const lastEx = exams.map((a) => subOf(a.id, st.uid)).filter(Boolean).pop();
+    const lastD = lastEx?.dyb ? lastEx.dyb[0] : null;
+    return { st, ss, T, step: L.filter((a, i) => passed(a, ss[i])).length, lastD };
+  });
+  const cls = {}; rows.forEach((r) => Object.entries(r.T).forEach(([k, [d, n]]) => { cls[k] = cls[k] || [0, 0]; cls[k][0] += d; cls[k][1] += n; }));
+  const hit = rows.filter((r) => r.lastD != null && r.lastD >= 8).length, tried = rows.filter((r) => r.lastD != null).length;
+  const cell = (a, s) => !s ? `<td class="dn-c none">·</td>` : `<td class="dn-c ${passed(a, s) ? "ok" : (s.best ?? s.percent) >= (a.minScore || 80) ? "half" : "no"}" title="${s.attempts || 1} deneme · son ${s.percent} · ${s.passes || 0} geçiş${s.dyb ? ` · D${s.dyb[0]} Y${s.dyb[1]} B${s.dyb[2]}` : ""}">${s.best ?? s.percent}<small>${s.attempts || 1}×</small></td>`;
+  const pc = (x) => x ? Math.round(100 * x[0] / x[1]) : null;
+  const col = (p) => p == null ? "" : p >= 80 ? "#1f9d63" : p >= 60 ? "#f6a04d" : "#d64545";
+  m.innerHTML = `<div class="row between"><h2 style="margin:0">🏁 Deneme Akademisi</h2>${secSelect()}</div>${pubBtn}
+    <div class="grid" style="margin-top:12px">
+      <div class="card"><h3>🎯 8/10 hedefi</h3><div class="pct" style="color:${col(tried ? 100 * hit / tried : null)}">${hit}<small>/${tried || 0}</small></div><p class="small muted">Son mini denemesinde 8 ve üstü doğru yapan öğrenci (deneme çözenler içinde).</p></div>
+      <div class="card"><h3>📊 Sınıfın soru tipleri</h3>${Object.keys(TAGS).map((k) => { const p = pc(cls[k]); return `<div class="ak-tag"><span>${TAGS[k][0]} ${TAGS[k][1]}</span><div class="ak-bar"><i style="width:${p || 0}%;background:${col(p)}"></i></div><b>${p == null ? "—" : p + "%"}</b></div>`; }).join("")}</div>
+    </div>
+    <div class="card" style="overflow:auto"><h3>Öğrenci × adım</h3><p class="small muted" style="margin-top:-6px">Hücre: en iyi puan · küçük sayı deneme sayısı. 🟩 adım geçildi · 🟨 80+ aldı ama tekrar gerekiyor · 🟥 henüz 80 altı. Üzerine gelince ayrıntı.</p>
+    <table class="tbl dn-t"><thead><tr><th>No</th><th>Öğrenci</th>${L.map((a) => `<th title="${esc(a.title)}${a.openDate ? " · açılış " + fmtDate(a.openDate) : ""}">${a.mode === "exam" ? "M" + (a.step - 7) : "T" + (a.step - 1)}${a.openDate ? `<br><small style="font-weight:400">${a.openDate.slice(8)}.${a.openDate.slice(5, 7)}</small>` : ""}</th>`).join("")}<th>Adım</th><th>Son D</th>${Object.keys(TAGS).map((k) => `<th title="${TAGS[k][1]}">${TAGS[k][0]}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map((r) => `<tr><td>${esc(r.st.no)}</td><td style="white-space:nowrap">${esc(r.st.name)}</td>${L.map((a, i) => cell(a, r.ss[i])).join("")}<td><b>${r.step}</b>/${L.length}</td><td><b style="color:${col(r.lastD == null ? null : r.lastD * 10)}">${r.lastD ?? "—"}</b></td>${Object.keys(TAGS).map((k) => { const p = pc(r.T[k]); return `<td style="color:${col(p)};font-weight:700">${p ?? "·"}</td>`; }).join("")}</tr>`).join("")}</tbody></table>
+    <p class="small muted">T = taktik dersi (geçmek için ${L.find((a) => a.mode !== "exam")?.minScore || 80} puan, ${L.find((a) => a.mode !== "exam")?.passNeed || 1} farklı sette) · M = süreli mini deneme. Öğrenciler doğru cevapları göremez; her girişte havuzdan yeni sorular gelir.</p></div>`;
+  bindSec(() => vDeneme(m)); bindPub();
+}
 
 // ---------------------------------------------------------------- Tek ödev detayı
 let lastAid = null;
@@ -135,7 +170,7 @@ function vLast(m) {
   const qs = a.items.map((it, i) => {
     const rs = done.filter((r) => r.sub.correct?.[i] != null);
     const ok = rs.filter((r) => r.sub.correct[i] === 1).length;
-    const wrong = rs.filter((r) => r.sub.correct[i] < 1);
+    const wrong = rs.filter((r) => r.sub.correct[i] != null && r.sub.correct[i] < 1);
     const cnt = {}; wrong.forEach((r) => { const t = answerText(it, r.sub.answers?.[i]) || "(boş)"; cnt[t] = (cnt[t] || 0) + 1; });
     const top = Object.entries(cnt).sort((x, y) => y[1] - x[1])[0];
     return { i, it, n: rs.length, pct: rs.length ? Math.round((ok / rs.length) * 100) : null, wrong, top };
@@ -165,7 +200,7 @@ function vLast(m) {
     <div class="card"><h3>👥 Öğrenciler <span class="small muted">(puana tıklayınca cevapları açılır)</span></h3><div class="tbl-wrap"><table class="tbl"><tr><th>Şube</th><th>No</th><th>Ad Soyad</th><th class="c">Puan</th><th class="c">Son deneme</th><th class="c">Deneme</th><th class="c">✅ / ❌</th><th class="c">🔁 Kutuda</th><th>Teslim</th></tr>
       ${rows.sort((x, y) => (best(y.sub) ?? -1) - (best(x.sub) ?? -1)).map((r) => { const x = r.sub; if (!x) return `<tr style="opacity:.55"><td>${r.st.section}</td><td>${r.st.no}</td><td>${esc(r.st.name)}</td><td class="c" colspan="6"><span class="badge late">Yapmadı</span></td></tr>`;
         const c = (x.correct || []).filter((v) => v != null); const ok = c.filter((v) => v === 1).length; const fx = fixedOf(r.st.uid);
-        const box = a.items.filter((it, i) => it.type !== "write" && x.correct?.[i] != null && x.correct[i] < 1 && !fx.has(`${a.id}:${i}`)).length;
+        const box = a.series ? 0 : a.items.filter((it, i) => it.type !== "write" && x.correct?.[i] != null && x.correct[i] < 1 && !fx.has(`${a.id}:${i}`)).length;
         return `<tr><td>${r.st.section}</td><td>${r.st.no}</td><td>${esc(r.st.name)}</td><td class="c"><span class="cell-score score ${pctClass(best(x))}" data-sub="${a.id}|${r.st.uid}">${best(x)}</span></td><td class="c">${x.percent}</td><td class="c">${x.attempts || 1}</td><td class="c">${ok} / ${c.length - ok}</td><td class="c">${box ? `<b style="color:#d64545">${box}</b>` : "✅"}</td><td class="small">${new Date(x.submittedAt).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}${late(r) ? ` <span class="badge late">geç</span>` : ""}</td></tr>`; }).join("")}</table></div></div>`;
   bindSec(() => { try { localStorage.setItem("ewbh-last-sec", secFilter); } catch {} vLast(m); });
   $("#aSel").onchange = (e) => { lastAid = e.target.value; vLast(m); };
@@ -182,7 +217,7 @@ function stuCtx(st) {
 }
 // Rozet ilerleme hedefleri (öğrenci detayında çubuk göstermek için)
 const BADGE_GOAL = { "İlk Adım": ["hw", 1], "Çalışkan Arı": ["hw", 5], "Şampiyon": ["hw", 10], "Kitap Kurdu": ["hw", 20], "Kusursuz": ["perfect", 1], "Mükemmeliyetçi": ["perfect", 3],
-  "Kelime Avcısı": ["games", 10], "Hafıza Ustası": ["games", 25], "Hero": ["lv", 6], "Efsane": ["lv", 8], "Hata Avcısı": ["fix", 10], "Seri Ustası": ["streak", 5], "Holiday Hero": ["holiday", 4], "Kelime Kampı": ["camp", 6] };
+  "Kelime Avcısı": ["games", 10], "Hafıza Ustası": ["games", 25], "Hero": ["lv", 6], "Efsane": ["lv", 8], "Hata Avcısı": ["fix", 10], "Seri Ustası": ["streak", 5], "Holiday Hero": ["holiday", 4], "Kelime Kampı": ["camp", 6], "Soru Kökü Dedektifi": ["academy", 1], "8/10 Kulübü": ["exam80", 1], "Akademi Mezunu": ["academy", 13] };
 const ITEM_CATS = () => [["base", "🐾 Karakterler", LOCKED_BASES.map((x) => ({ ...x, show: x.e }))],
   ["bg", "🎨 Arka planlar", LOCKED_BGS.map((x) => ({ ...x, show: `<span style="display:inline-block;width:24px;height:24px;border-radius:50%;vertical-align:middle;background:linear-gradient(135deg,${x.c[0]},${x.c[1]})"></span>` }))],
   ["acc", "🎩 Şapka / takı", AV_ACCS.filter((x) => Object.keys(x.req || {}).length).map((x) => ({ ...x, show: x.e }))],
@@ -447,7 +482,7 @@ function importJson() {
     try {
       let d = JSON.parse(el.querySelector("#js").value);
       if (!Array.isArray(d)) d = [d];
-      for (const a of d) { if (!a.items?.length) throw new Error("Ödevde soru yok"); a.grade = a.grade || grade; a.published = false; if (!a.sections?.length) a.sections = defaultSecs(); delete a.id; await api.saveAssignment(a); }
+      for (const a of d) { if (!a.items?.length) throw new Error("Ödevde soru yok"); a.grade = a.grade || grade; a.published = !!(a.series && a.openDate); /* akademi adımları tarihle kendiliğinden açılır */ if (!a.sections?.length) a.sections = defaultSecs(); delete a.id; await api.saveAssignment(a); }
       close(); await reload(); draw(); toast(`${d.length} ödev taslak olarak eklendi`, "ok");
     } catch (e) { el.querySelector("#je").textContent = "Kod okunamadı: " + e.message; }
   };
@@ -546,7 +581,7 @@ function editor(a) {
 function boxCell(st) {
   const fixed = new Set(practices.find((p) => p.uid === st.uid)?.fixed || []);
   let left = 0;
-  assignments.forEach((a) => { const x = subOf(a.id, st.uid); if (!x?.correct) return; a.items.forEach((it, i) => { const c = x.correct[i]; if (it.type !== "write" && c != null && c < 1 && !fixed.has(`${a.id}:${i}`)) left++; }); });
+  assignments.forEach((a) => { const x = subOf(a.id, st.uid); if (!x?.correct || a.series) return; a.items.forEach((it, i) => { const c = x.correct[i]; if (it.type !== "write" && c != null && c < 1 && !fixed.has(`${a.id}:${i}`)) left++; }); });
   if (!left && !fixed.size) return `<span class="muted">–</span>`;
   return `${left ? `<b style="color:#d64545">${left}</b>` : `<span title="Kutu boş">✅</span>`}${fixed.size ? `<br><span class="small muted">✓${fixed.size}</span>` : ""}`;
 }
