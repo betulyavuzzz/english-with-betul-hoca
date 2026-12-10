@@ -1,16 +1,16 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=40";
-import { SITE } from "./config.js?v=40";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=40";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=40";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=40";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints } from "./player.js?v=40";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=40";
-import { SEED_WORDSETS } from "./seed.js?v=40";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=40";
-import { computeBadges, computeStats } from "./badges.js?v=40";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic } from "./fun.js?v=40";
-import { petSVG } from "./petart.js?v=40";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=40";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=41";
+import { SITE } from "./config.js?v=41";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=41";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=41";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=41";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints } from "./player.js?v=41";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=41";
+import { SEED_WORDSETS } from "./seed.js?v=41";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=41";
+import { computeBadges, computeStats } from "./badges.js?v=41";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic } from "./fun.js?v=41";
+import { petSVG } from "./petart.js?v=41";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=41";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -182,7 +182,7 @@ function stuCtx(st) {
 }
 // Rozet ilerleme hedefleri (öğrenci detayında çubuk göstermek için)
 const BADGE_GOAL = { "İlk Adım": ["hw", 1], "Çalışkan Arı": ["hw", 5], "Şampiyon": ["hw", 10], "Kitap Kurdu": ["hw", 20], "Kusursuz": ["perfect", 1], "Mükemmeliyetçi": ["perfect", 3],
-  "Kelime Avcısı": ["games", 10], "Hafıza Ustası": ["games", 25], "Hero": ["lv", 6], "Efsane": ["lv", 8], "Hata Avcısı": ["fix", 10], "Seri Ustası": ["streak", 5], "Holiday Hero": ["holiday", 4] };
+  "Kelime Avcısı": ["games", 10], "Hafıza Ustası": ["games", 25], "Hero": ["lv", 6], "Efsane": ["lv", 8], "Hata Avcısı": ["fix", 10], "Seri Ustası": ["streak", 5], "Holiday Hero": ["holiday", 4], "Kelime Kampı": ["camp", 6] };
 const ITEM_CATS = () => [["base", "🐾 Karakterler", LOCKED_BASES.map((x) => ({ ...x, show: x.e }))],
   ["bg", "🎨 Arka planlar", LOCKED_BGS.map((x) => ({ ...x, show: `<span style="display:inline-block;width:24px;height:24px;border-radius:50%;vertical-align:middle;background:linear-gradient(135deg,${x.c[0]},${x.c[1]})"></span>` }))],
   ["acc", "🎩 Şapka / takı", AV_ACCS.filter((x) => Object.keys(x.req || {}).length).map((x) => ({ ...x, show: x.e }))],

@@ -1,5 +1,5 @@
 // Rozetler ve avatar kilit istatistikleri — öğrenci sayfası ve öğretmen paneli aynı hesabı kullanır
-import { computeXP } from "./game.js?v=40";
+import { computeXP } from "./game.js?v=41";
 
 // ctx: { assignments, subs: {aid: sub}, points, feedback, practice, profile, isStar }
 const today = () => new Date().toISOString().slice(0, 10);
@@ -12,6 +12,7 @@ export function boxLeft(ctx) {
   for (const a of ctx.assignments) { const s = ctx.subs[a.id]; if (!s?.correct) continue; a.items.forEach((it, i) => { const c = s.correct[i]; if (it.type !== "write" && c != null && c < 1 && !fixed.has(`${a.id}:${i}`)) n++; }); }
   return n;
 }
+export const campDone = (ctx) => ctx.assignments.filter((a) => /kelime kampı/i.test(a.title || "") && ctx.subs[a.id]).length;
 export const holidayDone = (ctx) => ctx.assignments.filter((a) => /holiday challenge/i.test(a.title || "") && ctx.subs[a.id]).length;
 function bestStreak(ctx) {
   let streak = 0, best = 0;
@@ -54,7 +55,8 @@ export function computeBadges(ctx) {
     { e: "🧠", n: "Hafıza Ustası", d: "25 kelime oyununu başarıyla bitir", on: (practice?.xpGames || 0) >= 25, c: "#ff6a88" },
     { e: "🎤", n: "Sınıfın Sesi", d: "Derste 20 artı puan al", on: plus >= 20, c: "#e63946" },
     { e: "👑", n: "Efsane", d: "8. seviyeye ulaş", on: lv >= 8, c: "#c9a227" },
-    { e: "🏖️", n: "Holiday Hero", d: "4 tatil ödevinin hepsini yap", on: holidayDone(ctx) >= 4, c: "#4facfe" }
+    { e: "🏖️", n: "Holiday Hero", d: "4 tatil ödevinin hepsini yap", on: holidayDone(ctx) >= 4, c: "#4facfe" },
+    { e: "⛺", n: "Kelime Kampı", d: "6 Kelime Kampı ödevinin hepsini bitir", on: campDone(ctx) >= 6, c: "#2b9348" }
   ];
 }
 
@@ -64,6 +66,6 @@ export function computeStats(ctx) {
     lv: levelOf(ctx), hw: done.length, perfect: done.filter((x) => scoreOf(x) >= 100).length,
     games: ctx.practice?.xpGames || 0, plus: (ctx.points || []).filter((p) => p.delta > 0).reduce((x, p) => x + p.delta, 0),
     star: (ctx.profile?.wasStar || ctx.isStar) ? 1 : 0,
-    streak: bestStreak(ctx), badges: computeBadges(ctx).filter((x) => x.on).length, fix: (ctx.practice?.fixed || []).length, holiday: holidayDone(ctx), owned: ctx.practice?.owned || []
+    streak: bestStreak(ctx), badges: computeBadges(ctx).filter((x) => x.on).length, fix: (ctx.practice?.fixed || []).length, holiday: holidayDone(ctx), camp: campDone(ctx), owned: ctx.practice?.owned || []
   };
 }

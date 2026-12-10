@@ -1,5 +1,5 @@
 // Oyunlaştırma: avatar, XP, seviye, rozetler
-import { esc } from "./ui.js?v=40";
+import { esc } from "./ui.js?v=41";
 
 export const AV_BASES = ["🦊", "🐼", "🐯", "🦁", "🐸", "🐨", "🐰", "🐻", "🐵", "🦄", "🐧", "🐙", "🐶", "🐱", "🐲", "🦉", "🐬", "🦖", "🤖", "👽", "🐹", "🐣", "🐮", "🦝", "🐭"];
 export const AV_BGS = [
@@ -89,7 +89,7 @@ export const AV_SIDES = [
   { e: "🥁", n: "Davul", req: { games: 6 } }, { e: "🧩", n: "Yapboz", req: { fix: 8 } }, { e: "📷", n: "Kamera", req: { lv: 5 } },
   { e: "🎻", n: "Keman", req: { perfect: 2 } }, { e: "🍕", n: "Pizza", req: { lv: 6 } }, { e: "🧪", n: "Deney tüpü", req: { badges: 7 } },
   { e: "🗝️", n: "Altın anahtar", req: { lv: 10 } },
-  { e: "🏖️", n: "Tatil şemsiyesi", req: { holiday: 4 } }, { e: "🍦", n: "Dondurma", req: { holiday: 2 } },
+  { e: "🏖️", n: "Tatil şemsiyesi", req: { holiday: 4 } }, { e: "⛺", n: "Kamp çadırı", req: { camp: 6 } }, { e: "🔦", n: "Fener", req: { camp: 3 } }, { e: "🍦", n: "Dondurma", req: { holiday: 2 } },
   ...shopOf("side")
 ];
 // Çerçeve efektleri
@@ -107,8 +107,8 @@ export const AV_FRAMES = [
   { id: "neon", n: "Neon", req: { badges: 9 } },
   { id: "crown", n: "Kral tacı 👑", req: { lv: 9 } }
 ];
-const REQ_TXT = { shop: (id) => `🪙${SHOP_PRICE[id] ?? ""}`, lv: (n) => `Lv${n}`, hw: (n) => `${n} ödev`, perfect: () => "💯", games: (n) => `${n} oyun`, plus: (n) => `+${n}`, star: () => "⭐ yıldız", streak: (n) => `🔥${n} seri`, badges: (n) => `${n} rozet`, fix: (n) => `🔁${n}`, holiday: (n) => `🏖️${n}` };
-const REQ_LONG = { shop: (id) => `🛒 mağazadan ${SHOP_PRICE[id] ?? ""} altına satın al`, lv: (n) => `${n}. seviyeye ulaş`, hw: (n) => `${n} ödev tamamla`, perfect: () => "bir ödevden 100 al", games: (n) => `${n} kelime oyunu oyna`, plus: (n) => `derste ${n} artı puan topla`, star: () => "haftanın yıldızları arasına gir", streak: (n) => `${n} ödevi arka arkaya yap`, badges: (n) => `${n} rozet kazan`, fix: (n) => `tekrar kutusunda ${n} soru düzelt`, holiday: (n) => `${n} tatil ödevi (Holiday Challenge) yap` };
+const REQ_TXT = { shop: (id) => `🪙${SHOP_PRICE[id] ?? ""}`, lv: (n) => `Lv${n}`, hw: (n) => `${n} ödev`, perfect: () => "💯", games: (n) => `${n} oyun`, plus: (n) => `+${n}`, star: () => "⭐ yıldız", streak: (n) => `🔥${n} seri`, badges: (n) => `${n} rozet`, fix: (n) => `🔁${n}`, holiday: (n) => `🏖️${n}`, camp: (n) => `⛺${n}` };
+const REQ_LONG = { shop: (id) => `🛒 mağazadan ${SHOP_PRICE[id] ?? ""} altına satın al`, lv: (n) => `${n}. seviyeye ulaş`, hw: (n) => `${n} ödev tamamla`, perfect: () => "bir ödevden 100 al", games: (n) => `${n} kelime oyunu oyna`, plus: (n) => `derste ${n} artı puan topla`, star: () => "haftanın yıldızları arasına gir", streak: (n) => `${n} ödevi arka arkaya yap`, badges: (n) => `${n} rozet kazan`, fix: (n) => `tekrar kutusunda ${n} soru düzelt`, holiday: (n) => `${n} tatil ödevi (Holiday Challenge) yap`, camp: (n) => `${n} Kelime Kampı ödevi yap` };
 export const reqShort = (r) => Object.entries(r || {}).map(([k, v]) => REQ_TXT[k](v)).join(" ");
 export const reqLong = (r) => Object.entries(r || {}).map(([k, v]) => REQ_LONG[k](v)).join(" ve ");
 export const isUnlocked = (r, st) => Object.entries(r || {}).every(([k, v]) => k === "shop" ? (st.owned || []).includes(v) : (st[k] || 0) >= v);
