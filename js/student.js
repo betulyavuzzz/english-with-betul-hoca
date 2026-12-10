@@ -1,14 +1,14 @@
-import { api, isDemo, friendlyError } from "./api.js?v=52";
-import { SITE } from "./config.js?v=52";
-import { SKILLS } from "./defaults.js?v=52";
-import { $, $$, esc, toast, fmtDate, pctClass, speak } from "./ui.js?v=52";
-import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS } from "./player.js?v=52";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=52";
-import { computeBadges, computeStats } from "./badges.js?v=52";
-import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=52";
-import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=52";
-import { wordsHome } from "./words.js?v=52";
-import { srsSession } from "./srs.js?v=52";
+import { api, isDemo, friendlyError } from "./api.js?v=53";
+import { SITE } from "./config.js?v=53";
+import { SKILLS } from "./defaults.js?v=53";
+import { $, $$, esc, toast, fmtDate, pctClass, speak } from "./ui.js?v=53";
+import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS } from "./player.js?v=53";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=53";
+import { computeBadges, computeStats } from "./badges.js?v=53";
+import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=53";
+import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=53";
+import { wordsHome } from "./words.js?v=53";
+import { srsSession } from "./srs.js?v=53";
 
 const app = $("#app");
 let settings = null;
@@ -97,7 +97,7 @@ async function loadMine() {
   wordsets = ws; practice = pr;
   // Demo: Deneme Akademisi'ni otomatik ekle (gerçek sistemde öğretmen JSON ile yükler)
   if (isDemo && !as.some((a) => a.series)) {
-    try { const da = await (await fetch("data/deneme-akademisi.json?v=52")).json();
+    try { const da = await (await fetch("data/deneme-akademisi.json?v=53")).json();
       for (const a of da) { a.published = true; a.sections = []; a.grade = me.grade; as.push({ ...a, id: await api.saveAssignment(a) }); } } catch {}
   }
   assignments = as.filter((a) => !a.sections?.length || a.sections.includes(me.section));
@@ -222,7 +222,7 @@ function avatarBuilder(first = false) {
     const cell = (x, sel, attr, inner) => { const lk = !isUnlocked(x.req, st); return `<button class="pick ${sel ? "on" : ""} ${lk ? "locked" : ""}" ${attr} ${lk ? `data-lock="${esc(reqLong(x.req))}" data-name="${esc(x.n || "")}"` : ""} title="${esc(x.n || "")}">${inner}${lk ? `<small>🔒 ${esc(reqShort(x.req))}</small>` : ""}</button>`; };
     let grid = "";
     if (avTab === "base") grid = list.map((x) => cell(x, av.base === x.e, `data-v="${x.e}"`, x.e)).join("");
-    if (avTab === "bg") grid = list.map((x) => cell(x, av.bg === x.i, `data-v="${x.i}"`, `<span class="sw-in ${x.fx ? "fx-" + x.fx : ""}" style="background:${x.fx === "rainbow" ? "conic-gradient(#ff595e,#ffca3a,#8ac926,#1982c4,#6a4c93,#ff595e)" : `linear-gradient(135deg,${x.c[0]},${x.c[1]})`}"></span>`)).join("");
+    if (avTab === "bg") grid = list.map((x) => cell(x, av.bg === x.i, `data-v="${x.i}"`, `<span class="sw-in ${x.fx ? "fx-" + x.fx : ""}" style="--c1:${x.c[0]};--c2:${x.c[1]};background:${x.fx === "rainbow" ? "conic-gradient(#ff595e,#ffca3a,#8ac926,#1982c4,#6a4c93,#ff595e)" : `linear-gradient(135deg,${x.c[0]},${x.c[1]})`}"></span>`)).join("");
     if (avTab === "acc" || avTab === "side") grid = list.map((x) => cell(x, av[avTab] === x.e, `data-v="${x.e}"`, x.e || "∅")).join("");
     if (avTab === "frame") grid = list.map((x) => cell(x, av.frame === x.id, `data-v="${x.id}"`, `<span class="fr-prev">${avatarHtml({ ...av, frame: x.id, acc: "", side: "" }, 34)}</span>`)).join("");
     app.innerHTML = `<div class="card builder">

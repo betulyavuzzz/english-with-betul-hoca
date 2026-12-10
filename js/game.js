@@ -1,5 +1,5 @@
 // Oyunlaştırma: avatar, XP, seviye, rozetler
-import { esc } from "./ui.js?v=52";
+import { esc } from "./ui.js?v=53";
 
 export const AV_BASES = ["🦊", "🐼", "🐯", "🦁", "🐸", "🐨", "🐰", "🐻", "🐵", "🦄", "🐧", "🐙", "🐶", "🐱", "🐲", "🦉", "🐬", "🦖", "🤖", "👽", "🐹", "🐣", "🐮", "🦝", "🐭"];
 export const AV_BGS = [
@@ -67,8 +67,8 @@ export const LOCKED_BGS = [
   { c: ["#2b1055", "#7597de"], n: "Galaksi tozu 🌌", fx: "stars", req: { lv: 12 } },
   { c: ["#ff512f", "#f09819"], n: "Anka ateşi 🔥", fx: "shine", req: { lv: 13 } },
   { c: ["#bf953f", "#fcf6ba"], n: "Altın saray ⚡", fx: "shine", req: { lv: 14 } },
-  { c: ["#ff0000", "#ffa500"], n: "Kozmik gökkuşağı 🌟", fx: "rainbow", req: { lv: 15 } },
-  { c: ["#0b1d51", "#1e3a8a"], n: "Gece mavisi", fx: "stars", req: { lv: 10 } },
+  { c: ["#ff4ecd", "#7b2ff7"], n: "Kozmik 🌟", fx: "cosmic", req: { lv: 15 } },
+  { c: ["#004e92", "#00b4db"], n: "Okyanus gecesi", fx: "stars", req: { lv: 10 } },
   { c: ["#3a0000", "#ff4e00"], n: "Volkan 🔥", fx: "shine", req: { lv: 13 } },
   { c: ["#1a1a2e", "#c9a227"], n: "Altın galaksi 🌟", fx: "stars", req: { lv: 15 } },
   ...shopOf("bg")
@@ -137,7 +137,20 @@ export const AV_FRAMES = [
   { id: "cosmic", n: "Kozmik 🌟", req: { lv: 15 } },
   { id: "storm", n: "Şimşek halkası ⚡", req: { lv: 10 } },
   { id: "aurora", n: "Kuzey ışıkları 🌌", req: { lv: 12 } },
-  { id: "starfall", n: "Yıldız yağmuru 🌟", req: { lv: 14 } }
+  { id: "starfall", n: "Yıldız yağmuru 🌟", req: { lv: 14 } },
+  { id: "butterfly", n: "Kelebek dansı 🦋", req: { hw: 15 } },
+  { id: "bubbles", n: "Baloncuklar 🫧", req: { games: 20 } },
+  { id: "sakura", n: "Çiçek yağmuru 🌸", req: { streak: 8 } },
+  { id: "snow", n: "Kar yağışı ❄️", req: { fix: 25 } },
+  { id: "halo", n: "Melek halesi 😇", req: { perfect: 5 } },
+  { id: "disco", n: "Disko 🪩", req: { badges: 15 } },
+  { id: "confetti", n: "Konfeti 🎉", req: { academy: 7 } },
+  { id: "pulse", n: "Kalp atışı 💓", req: { lv: 10 } },
+  { id: "orbit", n: "Gezegen yörüngesi 🪐", req: { lv: 11 } },
+  { id: "electric", n: "Elektrik ⚡⚡", req: { lv: 12 } },
+  { id: "comet", n: "Kuyruklu yıldız ☄️", req: { lv: 13 } },
+  { id: "plasma", n: "Plazma 🔮", req: { lv: 14 } },
+  { id: "legend", n: "Efsane aura 🐉", req: { lv: 15 } }
 ];
 const REQ_TXT = { shop: (id) => `🪙${SHOP_PRICE[id] ?? ""}`, lv: (n) => `Lv${n}`, hw: (n) => `${n} ödev`, perfect: () => "💯", games: (n) => `${n} oyun`, plus: (n) => `+${n}`, star: () => "⭐ yıldız", streak: (n) => `🔥${n} seri`, badges: (n) => `${n} rozet`, fix: (n) => `🔁${n}`, holiday: (n) => `🏖️${n}`, camp: (n) => `⛺${n}`, academy: (n) => `🏁${n}`, exam80: () => "8/10" };
 const REQ_LONG = { shop: (id) => `🛒 mağazadan ${SHOP_PRICE[id] ?? ""} altına satın al`, lv: (n) => `${n}. seviyeye ulaş`, hw: (n) => `${n} ödev tamamla`, perfect: () => "bir ödevden 100 al", games: (n) => `${n} kelime oyunu oyna`, plus: (n) => `derste ${n} artı puan topla`, star: () => "haftanın yıldızları arasına gir", streak: (n) => `${n} ödevi arka arkaya yap`, badges: (n) => `${n} rozet kazan`, fix: (n) => `tekrar kutusunda ${n} soru düzelt`, holiday: (n) => `${n} tatil ödevi (Holiday Challenge) yap`, camp: (n) => `${n} Kelime Kampı ödevi yap`, academy: (n) => `Deneme Akademisi'nde ${n} adım geç`, exam80: () => "bir mini denemede 10'da 8 yap" };
@@ -165,7 +178,7 @@ export function avatarHtml(av, size = 64, level = null) {
   const [c1, c2] = bg.c;
   const ring = level ? LEVEL_COLORS[Math.min(level, LEVEL_COLORS.length) - 1] : "#fff";
   const bgCss = bg.fx === "rainbow" ? "conic-gradient(#ff595e,#ffca3a,#8ac926,#1982c4,#6a4c93,#ff595e)" : `linear-gradient(135deg,${c1},${c2})`;
-  return `<span class="av ${av.frame ? "fr-" + av.frame : ""} ${bg.fx ? "fx-" + bg.fx : ""} ${level >= ELITE ? "elite el" + level : ""}" style="--s:${size}px;background:${bgCss};box-shadow:0 0 0 ${Math.max(2, size / 22)}px ${ring}">
+  return `<span class="av ${av.frame ? "fr-" + av.frame : ""} ${bg.fx ? "fx-" + bg.fx : ""} ${level >= ELITE ? "elite el" + level : ""}" style="--s:${size}px;--c1:${c1};--c2:${c2};background:${bgCss};box-shadow:0 0 0 ${Math.max(2, size / 22)}px ${ring}">
     <span class="av-b">${esc(av.base)}</span>${av.acc ? `<span class="av-a">${esc(av.acc)}</span>` : ""}${av.side ? `<span class="av-s">${esc(av.side)}</span>` : ""}${level ? `<span class="av-l" style="background:${ring}">${level}</span>` : ""}</span>`;
 }
 
