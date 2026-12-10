@@ -1,5 +1,5 @@
 // Oyunlaştırma: avatar, XP, seviye, rozetler
-import { esc } from "./ui.js?v=50";
+import { esc } from "./ui.js?v=51";
 
 export const AV_BASES = ["🦊", "🐼", "🐯", "🦁", "🐸", "🐨", "🐰", "🐻", "🐵", "🦄", "🐧", "🐙", "🐶", "🐱", "🐲", "🦉", "🐬", "🦖", "🤖", "👽", "🐹", "🐣", "🐮", "🦝", "🐭"];
 export const AV_BGS = [
@@ -40,6 +40,12 @@ export const LOCKED_BASES = [
   { e: "🦒", n: "Zürafa", req: { badges: 10 } }, { e: "🤠", n: "Kovboy", req: { lv: 9 } }, { e: "🧞", n: "Cin", req: { lv: 10 } },
   { e: "🧝", n: "Elf 💎", req: { lv: 11 } }, { e: "🦹", n: "Gölge kahraman 🌌", req: { lv: 12 } }, { e: "🐋", n: "Mavi balina 🔥", req: { lv: 13 } },
   { e: "🐅", n: "Kral kaplan ⚡", req: { lv: 14 } }, { e: "👼", n: "Melek 🌟", req: { lv: 15 } },
+  { e: "👻", n: "Hayalet", req: { lv: 10 } }, { e: "🦑", n: "Dev kalamar", req: { lv: 10 } },
+  { e: "🦢", n: "Kuğu 💎", req: { lv: 11 } }, { e: "👾", n: "Piksel canavar 💎", req: { lv: 11 } },
+  { e: "🧙‍♀️", n: "Büyücü kız 🌌", req: { lv: 12 } }, { e: "🦌", n: "Kristal geyik 🌌", req: { lv: 12 } },
+  { e: "🐍", n: "Kobra 🔥", req: { lv: 13 } }, { e: "🤺", n: "Kılıç ustası 🔥", req: { lv: 13 } },
+  { e: "🦸‍♀️", n: "Süper kahraman kız ⚡", req: { lv: 14 } }, { e: "🐎", n: "Savaş atı ⚡", req: { lv: 14 } },
+  { e: "🧞‍♀️", n: "Cin kız 🌟", req: { lv: 15 } }, { e: "🧑‍🎤", n: "Rock yıldızı 🌟", req: { lv: 15 } },
   ...shopOf("base")
 ];
 export const LOCKED_BGS = [
@@ -62,6 +68,9 @@ export const LOCKED_BGS = [
   { c: ["#ff512f", "#f09819"], n: "Anka ateşi 🔥", fx: "shine", req: { lv: 13 } },
   { c: ["#bf953f", "#fcf6ba"], n: "Altın saray ⚡", fx: "shine", req: { lv: 14 } },
   { c: ["#ff0000", "#ffa500"], n: "Kozmik gökkuşağı 🌟", fx: "rainbow", req: { lv: 15 } },
+  { c: ["#0b1d51", "#1e3a8a"], n: "Gece mavisi", fx: "stars", req: { lv: 10 } },
+  { c: ["#3a0000", "#ff4e00"], n: "Volkan 🔥", fx: "shine", req: { lv: 13 } },
+  { c: ["#1a1a2e", "#c9a227"], n: "Altın galaksi 🌟", fx: "stars", req: { lv: 15 } },
   ...shopOf("bg")
 ];
 export const AV_ACCS = [
@@ -81,6 +90,8 @@ export const AV_ACCS = [
   { e: "🔮", n: "Kristal küre", req: { lv: 9 } },
   { e: "🌠", n: "Kayan yıldız 💎", req: { lv: 11 } }, { e: "💫", n: "Yıldız tozu 🌌", req: { lv: 12 } }, { e: "☄️", n: "Kuyruklu yıldız 🔥", req: { lv: 13 } },
   { e: "🔱", n: "Altın trident ⚡", req: { lv: 14 } }, { e: "🌞", n: "Güneş tacı 🌟", req: { lv: 15 } },
+  { e: "🎐", n: "Rüzgâr çanı 💎", req: { lv: 11 } }, { e: "🌌", n: "Samanyolu 🌌", req: { lv: 12 } }, { e: "🎆", n: "Havai fişek 🔥", req: { lv: 13 } },
+  { e: "💍", n: "Yüzük ⚡", req: { lv: 14 } }, { e: "🎇", n: "Maytap 🌟", req: { lv: 15 } },
   ...shopOf("acc")
 ];
 // Yan eşya (avatarın sağ altında)
@@ -101,6 +112,8 @@ export const AV_SIDES = [
   { e: "🏖️", n: "Tatil şemsiyesi", req: { holiday: 4 } }, { e: "⛺", n: "Kamp çadırı", req: { camp: 6 } }, { e: "🔦", n: "Fener", req: { camp: 3 } }, { e: "🎓", n: "Mezuniyet kepi", req: { academy: 13 } }, { e: "🎯", n: "Hedef tahtası", req: { academy: 4 } }, { e: "🏅", n: "8/10 madalyası", req: { exam80: 1 } }, { e: "🍦", n: "Dondurma", req: { holiday: 2 } },
   { e: "🗡️", n: "Efsane kılıç 💎", req: { lv: 11 } }, { e: "🏺", n: "Antik vazo 🌌", req: { lv: 12 } }, { e: "🦅", n: "Anka kuşu 🔥", req: { lv: 13 } },
   { e: "🛡️", n: "Altın kalkan ⚡", req: { lv: 14 } }, { e: "🌍", n: "Dünya 🌟", req: { lv: 15 } },
+  { e: "🎖️", n: "Usta nişanı", req: { lv: 10 } }, { e: "🏹", n: "Elf yayı 💎", req: { lv: 11 } }, { e: "📜", n: "Antik parşömen 🌌", req: { lv: 12 } },
+  { e: "🧿", n: "Nazar boncuğu 🔥", req: { lv: 13 } }, { e: "💠", n: "Elmas çiçek ⚡", req: { lv: 14 } },
   ...shopOf("side")
 ];
 // Çerçeve efektleri
@@ -121,7 +134,10 @@ export const AV_FRAMES = [
   { id: "galaxy", n: "Galaksi halkası 🌌", req: { lv: 12 } },
   { id: "phoenix", n: "Anka alevi 🔥", req: { lv: 13 } },
   { id: "royal", n: "Kraliyet 👑💎", req: { lv: 14 } },
-  { id: "cosmic", n: "Kozmik 🌟", req: { lv: 15 } }
+  { id: "cosmic", n: "Kozmik 🌟", req: { lv: 15 } },
+  { id: "storm", n: "Şimşek halkası ⚡", req: { lv: 10 } },
+  { id: "aurora", n: "Kuzey ışıkları 🌌", req: { lv: 12 } },
+  { id: "starfall", n: "Yıldız yağmuru 🌟", req: { lv: 14 } }
 ];
 const REQ_TXT = { shop: (id) => `🪙${SHOP_PRICE[id] ?? ""}`, lv: (n) => `Lv${n}`, hw: (n) => `${n} ödev`, perfect: () => "💯", games: (n) => `${n} oyun`, plus: (n) => `+${n}`, star: () => "⭐ yıldız", streak: (n) => `🔥${n} seri`, badges: (n) => `${n} rozet`, fix: (n) => `🔁${n}`, holiday: (n) => `🏖️${n}`, camp: (n) => `⛺${n}`, academy: (n) => `🏁${n}`, exam80: () => "8/10" };
 const REQ_LONG = { shop: (id) => `🛒 mağazadan ${SHOP_PRICE[id] ?? ""} altına satın al`, lv: (n) => `${n}. seviyeye ulaş`, hw: (n) => `${n} ödev tamamla`, perfect: () => "bir ödevden 100 al", games: (n) => `${n} kelime oyunu oyna`, plus: (n) => `derste ${n} artı puan topla`, star: () => "haftanın yıldızları arasına gir", streak: (n) => `${n} ödevi arka arkaya yap`, badges: (n) => `${n} rozet kazan`, fix: (n) => `tekrar kutusunda ${n} soru düzelt`, holiday: (n) => `${n} tatil ödevi (Holiday Challenge) yap`, camp: (n) => `${n} Kelime Kampı ödevi yap`, academy: (n) => `Deneme Akademisi'nde ${n} adım geç`, exam80: () => "bir mini denemede 10'da 8 yap" };

@@ -697,3 +697,10 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#fff8e1}
 @keyframes shineText { to { background-position: 200% center; } }
 .elite-card { margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: linear-gradient(135deg, #142850, #2b1055); color: #fff; font-size: .9rem; }
 .elite-card b { color: var(--gold-2); }
+.av.fr-storm::before { content: ""; position: absolute; inset: calc(var(--s) * -.13); border-radius: 50%; border: calc(var(--s) * .05) solid #ffe066; box-shadow: 0 0 calc(var(--s) * .1) #ffe066; animation: neon .35s steps(2) infinite alternate; }
+.av.fr-storm::after { content: "⚡"; position: absolute; top: calc(var(--s) * -.16); right: calc(var(--s) * -.14); font-size: calc(var(--s) * .3); animation: twinkle .7s ease-in-out infinite; }
+.av.fr-aurora::before { content: ""; position: absolute; inset: calc(var(--s) * -.15); border-radius: 50%; background: conic-gradient(#00ffa3, #00c9ff, #7b2ff7, #ff4ecd, #00ffa3); filter: blur(2px); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px)); mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px)); animation: spin 6s linear infinite; }
+.av.fr-starfall::before, .av.fr-starfall::after { content: "⭐"; position: absolute; font-size: calc(var(--s) * .24); animation: starfall 2.2s linear infinite; }
+.av.fr-starfall::before { left: calc(var(--s) * -.1); } .av.fr-starfall::after { right: calc(var(--s) * -.1); animation-delay: 1.1s; }
+@keyframes starfall { 0% { top: calc(var(--s) * -.3); opacity: 0; } 20% { opacity: 1; } 100% { top: calc(var(--s) * .9); opacity: 0; transform: rotate(180deg); } }
+.av.fr-starfall { box-shadow: 0 0 0 4px #ffd700 !important; }
