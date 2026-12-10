@@ -1,14 +1,14 @@
-import { api, isDemo, friendlyError } from "./api.js?v=44";
-import { SITE } from "./config.js?v=44";
-import { SKILLS } from "./defaults.js?v=44";
-import { $, $$, esc, toast, fmtDate, pctClass, speak } from "./ui.js?v=44";
-import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints } from "./player.js?v=44";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=44";
-import { computeBadges, computeStats } from "./badges.js?v=44";
-import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=44";
-import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=44";
-import { wordsHome } from "./words.js?v=44";
-import { srsSession } from "./srs.js?v=44";
+import { api, isDemo, friendlyError } from "./api.js?v=45";
+import { SITE } from "./config.js?v=45";
+import { SKILLS } from "./defaults.js?v=45";
+import { $, $$, esc, toast, fmtDate, pctClass, speak } from "./ui.js?v=45";
+import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints } from "./player.js?v=45";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=45";
+import { computeBadges, computeStats } from "./badges.js?v=45";
+import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=45";
+import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=45";
+import { wordsHome } from "./words.js?v=45";
+import { srsSession } from "./srs.js?v=45";
 
 const app = $("#app");
 let settings = null;
@@ -140,6 +140,7 @@ const xpNow = () => computeXP({ subs: Object.values(subs), points, feedback, pra
 const today = () => new Date().toISOString().slice(0, 10);
 const avg = (a) => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0);
 const scoreOf = (s) => s.best ?? s.percent;
+const expired = (a) => !!(a.dueDate && a.dueDate < today());
 function status(a) {
   const s = subs[a.id];
   if (s) return { done: true, s };
@@ -299,9 +300,11 @@ function hwList() {
   return top + boxCard() + hwListInner();
 }
 function hwListInner() {
-  if (!assignments.length) return `<div class="card empty"><div class="big">📭</div><p>Henüz ödev yok. Öğretmenin ödev verince burada göreceksin.</p></div>`;
+  const live = assignments.filter((a) => !expired(a)), gone = assignments.length - live.length;
+  const goneNote = gone ? `<p class="small muted center" style="margin-top:12px">📁 Süresi dolan <b>${gone}</b> ödev artık yapılamaz. Sonuçlarını <b>🚀 Gelişimim</b> sekmesinde görebilirsin.</p>` : "";
+  if (!live.length) return `<div class="card empty"><div class="big">📭</div><p>${gone ? "Şu an açık ödevin yok. Yeni ödev gelince burada göreceksin." : "Henüz ödev yok. Öğretmenin ödev verince burada göreceksin."}</p></div>` + goneNote;
   const units = settings.units[me.grade] || [];
-  const order = [...assignments].sort((a, b) => (status(a).done - status(b).done) || (b.week - a.week));
+  const order = [...live].sort((a, b) => (status(a).done - status(b).done) || (b.week - a.week));
   return order.map((a) => {
     const st = status(a), s = st.s;
     const used = s?.attempts || 0, allowed = a.attempts || settings.defaultAttempts || 1;
@@ -321,7 +324,7 @@ function hwListInner() {
       </div>
       ${right}
     </article>`;
-  }).join("");
+  }).join("") + goneNote;
 }
 
 // ---------------------------------------------------------------- Gelişimim
@@ -344,6 +347,10 @@ function progressView() {
   const maxCs = Math.max(1, ...classStats.map((c) => Math.abs(c.total || 0)));
   const nextLv = X.level < LEVELS.length ? LEVELS[X.level] : null;
 
+  const goneList = [...assignments].filter(expired).sort((a, b) => (b.dueDate || "").localeCompare(a.dueDate || ""));
+  const goneCard = goneList.length ? `<div class="card"><h3>📁 Süresi dolan ödevler</h3><p class="small muted" style="margin-top:-6px">Bu ödevler artık yapılamaz, sadece sonuçlarını görebilirsin.</p>
+    ${goneList.map((a) => { const s = subs[a.id]; return `<div class="row between" style="padding:8px 0;border-bottom:1px solid #f0ece0;gap:8px;flex-wrap:nowrap"><div style="min-width:0"><b>${esc(a.title)}</b><br><span class="small muted">Son gün ${fmtDate(a.dueDate)}</span></div>
+      ${s ? `<span class="row" style="gap:6px;flex-wrap:nowrap"><span class="score ${pctClass(scoreOf(s))}">${scoreOf(s)}</span><button class="btn ghost sm" data-review="${a.id}">👀</button></span>` : `<span class="badge late">Yapılmadı</span>`}</div>`; }).join("")}</div>` : "";
   return `<div class="grid">
     <div class="card level-card" style="--lc:${X.color}">
       <div class="row" style="gap:18px;flex-wrap:nowrap">
@@ -386,6 +393,7 @@ function progressView() {
 
     ${classStats.length ? `<div class="card"><h3>🏁 Şube yarışı</h3><p class="small muted" style="margin-top:-4px">Şubelerin toplam ders içi puanı</p>
       ${[...classStats].sort((a, b) => (b.total || 0) - (a.total || 0)).map((c, i) => `<div class="race ${c.section === me.section ? "mine" : ""}"><b>${["🥇", "🥈", "🥉"][i] || "🏳️"} ${c.grade}-${c.section}</b><div class="race-bar"><span style="width:${(Math.max(0, c.total || 0) / maxCs) * 100}%"></span></div><b>${c.total || 0}</b></div>`).join("")}</div>` : ""}
+    ${goneCard}
   </div>`;
 }
 
@@ -619,6 +627,7 @@ function startBox() {
 // ---------------------------------------------------------------- Ödev çözme
 function start(id) {
   const a = assignments.find((x) => x.id === id);
+  if (!a || expired(a)) { toast("Bu ödevin süresi doldu, artık yapılamaz. ⏰"); return showHome(); }
   app.className = "wrap";
   window.scrollTo(0, 0);
   const lvBefore = xpNow().level;
