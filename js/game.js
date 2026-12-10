@@ -1,5 +1,5 @@
 // Oyunlaştırma: avatar, XP, seviye, rozetler
-import { esc } from "./ui.js?v=48";
+import { esc } from "./ui.js?v=49";
 
 export const AV_BASES = ["🦊", "🐼", "🐯", "🦁", "🐸", "🐨", "🐰", "🐻", "🐵", "🦄", "🐧", "🐙", "🐶", "🐱", "🐲", "🦉", "🐬", "🦖", "🤖", "👽", "🐹", "🐣", "🐮", "🦝", "🐭"];
 export const AV_BGS = [
@@ -38,6 +38,8 @@ export const LOCKED_BASES = [
   { e: "🦔", n: "Kirpi", req: { fix: 15 } }, { e: "🦥", n: "Tembel hayvan", req: { games: 20 } }, { e: "🧜", n: "Deniz kızı", req: { perfect: 3 } },
   { e: "🦭", n: "Fok", req: { streak: 8 } }, { e: "🐘", n: "Fil", req: { hw: 15 } }, { e: "🧛", n: "Vampir", req: { lv: 7 } },
   { e: "🦒", n: "Zürafa", req: { badges: 10 } }, { e: "🤠", n: "Kovboy", req: { lv: 9 } }, { e: "🧞", n: "Cin", req: { lv: 10 } },
+  { e: "🧝", n: "Elf 💎", req: { lv: 11 } }, { e: "🦹", n: "Gölge kahraman 🌌", req: { lv: 12 } }, { e: "🐋", n: "Mavi balina 🔥", req: { lv: 13 } },
+  { e: "🐅", n: "Kral kaplan ⚡", req: { lv: 14 } }, { e: "👼", n: "Melek 🌟", req: { lv: 15 } },
   ...shopOf("base")
 ];
 export const LOCKED_BGS = [
@@ -55,6 +57,11 @@ export const LOCKED_BGS = [
   { c: ["#141e30", "#243b55"], n: "Gece", req: { streak: 6 } },
   { c: ["#142850", "#c9a227"], n: "Kocatepe", req: { badges: 12 } },
   { c: ["#4facfe", "#f9d423"], n: "Plaj", req: { holiday: 4 } },
+  { c: ["#a1ffce", "#38d9f5"], n: "Elmas buzul 💎", fx: "shine", req: { lv: 11 } },
+  { c: ["#2b1055", "#7597de"], n: "Galaksi tozu 🌌", fx: "stars", req: { lv: 12 } },
+  { c: ["#ff512f", "#f09819"], n: "Anka ateşi 🔥", fx: "shine", req: { lv: 13 } },
+  { c: ["#bf953f", "#fcf6ba"], n: "Altın saray ⚡", fx: "shine", req: { lv: 14 } },
+  { c: ["#ff0000", "#ffa500"], n: "Kozmik gökkuşağı 🌟", fx: "rainbow", req: { lv: 15 } },
   ...shopOf("bg")
 ];
 export const AV_ACCS = [
@@ -72,6 +79,8 @@ export const AV_ACCS = [
   { e: "🌻", n: "Ayçiçeği", req: { games: 10 } }, { e: "🐾", n: "Pati", req: { streak: 5 } }, { e: "🪄", n: "Sihirli değnek", req: { perfect: 2 } },
   { e: "🌙", n: "Ay", req: { lv: 7 } }, { e: "🪩", n: "Disko topu", req: { badges: 8 } }, { e: "❄️", n: "Kar tanesi", req: { fix: 20 } },
   { e: "🔮", n: "Kristal küre", req: { lv: 9 } },
+  { e: "🌠", n: "Kayan yıldız 💎", req: { lv: 11 } }, { e: "💫", n: "Yıldız tozu 🌌", req: { lv: 12 } }, { e: "☄️", n: "Kuyruklu yıldız 🔥", req: { lv: 13 } },
+  { e: "🔱", n: "Altın trident ⚡", req: { lv: 14 } }, { e: "🌞", n: "Güneş tacı 🌟", req: { lv: 15 } },
   ...shopOf("acc")
 ];
 // Yan eşya (avatarın sağ altında)
@@ -90,6 +99,8 @@ export const AV_SIDES = [
   { e: "🎻", n: "Keman", req: { perfect: 2 } }, { e: "🍕", n: "Pizza", req: { lv: 6 } }, { e: "🧪", n: "Deney tüpü", req: { badges: 7 } },
   { e: "🗝️", n: "Altın anahtar", req: { lv: 10 } },
   { e: "🏖️", n: "Tatil şemsiyesi", req: { holiday: 4 } }, { e: "⛺", n: "Kamp çadırı", req: { camp: 6 } }, { e: "🔦", n: "Fener", req: { camp: 3 } }, { e: "🎓", n: "Mezuniyet kepi", req: { academy: 13 } }, { e: "🎯", n: "Hedef tahtası", req: { academy: 4 } }, { e: "🏅", n: "8/10 madalyası", req: { exam80: 1 } }, { e: "🍦", n: "Dondurma", req: { holiday: 2 } },
+  { e: "🗡️", n: "Efsane kılıç 💎", req: { lv: 11 } }, { e: "🏺", n: "Antik vazo 🌌", req: { lv: 12 } }, { e: "🦅", n: "Anka kuşu 🔥", req: { lv: 13 } },
+  { e: "🛡️", n: "Altın kalkan ⚡", req: { lv: 14 } }, { e: "🌍", n: "Dünya 🌟", req: { lv: 15 } },
   ...shopOf("side")
 ];
 // Çerçeve efektleri
@@ -105,15 +116,24 @@ export const AV_FRAMES = [
   { id: "hearts", n: "Kalpler 💖", req: { plus: 12 } },
   { id: "ice", n: "Buz halkası", req: { fix: 12 } },
   { id: "neon", n: "Neon", req: { badges: 9 } },
-  { id: "crown", n: "Kral tacı 👑", req: { lv: 9 } }
+  { id: "crown", n: "Kral tacı 👑", req: { lv: 9 } },
+  { id: "diamond", n: "Elmas halka 💎", req: { lv: 11 } },
+  { id: "galaxy", n: "Galaksi halkası 🌌", req: { lv: 12 } },
+  { id: "phoenix", n: "Anka alevi 🔥", req: { lv: 13 } },
+  { id: "royal", n: "Kraliyet 👑💎", req: { lv: 14 } },
+  { id: "cosmic", n: "Kozmik 🌟", req: { lv: 15 } }
 ];
 const REQ_TXT = { shop: (id) => `🪙${SHOP_PRICE[id] ?? ""}`, lv: (n) => `Lv${n}`, hw: (n) => `${n} ödev`, perfect: () => "💯", games: (n) => `${n} oyun`, plus: (n) => `+${n}`, star: () => "⭐ yıldız", streak: (n) => `🔥${n} seri`, badges: (n) => `${n} rozet`, fix: (n) => `🔁${n}`, holiday: (n) => `🏖️${n}`, camp: (n) => `⛺${n}`, academy: (n) => `🏁${n}`, exam80: () => "8/10" };
 const REQ_LONG = { shop: (id) => `🛒 mağazadan ${SHOP_PRICE[id] ?? ""} altına satın al`, lv: (n) => `${n}. seviyeye ulaş`, hw: (n) => `${n} ödev tamamla`, perfect: () => "bir ödevden 100 al", games: (n) => `${n} kelime oyunu oyna`, plus: (n) => `derste ${n} artı puan topla`, star: () => "haftanın yıldızları arasına gir", streak: (n) => `${n} ödevi arka arkaya yap`, badges: (n) => `${n} rozet kazan`, fix: (n) => `tekrar kutusunda ${n} soru düzelt`, holiday: (n) => `${n} tatil ödevi (Holiday Challenge) yap`, camp: (n) => `${n} Kelime Kampı ödevi yap`, academy: (n) => `Deneme Akademisi'nde ${n} adım geç`, exam80: () => "bir mini denemede 10'da 8 yap" };
 export const reqShort = (r) => Object.entries(r || {}).map(([k, v]) => REQ_TXT[k](v)).join(" ");
 export const reqLong = (r) => Object.entries(r || {}).map(([k, v]) => REQ_LONG[k](v)).join(" ve ");
 export const isUnlocked = (r, st) => Object.entries(r || {}).every(([k, v]) => k === "shop" ? (st.owned || []).includes(v) : (st[k] || 0) >= v);
-export const LEVELS = ["Starter", "Explorer", "Adventurer", "Rising Star", "Super Star", "Hero", "Super Hero", "Legend", "Champion", "Master"];
-export const LEVEL_COLORS = ["#9aa5b8", "#4cc9f0", "#43aa8b", "#f9c74f", "#f8961e", "#f3722c", "#e63946", "#9d4edd", "#c9a227", "#142850"];
+export const LEVELS = ["Starter", "Explorer", "Adventurer", "Rising Star", "Super Star", "Hero", "Super Hero", "Legend", "Champion", "Master", "💎 Diamond", "🌌 Galaxy", "🔥 Phoenix", "⚡ Legend+", "🌟 Grand Master"];
+// Elit Lig: Lv 10 üstü, aralar giderek açılır
+export const LV_XP = [0, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1200, 1600, 2100, 2700, 3500];
+export const ELITE = 11;
+export const ELITE_GOLD = 30; // her elit seviye bir kez +30 altın
+export const LEVEL_COLORS = ["#9aa5b8", "#4cc9f0", "#43aa8b", "#f9c74f", "#f8961e", "#f3722c", "#e63946", "#9d4edd", "#c9a227", "#142850", "#38d9f5", "#7b2ff7", "#ff5e1a", "#e2c25a", "#ffd700"];
 const XP_PER_LEVEL = 100;
 
 export function defaultAvatar(seed = "") {
@@ -129,7 +149,7 @@ export function avatarHtml(av, size = 64, level = null) {
   const [c1, c2] = bg.c;
   const ring = level ? LEVEL_COLORS[Math.min(level, LEVEL_COLORS.length) - 1] : "#fff";
   const bgCss = bg.fx === "rainbow" ? "conic-gradient(#ff595e,#ffca3a,#8ac926,#1982c4,#6a4c93,#ff595e)" : `linear-gradient(135deg,${c1},${c2})`;
-  return `<span class="av ${av.frame ? "fr-" + av.frame : ""} ${bg.fx ? "fx-" + bg.fx : ""}" style="--s:${size}px;background:${bgCss};box-shadow:0 0 0 ${Math.max(2, size / 22)}px ${ring}">
+  return `<span class="av ${av.frame ? "fr-" + av.frame : ""} ${bg.fx ? "fx-" + bg.fx : ""} ${level >= ELITE ? "elite el" + level : ""}" style="--s:${size}px;background:${bgCss};box-shadow:0 0 0 ${Math.max(2, size / 22)}px ${ring}">
     <span class="av-b">${esc(av.base)}</span>${av.acc ? `<span class="av-a">${esc(av.acc)}</span>` : ""}${av.side ? `<span class="av-s">${esc(av.side)}</span>` : ""}${level ? `<span class="av-l" style="background:${ring}">${level}</span>` : ""}</span>`;
 }
 
@@ -144,9 +164,10 @@ export function computeXP({ subs = [], points = [], feedback = [], practice = nu
   points.forEach((p) => { xp += (p.delta || 0) * 5; });
   feedback.forEach((f) => { xp += (f.stars || 0) * 3; });
   xp = Math.max(0, xp);
-  const level = Math.min(LEVELS.length, Math.floor(xp / XP_PER_LEVEL) + 1);
-  const into = level === LEVELS.length ? XP_PER_LEVEL : xp % XP_PER_LEVEL;
-  return { xp, level, name: LEVELS[level - 1], into, need: XP_PER_LEVEL, color: LEVEL_COLORS[level - 1] };
+  const level = LV_XP.filter((t) => xp >= t).length;
+  const max = level === LEVELS.length, need = max ? XP_PER_LEVEL : LV_XP[level] - LV_XP[level - 1];
+  const into = max ? need : xp - LV_XP[level - 1];
+  return { xp, level, name: LEVELS[level - 1], into, need, color: LEVEL_COLORS[level - 1], elite: level >= ELITE };
 }
 
 export const POINT_REASONS = {
@@ -174,7 +195,7 @@ export const weekLabel = () => { const a = weekStart(); const b = new Date(a); b
 export const shortName = (n) => { const p = String(n).trim().split(/\s+/); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : p[0]; };
 // Haftalık sıralama kaydı (öğrenci kendi kaydını, öğretmen herkesinkini yazar)
 export function weeklyEntry(student, avatar, data) {
-  return { uid: student.uid, grade: student.grade, section: student.section, week: weekKey(), name: shortName(student.name), avatar: avatar || defaultAvatar(student.uid), xp: weeklyXP(data), updatedAt: Date.now() };
+  return { uid: student.uid, grade: student.grade, section: student.section, week: weekKey(), name: shortName(student.name), avatar: avatar || defaultAvatar(student.uid), xp: weeklyXP(data), lv: computeXP(data).level, updatedAt: Date.now() };
 }
 
 // Podyum: 3. solda (alçak), 1. ortada (en yüksek), 2. sağda
@@ -186,7 +207,7 @@ export function podiumHtml(list, meUid = null, dark = false) {
     return `<div class="pd-col r${rank} ${x.uid === meUid ? "me" : ""}">
       ${rank === 1 ? `<div class="pd-crown">👑</div>` : ""}
       <div class="pd-av">${avatarHtml(x.avatar, rank === 1 ? 72 : 58)}<span class="pd-medal">${["🥇", "🥈", "🥉"][rank - 1]}</span></div>
-      <b class="pd-name">${esc(x.name)}</b><span class="pd-xp">${x.xp} XP</span>
+      <b class="pd-name ${x.lv >= ELITE ? "elite-name" : ""}">${x.lv >= ELITE ? LEVELS[x.lv - 1].split(" ")[0] + " " : ""}${esc(x.name)}</b><span class="pd-xp">${x.xp} XP</span>
       <div class="pd-block"><span class="pd-num">${rank}</span></div></div>`;
   };
   return `<div class="pd ${dark ? "dark" : ""}">${slot(3)}${slot(1)}${slot(2)}</div>`;

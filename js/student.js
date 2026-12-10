@@ -1,14 +1,14 @@
-import { api, isDemo, friendlyError } from "./api.js?v=48";
-import { SITE } from "./config.js?v=48";
-import { SKILLS } from "./defaults.js?v=48";
-import { $, $$, esc, toast, fmtDate, pctClass, speak } from "./ui.js?v=48";
-import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS } from "./player.js?v=48";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=48";
-import { computeBadges, computeStats } from "./badges.js?v=48";
-import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=48";
-import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=48";
-import { wordsHome } from "./words.js?v=48";
-import { srsSession } from "./srs.js?v=48";
+import { api, isDemo, friendlyError } from "./api.js?v=49";
+import { SITE } from "./config.js?v=49";
+import { SKILLS } from "./defaults.js?v=49";
+import { $, $$, esc, toast, fmtDate, pctClass, speak } from "./ui.js?v=49";
+import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS } from "./player.js?v=49";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=49";
+import { computeBadges, computeStats } from "./badges.js?v=49";
+import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=49";
+import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=49";
+import { wordsHome } from "./words.js?v=49";
+import { srsSession } from "./srs.js?v=49";
 
 const app = $("#app");
 let settings = null;
@@ -117,7 +117,7 @@ function markDay() {
   savePr(p).then((ok) => { if (ok) setTimeout(() => toast(`🔥 Günlük seri: ${si.current}. gün! +${si.gold - streakInfo({ days: (p.days || []).slice(0, -1) }).gold} 🪙`, "ok"), 900); });
   void before;
 }
-const goldNow = () => goldInfo({ subs, practice, wordsets });
+const goldNow = () => goldInfo({ subs, practice, wordsets, level: xpNow().level });
 // Kendi haftalık XP kaydını yaz, sonra şubenin ilk 3'ünü oku
 async function refreshStars() {
   try {
@@ -410,7 +410,7 @@ function progressView() {
         ${avatarHtml(profile?.avatar, 86, X.level)}
         <div style="flex:1;min-width:0"><div class="lv-name">Level ${X.level}: ${X.name}</div>
           <div class="xp-bar big"><span style="width:${(X.into / X.need) * 100}%"></span></div>
-          <p class="small" style="margin:6px 0 0">Toplam <b>${X.xp} XP</b>${nextLv ? ` · <b>${nextLv}</b> olmana ${X.need - X.into} XP kaldı!` : " · En üst seviyedesin! 👑"}</p></div>
+          <p class="small" style="margin:6px 0 0">Toplam <b>${X.xp} XP</b>${nextLv ? ` · <b>${nextLv}</b> olmana ${X.need - X.into} XP kaldı!` : " · En üst seviyedesin! 👑"}</p></div>${X.level >= 8 ? `<div class="elite-card">${X.elite ? `💎 <b>Elit Lig'desin!</b> Adın sıralamada altın renkte parlıyor. Her elit seviye: <b>+30 🪙</b>, özel karakter, çerçeve, arka plan ve eşya.` : `🏆 <b>Lv 10'dan sonra Elit Lig başlıyor!</b> 💎 Diamond · 🌌 Galaxy · 🔥 Phoenix · ⚡ Legend+ · 🌟 Grand Master. Her seviyede özel çerçeve, karakter ve <b>+30 🪙</b>; adın sıralamada altın renkte parlar!`}</div>` : ""}
       </div>
       <p class="small muted" style="margin:12px 0 0">💡 Her ödev +10 XP, başarı puanına göre +20 XP'ye kadar; derste aldığın her artı +5 XP, öğretmeninin verdiği her yıldız +3 XP, başarıyla bitirdiğin her kelime oyunu +2 XP (günde en fazla 4).</p>
     </div>

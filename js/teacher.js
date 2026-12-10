@@ -1,16 +1,16 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=48";
-import { SITE } from "./config.js?v=48";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=48";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=48";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=48";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=48";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=48";
-import { SEED_WORDSETS } from "./seed.js?v=48";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=48";
-import { computeBadges, computeStats } from "./badges.js?v=48";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=48";
-import { petSVG } from "./petart.js?v=48";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=48";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=49";
+import { SITE } from "./config.js?v=49";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=49";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=49";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=49";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=49";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=49";
+import { SEED_WORDSETS } from "./seed.js?v=49";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=49";
+import { computeBadges, computeStats } from "./badges.js?v=49";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=49";
+import { petSVG } from "./petart.js?v=49";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=49";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -228,7 +228,7 @@ function bdRows() {
   return visStudents().map((st) => {
     const ctx = stuCtx(st), pr = ctx.practice;
     const b = computeBadges(ctx), stat = computeStats(ctx);
-    return { st, ctx, b, stat, G: goldInfo({ subs: ctx.subs, practice: pr, wordsets }), S: streakInfo(pr), P: petInfo({ subs: ctx.subs, practice: pr }), album: albumSet(pr).size, today: (pr?.days || []).includes(dayKeyT()) };
+    return { st, ctx, b, stat, G: goldInfo({ subs: ctx.subs, practice: pr, wordsets, level: stat.lv }), S: streakInfo(pr), P: petInfo({ subs: ctx.subs, practice: pr }), album: albumSet(pr).size, today: (pr?.days || []).includes(dayKeyT()) };
   });
 }
 const dayKeyT = () => { const x = new Date(); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
@@ -482,8 +482,13 @@ function importJson() {
     try {
       let d = JSON.parse(el.querySelector("#js").value);
       if (!Array.isArray(d)) d = [d];
+      let skip = 0;
+      // Firestore iç içe dizi kabul etmez: tablo satırlarını "a | b | c" metnine çevir
+      d.forEach((a) => (a.items || []).forEach((it) => { if (Array.isArray(it.table)) it.table = it.table.map((r) => (Array.isArray(r) ? r.join(" | ") : r)); }));
+      // aynı akademi adımı zaten varsa tekrar ekleme
+      d = d.filter((a) => { const dup = a.series && assignments.some((x) => x.series === a.series && x.step === a.step); if (dup) skip++; return !dup; });
       for (const a of d) { if (!a.items?.length) throw new Error("Ödevde soru yok"); a.grade = a.grade || grade; a.published = !!(a.series && a.openDate); /* akademi adımları tarihle kendiliğinden açılır */ if (!a.sections?.length) a.sections = defaultSecs(); delete a.id; await api.saveAssignment(a); }
-      close(); await reload(); draw(); toast(`${d.length} ödev taslak olarak eklendi`, "ok");
+      close(); await reload(); draw(); toast(`${d.length} ödev eklendi${skip ? ` (${skip} tanesi zaten vardı, atlandı)` : ""}`, "ok");
     } catch (e) { el.querySelector("#je").textContent = "Kod okunamadı: " + e.message; }
   };
 }

@@ -1,5 +1,5 @@
 // Etkinlik oynatıcı ve puanlama
-import { esc, shuffle, speak } from "./ui.js?v=48";
+import { esc, shuffle, speak } from "./ui.js?v=49";
 
 export const itemPoints = (it) => (it.type === "write" ? Number(it.points || 3) : Number(it.points || 1));
 
@@ -205,7 +205,7 @@ export function play(root, a, { onFinish: finishCb, onExit: exitCb, practice = f
 
   function render() {
     const it = a.items[idx];
-    const table = it.table ? `<div class="qtable-w"><table class="qtable">${it.table.map((r, k) => `<tr>${r.map((c) => k ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`).join("")}</tr>`).join("")}</table></div>` : "";
+    const table = it.table ? `<div class="qtable-w"><table class="qtable">${it.table.map((r) => (Array.isArray(r) ? r : String(r).split("|").map((x) => x.trim()))).map((r, k) => `<tr>${r.map((c) => k ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`).join("")}</tr>`).join("")}</table></div>` : "";
     const passage = (it.passage ? `<div class="passage${dn ? " dn" : ""}">${dn ? "" : "📖 "}${esc(it.passage).replace(/___/g, '<span class="blank">______</span>')}</div>` : "") + table;
     const head = (txt) => `${passage}<div class="qprompt">${it.emoji ? `<div class="qemoji">${it.emoji}</div>` : ""}<p>${esc(txt).replace(/\*\*(.+?)\*\*/g, "<b><u>$1</u></b>")}</p></div>`;
     if (it.type === "mcq" || it.type === "listen" || it.type === "fill") {
