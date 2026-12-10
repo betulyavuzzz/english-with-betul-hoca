@@ -1,14 +1,14 @@
-import { api, isDemo, friendlyError } from "./api.js?v=47";
-import { SITE } from "./config.js?v=47";
-import { SKILLS } from "./defaults.js?v=47";
-import { $, $$, esc, toast, fmtDate, pctClass, speak } from "./ui.js?v=47";
-import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS } from "./player.js?v=47";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=47";
-import { computeBadges, computeStats } from "./badges.js?v=47";
-import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=47";
-import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=47";
-import { wordsHome } from "./words.js?v=47";
-import { srsSession } from "./srs.js?v=47";
+import { api, isDemo, friendlyError } from "./api.js?v=48";
+import { SITE } from "./config.js?v=48";
+import { SKILLS } from "./defaults.js?v=48";
+import { $, $$, esc, toast, fmtDate, pctClass, speak } from "./ui.js?v=48";
+import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS } from "./player.js?v=48";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=48";
+import { computeBadges, computeStats } from "./badges.js?v=48";
+import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=48";
+import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=48";
+import { wordsHome } from "./words.js?v=48";
+import { srsSession } from "./srs.js?v=48";
 
 const app = $("#app");
 let settings = null;
@@ -174,7 +174,7 @@ function academyCard() {
       ${s && !lk?.why ? `<button class="btn ghost sm" data-review="${a.id}" title="Son denemem">👀</button>` : ""}</div>`;
   }).join("");
   const tg = Object.keys(TAGS).filter((k) => T[k]).map((k) => { const p = Math.round(100 * T[k][0] / T[k][1]); return `<div class="ak-tag"><span>${TAGS[k][0]} ${TAGS[k][1]}</span><div class="ak-bar"><i style="width:${p}%;background:${p >= 80 ? "#1f9d63" : p >= 60 ? "#f6a04d" : "#d64545"}"></i></div><b>${p}%</b></div>`; }).join("");
-  return `<div class="card academy"><div class="row between"><h3 style="margin:0">🎯 Deneme Akademisi</h3><span class="badge ok">${done}/${L.length} adım</span></div>
+  return `<div class="card academy"><div class="row between"><h3 style="margin:0">🏁 Deneme Akademisi</h3><span class="badge ok">${done}/${L.length} adım</span></div>
     <p class="small muted" style="margin:4px 0 10px">30 Aralık denemesi için hedef: <b>10 soruda 8 doğru</b>. Her adımı geçmeden sonraki açılmaz. Her girişte <b>yeni sorular</b> gelir, ezber işe yaramaz! 😉 Her gün yeni adım açılır. 80+ ile geçtiğin her set: <b>+15 XP</b> ve <b>+5 🪙</b>!</p>
     <div class="ak-prog"><span style="width:${(done / L.length) * 100}%"></span></div>${rows}
     ${tg ? `<div class="ak-tags"><b class="small">📊 Soru tiplerinde durumun</b>${tg}</div>` : ""}</div>`;
@@ -256,7 +256,7 @@ function showHome() {
   $("#who").classList.remove("hidden"); $("#logout").classList.remove("hidden");
   $("#who").innerHTML = `<span class="who-av">${avatarHtml(av, 34)}</span> <span>${esc(me.name.split(" ")[0])} · ${me.grade}-${me.section}</span>`;
   const done = Object.values(subs);
-  const pending = assignments.filter((a) => status(a).open).length;
+  const pending = assignments.filter((a) => !a.series && status(a).open).length;
   const plusTotal = points.reduce((x, p) => x + p.delta, 0);
   app.innerHTML = `
     <section class="welcome lv${X.level}">
@@ -276,6 +276,7 @@ function showHome() {
     </section>
     <nav class="tabs">
       <button class="tab" data-t="hw">📝 Ödevler</button>
+      ${series().length ? `<button class="tab tab-dn" data-t="dn">🏁 Deneme</button>` : ""}
       <button class="tab" data-t="wd">🃏 Kelimeler</button>
       <button class="tab" data-t="pr">🚀 Gelişimim</button>
       <button class="tab" data-t="fb">💬 Geri bildirim</button>
@@ -297,11 +298,25 @@ function drawTab() {
   $$(".tab").forEach((b) => b.classList.toggle("on", b.dataset.t === tab));
   const body = $("#tabBody");
   if (tab === "wd") { body.innerHTML = `<div id="srsBox"></div><div id="wmBox"></div><div id="wsBox"></div>`; drawSrsCard(); drawWordMasters(); return wordsHome($("#wsBox"), wordsets, practice, onPlayed, settings.units[me.grade] || []); }
-  body.innerHTML = ({ hw: hwList, pr: progressView, fb: fbView, bd: badgesView, fun: funView })[tab]();
+  if (tab === "dn" && !series().length) tab = "hw";
+  body.innerHTML = ({ hw: hwList, dn: academyCard, pr: progressView, fb: fbView, bd: badgesView, fun: funView })[tab]();
   if (tab === "fun") bindFun();
   $$("[data-start]").forEach((b) => b.onclick = () => start(b.dataset.start));
   $$("[data-review]").forEach((b) => b.onclick = () => review(b.dataset.review));
   $$("[data-box]").forEach((b) => b.onclick = startBox);
+  $$("[data-godn]").forEach((b) => b.onclick = () => { tab = "dn"; drawTab(); window.scrollTo(0, 0); });
+}
+// Ödevler sekmesinde akademi için küçük bant (asıl sayfa 🏁 Deneme sekmesinde)
+function academyBanner() {
+  const L = series(); if (!L.length) return "";
+  const done = L.filter(passed).length, cur = L.find((a) => !passed(a));
+  let msg, btn = `<button class="btn ghost sm" data-godn>Akademiye git →</button>`;
+  if (!cur) msg = `<b>Akademiyi bitirdin! 🎓</b> İstersen denemeleri yeni sorularla tekrar çöz.`;
+  else { const lk = lockOf(cur);
+    if (lk?.date) msg = `Sıradaki adım <b>${esc(cur.title)}</b> · 📅 ${fmtDate(cur.openDate)} günü açılacak.`;
+    else if (lk?.wait) msg = `<b>${esc(cur.title)}</b> · ⏳ ${lk.wait} dk sonra yeni set açılır.`;
+    else { msg = `Bugünkü adımın: <b>${esc(cur.title)}</b>`; btn = `<button class="btn gold sm" data-start="${cur.id}">Başla →</button> ` + btn; } }
+  return `<div class="dn-banner"><div class="dn-b-top"><b>🏁 Deneme Akademisi</b><span>${done}/${L.length} adım</span></div><div class="ak-prog"><span style="width:${(done / L.length) * 100}%"></span></div><p>${msg}</p><div class="row" style="gap:8px">${btn}</div></div>`;
 }
 
 const HW_COLORS = ["#ff6a88", "#4cc9f0", "#43aa8b", "#f6a04d", "#9d4edd", "#e63946", "#2b9348", "#7f7fd5"];
@@ -334,8 +349,8 @@ function starsCard() {
 }
 function hwList() {
   const urgent = assignments.filter((a) => !a.series && status(a).open && daysLeft(a.dueDate) != null && daysLeft(a.dueDate) <= 2);
-  const top = starsCard() + (urgent.length ? `<div class="remind">⏰ <div><b>Unutma!</b> ${urgent.map((a) => `"${esc(a.title)}" ${daysLeft(a.dueDate) === 0 ? "bugün" : daysLeft(a.dueDate) === 1 ? "yarın" : "2 gün sonra"}`).join(", ")} bitiyor.</div></div>` : "");
-  return top + academyCard() + boxCard() + hwListInner();
+  const top = academyBanner() + starsCard() + (urgent.length ? `<div class="remind">⏰ <div><b>Unutma!</b> ${urgent.map((a) => `"${esc(a.title)}" ${daysLeft(a.dueDate) === 0 ? "bugün" : daysLeft(a.dueDate) === 1 ? "yarın" : "2 gün sonra"}`).join(", ")} bitiyor.</div></div>` : "");
+  return top + boxCard() + hwListInner();
 }
 function hwListInner() {
   const live = assignments.filter((a) => !expired(a) && !a.series), gone = assignments.length - live.length;
