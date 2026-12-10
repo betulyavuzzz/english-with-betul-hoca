@@ -1,0 +1,4059 @@
+[
+ {
+  "grade": 5,
+  "unit": 3,
+  "week": 10,
+  "attempts": 99,
+  "dueDate": "2026-12-30",
+  "sections": [],
+  "series": "deneme-aralik",
+  "title": "Taktik 0 · Önce Soru Kökü! 🎯",
+  "step": 1,
+  "openDate": "2026-12-11",
+  "mode": "lesson",
+  "focus": "kok",
+  "draw": 10,
+  "minScore": 80,
+  "passNeed": 2,
+  "cooldown": 10,
+  "description": "Şıklardan önce soru kökünü oku: ne isteniyor? · Geçmek için 2 farklı sette 80+",
+  "items": [
+   {
+    "type": "note",
+    "title": "Deneme nasıl çözülür? 5 altın kural",
+    "body": [
+     "1️⃣ **Önce soru kökünü oku.** Ne isteniyor: cevap mı, soru mu, yer mi, NOT mı?",
+     "2️⃣ **Metni / diyaloğu sonuna kadar oku.** Cevabın ipucu çoğu zaman boşluktan SONRA gelen cümlededir.",
+     "3️⃣ **Dört şıkkın hepsini oku.** Denemelerde şıkların hepsi doğru İngilizce olabilir; doğru olan **bağlama uyandır**.",
+     "4️⃣ **3 yanlış 1 doğruyu götürür.** Hiç fikrin yoksa boş bırak; **2 şıkkı eleyebildiysen işaretle**.",
+     "5️⃣ **Zamanı yönet.** Bir soruda 1,5 dakikadan fazla kalma; takıldığın soruyu işaretle, sona dön."
+    ],
+    "examples": [],
+    "tip": "Gerçek denemede 10 İngilizce sorusu var. Hedefimiz: **10'da 8!**",
+    "minSec": 12,
+    "check": {
+     "q": "Bir soruda 2 şıkkı eledin, 2 şık kaldı. Ne yaparsın?",
+     "options": [
+      "Boş bırakırım",
+      "Kalan iki şıktan birini işaretlerim",
+      "Hep A'yı işaretlerim"
+     ],
+     "answer": 1
+    }
+   },
+   {
+    "type": "note",
+    "title": "Taktik 0: Önce SORU KÖKÜ!",
+    "body": [
+     "**Soru kökü** = sorunun senden **ne istediğini** söyleyen cümle. Şıklara bakmadan ÖNCE onu oku!",
+     "Aynı metinden farklı sorular gelir: biri **kişi**, biri **yer**, biri **yanlış olan cümleyi** ister. Kökü okumayan, doğru bilgiyi yanlış soruya cevap verir. ❌",
+     "**Altını çiz:** soru kelimesini (*Who, Where, When, Why, How many*) ve tuzak kelimeleri (**NOT, false, true, first, last, like**).",
+     "**Kendine sor:** 'Bu soru benden ne istiyor? Kişi mi, yer mi, gün mü, sebep mi, doğru cümle mi, yanlış cümle mi?'"
+    ],
+    "examples": [
+     "**Who** → kişi",
+     "**Where** → yer",
+     "**When / What day** → gün, zaman",
+     "**How many** → sayı",
+     "**Why** → sebep (*Because…*)",
+     "**Which is true / correct?** → doğru bilgi",
+     "**Which is NOT true / false?** → yanlış bilgi"
+    ],
+    "tip": "Cevabı bulunca soru kökünü **bir kez daha** oku: gerçekten bunu mu soruyordu?",
+    "minSec": 12,
+    "check": {
+     "q": "Soru kökü: *Which sentence is **false**?* Ne arıyorsun?",
+     "options": [
+      "Doğru cümleyi",
+      "Yanlış cümleyi",
+      "En kısa cümleyi"
+     ],
+     "answer": 1
+    }
+   },
+   {
+    "type": "note",
+    "title": "Denemedeki soru kökleri sözlüğü",
+    "body": [
+     "*Which option completes the dialogue?* → Diyalogdaki boşluğa hangisi gelir?",
+     "*Which question is asked?* → Cevabı verilen **soruyu** bul.",
+     "*According to the text…* → **Metne göre** (kendi fikrin değil!).",
+     "*Which of the following is true / correct?* → Hangisi **doğrudur**?",
+     "*Which is NOT true / false / NOT mentioned?* → Hangisi **yanlış / söylenmemiştir**?",
+     "*Which word is different?* → **Farklı** olan hangisi?",
+     "*What does … look like?* → Görünüşü · *What is … like?* → Kişiliği",
+     "*Put the sentences in the correct order.* → Cümleleri **sırala**."
+    ],
+    "examples": [],
+    "tip": "Soru kökünü anlamadıysan **bir daha oku**; tahmin etme!",
+    "minSec": 12,
+    "check": {
+     "q": "*According to the text* ne demek?",
+     "options": [
+      "Bence",
+      "Metne göre",
+      "Tabloya göre"
+     ],
+     "answer": 1
+    }
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "kok",
+    "lv": 1,
+    "prompt": "Soru kökü: “**Where** is the music room?” Bu soru senden ne istiyor?",
+    "options": [
+     "Bir yer",
+     "Bir kişi",
+     "Bir gün",
+     "Bir sayı"
+    ],
+    "answer": 0,
+    "why": "Where = nerede → yer."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "kok",
+    "lv": 1,
+    "prompt": "Soru kökü: “**Who** is your English teacher?” Bu soru senden ne istiyor?",
+    "options": [
+     "Bir kişi",
+     "Bir yer",
+     "Bir saat",
+     "Bir sebep"
+    ],
+    "answer": 0,
+    "why": "Who = kim → kişi."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "kok",
+    "lv": 1,
+    "prompt": "Soru kökü: “**When** do you have PE?” Bu soru senden ne istiyor?",
+    "options": [
+     "Bir gün / zaman",
+     "Bir yer",
+     "Bir kişi",
+     "Bir ders"
+    ],
+    "answer": 0,
+    "why": "When = ne zaman."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "kok",
+    "lv": 2,
+    "prompt": "Soru kökü: “**Why** does Kerem like Art?” Cevap nasıl başlar?",
+    "options": [
+     "Because…",
+     "On Monday…",
+     "In the art room…",
+     "Yes, he does…"
+    ],
+    "answer": 0,
+    "why": "Why = neden → Because (çünkü)."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "kok",
+    "lv": 2,
+    "prompt": "Soru kökü: “Which sentence is **NOT** true?” Ne arıyorsun?",
+    "options": [
+     "Yanlış olan cümleyi",
+     "Doğru olan cümleyi",
+     "İlk cümleyi",
+     "En uzun cümleyi"
+    ],
+    "answer": 0,
+    "why": "NOT = değil → doğru OLMAYAN."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "kok",
+    "lv": 2,
+    "prompt": "Soru kökü: “**How many** clubs are there?” Cevap ne olmalı?",
+    "options": [
+     "Bir sayı",
+     "Bir kulüp adı",
+     "Bir gün",
+     "Bir kişi"
+    ],
+    "answer": 0,
+    "why": "How many = kaç tane."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "kok",
+    "lv": 2,
+    "prompt": "Soru kökü: “What does Mina **look like**?” Ne arıyorsun?",
+    "options": [
+     "Dış görünüşünü (saç, boy, göz)",
+     "Kişiliğini (kind, shy…)",
+     "Neler yapabildiğini",
+     "Nereli olduğunu"
+    ],
+    "answer": 0,
+    "why": "look like = görünüş."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "kok",
+    "lv": 2,
+    "prompt": "Soru kökü: “What is Mina **like**?” Ne arıyorsun?",
+    "options": [
+     "Kişiliğini (kind, shy…)",
+     "Dış görünüşünü",
+     "Yaşını",
+     "Sevdiği dersi"
+    ],
+    "answer": 0,
+    "why": "'look' yoksa → kişilik!"
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "kok",
+    "lv": 3,
+    "prompt": "“A: ___  B: In the gym.” Soru kökü: “Which **question** completes the dialogue?” Boşluğa ne gelmeli?",
+    "options": [
+     "Bir soru cümlesi",
+     "Bir cevap cümlesi",
+     "Bir yer adı",
+     "Bir teşekkür cümlesi"
+    ],
+    "answer": 0,
+    "why": "Kök 'question' diyor → boşluğa soru gelir."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "kok",
+    "lv": 1,
+    "prompt": "**Where** does the chess club meet?",
+    "options": [
+     "In Room 8",
+     "On Thursdays",
+     "With Aras",
+     "In Van"
+    ],
+    "answer": 0,
+    "why": "Where → yer. 'On Thursdays' bir gün: tuzak!",
+    "passage": "Hi! I'm Nil. I'm from Van. I'm in the chess club. We meet on Thursdays in Room 8. My friend Aras is in the chess club, too. He is very clever."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "kok",
+    "lv": 1,
+    "prompt": "**When** does the chess club meet?",
+    "options": [
+     "On Thursdays",
+     "In Room 8",
+     "With Aras",
+     "In Van"
+    ],
+    "answer": 0,
+    "why": "When → gün. 'Room 8' bir yer: tuzak!",
+    "passage": "Hi! I'm Nil. I'm from Van. I'm in the chess club. We meet on Thursdays in Room 8. My friend Aras is in the chess club, too. He is very clever."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "kok",
+    "lv": 2,
+    "prompt": "**Who** is in the chess club with Nil?",
+    "options": [
+     "Aras",
+     "Room 8",
+     "Thursday",
+     "Van"
+    ],
+    "answer": 0,
+    "why": "Who → kişi.",
+    "passage": "Hi! I'm Nil. I'm from Van. I'm in the chess club. We meet on Thursdays in Room 8. My friend Aras is in the chess club, too. He is very clever."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "kok",
+    "lv": 3,
+    "prompt": "Which sentence is **NOT** true according to the text?",
+    "options": [
+     "Nil and Aras are in the art club.",
+     "Nil is from Van.",
+     "The club meets on Thursdays.",
+     "Aras is clever."
+    ],
+    "answer": 0,
+    "why": "NOT → yanlış olanı ara: ✔ ✔ ✔ ✘.",
+    "passage": "Hi! I'm Nil. I'm from Van. I'm in the chess club. We meet on Thursdays in Room 8. My friend Aras is in the chess club, too. He is very clever."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "kok",
+    "lv": 3,
+    "prompt": "What is Aras **like**?",
+    "options": [
+     "He is clever.",
+     "He is from Van.",
+     "He is in Room 8.",
+     "He is in the chess club."
+    ],
+    "answer": 0,
+    "why": "'like' (look yok) → kişilik.",
+    "passage": "Hi! I'm Nil. I'm from Van. I'm in the chess club. We meet on Thursdays in Room 8. My friend Aras is in the chess club, too. He is very clever."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "kok",
+    "lv": 2,
+    "prompt": "**Where** is the science lab?",
+    "options": [
+     "Upstairs",
+     "In the art room",
+     "Downstairs",
+     "Next to the gym"
+    ],
+    "answer": 0,
+    "why": "Kök 'science lab' diyor; 'art room' tuzak!",
+    "passage": "A: Excuse me, is this the science lab?\nB: No, it isn't. It's the art room. The science lab is upstairs.\nA: Oh, thank you!"
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "kok",
+    "lv": 3,
+    "prompt": "Which sentence is **true**?",
+    "options": [
+     "A is looking for the science lab.",
+     "A is in the science lab.",
+     "The art room is upstairs.",
+     "B is in the science lab."
+    ],
+    "answer": 0,
+    "why": "true → doğru olanı ara; her şıkkı diyalogla kontrol et.",
+    "passage": "A: Excuse me, is this the science lab?\nB: No, it isn't. It's the art room. The science lab is upstairs.\nA: Oh, thank you!"
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "kok",
+    "lv": 3,
+    "prompt": "What does A ask **first**?",
+    "options": [
+     "Is this the science lab?",
+     "Where is the art room?",
+     "Can I come in?",
+     "Who are you?"
+    ],
+    "answer": 0,
+    "why": "first = ilk. Diyaloğun ilk cümlesine bak.",
+    "passage": "A: Excuse me, is this the science lab?\nB: No, it isn't. It's the art room. The science lab is upstairs.\nA: Oh, thank you!"
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "kok",
+    "lv": 3,
+    "prompt": "Soru kökü: “Which word is **different**?” Bu soruda ne yaparsın?",
+    "options": [
+     "Ortak grubu bulur, uymayanı seçerim",
+     "En uzun kelimeyi seçerim",
+     "Bildiğim ilk kelimeyi seçerim",
+     "Okumadan A'yı seçerim"
+    ],
+    "answer": 0,
+    "why": "different = farklı olan."
+   }
+  ]
+ },
+ {
+  "grade": 5,
+  "unit": 3,
+  "week": 10,
+  "attempts": 99,
+  "dueDate": "2026-12-30",
+  "sections": [],
+  "series": "deneme-aralik",
+  "title": "Taktik 1 · Diyalog Tamamlama 💬",
+  "step": 2,
+  "openDate": "2026-12-12",
+  "mode": "lesson",
+  "focus": "dlg",
+  "draw": 10,
+  "minScore": 80,
+  "passNeed": 2,
+  "cooldown": 10,
+  "description": "Boşluktan sonraki cümleye bak, soruyu tersten bul. · Geçmek için 2 farklı sette 80+",
+  "items": [
+   {
+    "type": "note",
+    "title": "Taktik 1: Diyalog tamamlama",
+    "body": [
+     "Soru: *Which option completes the dialogue?* Boşluğa hangi cümle gelir?",
+     "**Kural 1:** Boşluktan **sonraki** cümleye bak. Cevap *On Monday* ise boşlukta **When**, *In the library* ise **Where** sorusu vardır.",
+     "**Kural 2:** **Who** → kişi · **Where** → yer · **When** → gün/zaman · **What** → şey · **Why** → *Because…* · **How** → durum (*Fine, thanks*).",
+     "**Kural 3:** Cevap **Yes/No** ile başlıyorsa boşlukta **Can / Do / Is / Are** ile başlayan bir soru vardır. *Can…?* → *Yes, I can.* · *Do…?* → *No, I don't.*"
+    ],
+    "examples": [
+     "A: ___ ? B: **In the gym.** → Where do you play basketball?",
+     "A: ___ ? B: **Yes, you can.** → Can I open the window?",
+     "A: ___ ? B: **Because** I love numbers. → Why do you like Maths?"
+    ],
+    "tip": "Önce cevabı oku, sonra soruyu bul. **Tersten düşün!**",
+    "minSec": 10,
+    "check": {
+     "q": "B: *It's on Wednesday.* Boşlukta hangi soru kelimesi olmalı?",
+     "options": [
+      "Where",
+      "Who",
+      "When"
+     ],
+     "answer": 2
+    }
+   },
+   {
+    "type": "note",
+    "title": "Çözümlü örnek",
+    "body": [
+     "A: Hi! I'm Elif. ___",
+     "B: I'm from İzmir. Nice to meet you.",
+     "A) How old are you?  B) Where are you from?  C) What's your name?  D) How are you?",
+     "👉 B'nin cevabı **I'm from İzmir** → bir **yer**. Yer soran **Where**. Doğru cevap: **B**.",
+     "👉 Diğer şıklar da doğru İngilizce ama cevaba uymuyor. Denemedeki tuzak tam olarak bu!"
+    ],
+    "examples": [],
+    "tip": "Her şıkkı boşluğa koyup diyaloğu baştan oku: anlamlı mı?",
+    "minSec": 10,
+    "check": {
+     "q": "A: ___ B: *I'm eleven.* Boşluğa hangisi gelir?",
+     "options": [
+      "Where are you from?",
+      "How old are you?",
+      "What's your favourite subject?"
+     ],
+     "answer": 1
+    }
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 1,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "Where is the book club?",
+     "When is the book club?",
+     "Who is the librarian?",
+     "What is your favourite club?"
+    ],
+    "answer": 0,
+    "why": "Cevap 'in the library' bir YER bildiriyor → Where.",
+    "passage": "A: ___\nB: It's in the library."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 1,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "When do you have English?",
+     "Where do you have English?",
+     "Who is your English teacher?",
+     "Do you like English?"
+    ],
+    "answer": 0,
+    "why": "'On Tuesdays' bir GÜN → When.",
+    "passage": "A: ___\nB: On Tuesdays and Thursdays."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 1,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "Who is she?",
+     "Where is she?",
+     "How old is she?",
+     "What does she like?"
+    ],
+    "answer": 0,
+    "why": "Cevap bir KİŞİYİ tanıtıyor → Who.",
+    "passage": "A: ___\nB: She is Mrs. Demir, our Maths teacher."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 1,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "Sure, go ahead.",
+     "No, I can't swim.",
+     "Yes, I am.",
+     "It's on the desk."
+    ],
+    "answer": 0,
+    "why": "'Can I…?' izin ister. Arkasından 'It's very hot' geliyor → izin verilir.",
+    "passage": "A: Can I open the window, please?\nB: ___ It's very hot."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 2,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "That's OK. Come in.",
+     "Nice to meet you.",
+     "I'm late too.",
+     "Goodbye, see you."
+    ],
+    "answer": 0,
+    "why": "Öğretmen 'Please sit down' diyor → özrü kabul ediyor.",
+    "passage": "Student: Sorry, I'm late.\nTeacher: ___ Please sit down."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 2,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "It's Maths.",
+     "It's Music.",
+     "It's on Monday.",
+     "It's in the gym."
+    ],
+    "answer": 0,
+    "why": "Boşluktan sonraki 'I love numbers' ipucudur → sayılar.",
+    "passage": "A: What's your favourite subject?\nB: ___ I love numbers."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 2,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "Which club are you in?",
+     "Where is the drama club?",
+     "Can you swim?",
+     "When is your birthday?"
+    ],
+    "answer": 0,
+    "why": "Cevap bir KULÜP adı söylüyor → Which club…?",
+    "passage": "A: ___\nB: I'm in the drama club. I love acting!"
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 2,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "R-U-L-E-R.",
+     "It's a ruler.",
+     "It's on the table.",
+     "Yes, I do."
+    ],
+    "answer": 0,
+    "why": "'How do you spell…?' = harf harf söyle.",
+    "passage": "A: Excuse me, how do you spell 'ruler'?\nB: ___"
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 2,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "Yes, I can.",
+     "No, I can't.",
+     "Yes, I am.",
+     "No, it isn't."
+    ],
+    "answer": 0,
+    "why": "Arkadan 'I'm in the chess club' geliyor → olumlu. 'Can' sorusuna 'can' ile cevap verilir.",
+    "passage": "A: Can you play chess?\nB: ___ I'm in the chess club."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 2,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "He is tall and he has got short hair.",
+     "He is very funny and kind.",
+     "He can ride a bike.",
+     "He likes Science."
+    ],
+    "answer": 0,
+    "why": "'What does he LOOK like?' = dış görünüş (boy, saç, göz).",
+    "passage": "A: What does your brother look like?\nB: ___"
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 3,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "She is friendly and helpful.",
+     "She has got long brown hair.",
+     "She is twelve years old.",
+     "She is from Ankara."
+    ],
+    "answer": 0,
+    "why": "'What is she LIKE?' kişiliği sorar (friendly, kind…). 'LOOK like' olsaydı görünüş olurdu.",
+    "passage": "A: What is your best friend like?\nB: ___"
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 3,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "Can I run in the corridor?",
+     "Can I come in?",
+     "Do you like PE?",
+     "Where is the canteen?"
+    ],
+    "answer": 0,
+    "why": "Cevap 'dangerous' (tehlikeli) diyor → tehlikeli bir şey için izin istenmiş.",
+    "passage": "A: ___\nB: No, you mustn't. It's dangerous."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 1,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "How are you?",
+     "What's your name?",
+     "Where are you from?",
+     "How old are you?"
+    ],
+    "answer": 0,
+    "why": "'Fine, thanks' hal-hatır cevabıdır.",
+    "passage": "A: Hello! ___\nB: Fine, thanks. And you?"
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 1,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "It's next to the canteen.",
+     "She is very kind.",
+     "It's at nine o'clock.",
+     "Yes, it is."
+    ],
+    "answer": 0,
+    "why": "Where = yer sorusu; cevap da bir yer söylemeli.",
+    "passage": "A: Where is the nurse's office?\nB: ___"
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 3,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "No, I don't.",
+     "Yes, I do.",
+     "Yes, I can.",
+     "No, it isn't."
+    ],
+    "answer": 0,
+    "why": "'It's boring for me' → sevmiyor. 'Do you…?' sorusuna 'I don't' ile cevap verilir.",
+    "passage": "A: Do you like Social Studies?\nB: ___ It's boring for me."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 2,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "Sorry, which page?",
+     "I'm from Turkey.",
+     "It's my pencil case.",
+     "Yes, I can sing."
+    ],
+    "answer": 0,
+    "why": "Öğretmen sayfa söylüyor; öğrencinin cevabı sayfa ile ilgili olmalı.",
+    "passage": "Teacher: Open your books to page 25, please.\nStudent: ___"
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 3,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "He is the cleaner.",
+     "He is the principal.",
+     "He is the librarian.",
+     "He is the cook."
+    ],
+    "answer": 0,
+    "why": "Boşluktan sonraki 'He cleans our school' cümlesi cevabı söylüyor.",
+    "passage": "A: Who is the man in the blue shirt?\nB: ___ He cleans our school."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 3,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "Why do you like Art?",
+     "When do you have Art?",
+     "Where is the art room?",
+     "Can you draw?"
+    ],
+    "answer": 0,
+    "why": "'Because…' ile başlayan cevap → Why sorusu.",
+    "passage": "A: ___\nB: Because I like drawing pictures."
+   }
+  ]
+ },
+ {
+  "grade": 5,
+  "unit": 3,
+  "week": 10,
+  "attempts": 99,
+  "dueDate": "2026-12-30",
+  "sections": [],
+  "series": "deneme-aralik",
+  "title": "Taktik 2 · Tablo ve Görsel 📅",
+  "step": 3,
+  "openDate": "2026-12-13",
+  "mode": "lesson",
+  "focus": "vis",
+  "draw": 10,
+  "minScore": 80,
+  "passNeed": 2,
+  "cooldown": 10,
+  "description": "Satır + sütun kesişimi: cevap tablonun içinde. · Geçmek için 2 farklı sette 80+",
+  "items": [
+   {
+    "type": "note",
+    "title": "Taktik 2: Tablo ve görsel soruları",
+    "body": [
+     "Ders programı, kulüp listesi, okul planı, kural tabelası gibi tablolar denemelerde çok sık gelir.",
+     "**Adım 1:** Önce tablonun **başlıklarına** bak: günler mi, saatler mi, isimler mi?",
+     "**Adım 2:** Sorudaki **anahtar kelimeyi** bul (ör. *Wednesday*, *Elif*, *swim*).",
+     "**Adım 3:** Satır ile sütunun **kesiştiği** yeri parmağınla bul. Tahmin etme, tabloya bak!",
+     "**Adım 4:** 'Which sentence is correct?' sorularında **her şıkkı** tabloyla tek tek kontrol et (✔/✘)."
+    ],
+    "examples": [],
+    "tip": "Tablo sorusunda cevap HER ZAMAN tablonun içindedir. Kendi bilgini değil, **tabloyu** kullan.",
+    "minSec": 10,
+    "check": {
+     "q": "Tablo sorusunda cevabı nerede ararsın?",
+     "options": [
+      "Kendi ders programımda",
+      "Satır ile sütunun kesiştiği yerde",
+      "En uzun şıkta"
+     ],
+     "answer": 1
+    }
+   },
+   {
+    "type": "note",
+    "title": "Çözümlü örnek",
+    "body": [
+     "Tablo: **Monday** → Maths, Science · **Tuesday** → English, Art",
+     "Soru: *Which lesson do they have on Tuesday?*  A) Maths  B) Art  C) Science  D) Music",
+     "👉 Anahtar kelime **Tuesday**. Tuesday satırında English ve Art var. Şıklarda Art var → **B**.",
+     "👉 İki şartlı sorularda (*Maths* + *3rd lesson*) iki bilgiyi **birden** sağlayan hücreyi ara."
+    ],
+    "examples": [],
+    "tip": "Soruda iki bilgi varsa ikisini de tabloda işaretle!",
+    "minSec": 10,
+    "check": {
+     "q": "Yukarıdaki tabloda Monday satırında hangi dersler var?",
+     "options": [
+      "English, Art",
+      "Music, PE",
+      "Maths, Science"
+     ],
+     "answer": 2
+    }
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 1,
+    "prompt": "Look at the timetable. What is the first lesson on Wednesday?",
+    "options": [
+     "Science",
+     "Maths",
+     "English",
+     "Turkish"
+    ],
+    "answer": 0,
+    "why": "Wednesday sütununa in, 1st satırında dur.",
+    "table": [
+     " | Monday | Tuesday | Wednesday | Thursday | Friday",
+     "1st | Maths | English | Science | Turkish | Art",
+     "2nd | Turkish | PE | Maths | English | Music",
+     "3rd | Science | Social Studies | English | Maths | IT"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 1,
+    "prompt": "Look at the timetable. When do they have Music?",
+    "options": [
+     "On Friday",
+     "On Monday",
+     "On Tuesday",
+     "On Thursday"
+    ],
+    "answer": 0,
+    "why": "Önce Music'i tabloda bul, sonra yukarı çıkıp gününe bak.",
+    "table": [
+     " | Monday | Tuesday | Wednesday | Thursday | Friday",
+     "1st | Maths | English | Science | Turkish | Art",
+     "2nd | Turkish | PE | Maths | English | Music",
+     "3rd | Science | Social Studies | English | Maths | IT"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 2,
+    "prompt": "Look at the timetable. How many English lessons do they have in a week?",
+    "options": [
+     "Three",
+     "Two",
+     "Four",
+     "Five"
+    ],
+    "answer": 0,
+    "why": "Tablodaki her 'English' kelimesini tek tek say.",
+    "table": [
+     " | Monday | Tuesday | Wednesday | Thursday | Friday",
+     "1st | Maths | English | Science | Turkish | Art",
+     "2nd | Turkish | PE | Maths | English | Music",
+     "3rd | Science | Social Studies | English | Maths | IT"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 2,
+    "prompt": "According to the timetable, which sentence is correct?",
+    "options": [
+     "They have PE on Tuesday.",
+     "They have Art on Monday.",
+     "They have IT on Wednesday.",
+     "They have Music on Thursday."
+    ],
+    "answer": 0,
+    "why": "Her şıkkı tabloda kontrol et: ✔ mi ✘ mi?",
+    "table": [
+     " | Monday | Tuesday | Wednesday | Thursday | Friday",
+     "1st | Maths | English | Science | Turkish | Art",
+     "2nd | Turkish | PE | Maths | English | Music",
+     "3rd | Science | Social Studies | English | Maths | IT"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 3,
+    "prompt": "Ali loves Maths. On which day is Maths his 3rd lesson?",
+    "options": [
+     "Thursday",
+     "Monday",
+     "Wednesday",
+     "Tuesday"
+    ],
+    "answer": 0,
+    "why": "İki şart var: Maths + 3rd. İkisini birden sağlayan hücreyi bul.",
+    "table": [
+     " | Monday | Tuesday | Wednesday | Thursday | Friday",
+     "1st | Maths | English | Science | Turkish | Art",
+     "2nd | Turkish | PE | Maths | English | Music",
+     "3rd | Science | Social Studies | English | Maths | IT"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 1,
+    "prompt": "Look at the table. Which club is Zeynep in?",
+    "options": [
+     "Art",
+     "Drama",
+     "Chess",
+     "Football"
+    ],
+    "answer": 0,
+    "why": "Zeynep satırını bul, Club sütununa bak.",
+    "table": [
+     "Name | Club | Day",
+     "Elif | Drama | Monday",
+     "Can | Chess | Wednesday",
+     "Zeynep | Art | Friday",
+     "Mert | Football | Wednesday"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 2,
+    "prompt": "Who goes to a club on Wednesday?",
+    "options": [
+     "Can and Mert",
+     "Elif and Can",
+     "Zeynep and Mert",
+     "Elif and Zeynep"
+    ],
+    "answer": 0,
+    "why": "Wednesday yazan TÜM satırları bul; bir tane değil!",
+    "table": [
+     "Name | Club | Day",
+     "Elif | Drama | Monday",
+     "Can | Chess | Wednesday",
+     "Zeynep | Art | Friday",
+     "Mert | Football | Wednesday"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 2,
+    "prompt": "Which sentence is correct?",
+    "options": [
+     "Elif goes to the drama club on Monday.",
+     "Can plays football on Wednesday.",
+     "Mert is in the chess club.",
+     "Zeynep goes to the art club on Monday."
+    ],
+    "answer": 0,
+    "why": "Her şıkta isim + kulüp + gün var; üçünü de kontrol et.",
+    "table": [
+     "Name | Club | Day",
+     "Elif | Drama | Monday",
+     "Can | Chess | Wednesday",
+     "Zeynep | Art | Friday",
+     "Mert | Football | Wednesday"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 3,
+    "prompt": "Who probably likes drawing pictures?",
+    "options": [
+     "Zeynep",
+     "Elif",
+     "Can",
+     "Mert"
+    ],
+    "answer": 0,
+    "why": "drawing pictures = resim yapmak → hangi kulüp?",
+    "table": [
+     "Name | Club | Day",
+     "Elif | Drama | Monday",
+     "Can | Chess | Wednesday",
+     "Zeynep | Art | Friday",
+     "Mert | Football | Wednesday"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 2,
+    "prompt": "Look at the school plan. Where is the library?",
+    "options": [
+     "On the first floor",
+     "On the ground floor",
+     "Next to the gym",
+     "In the canteen"
+    ],
+    "answer": 0,
+    "why": "'library' kelimesini tabloda bul, başlığına bak.",
+    "table": [
+     "Ground floor | First floor",
+     "canteen, gym, nurse's office | library, science lab, art room"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 3,
+    "prompt": "Ece is ill. Where must she go?",
+    "options": [
+     "To the nurse's office, on the ground floor",
+     "To the library, on the first floor",
+     "To the art room, on the first floor",
+     "To the gym, on the ground floor"
+    ],
+    "answer": 0,
+    "why": "ill = hasta → kime gider? Sonra katını tablodan kontrol et.",
+    "table": [
+     "Ground floor | First floor",
+     "canteen, gym, nurse's office | library, science lab, art room"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 1,
+    "prompt": "Look at the school rules. Which one is a 'mustn't' rule?",
+    "options": [
+     "Eat in the classroom.",
+     "Wear your uniform.",
+     "Listen to your teacher.",
+     "Be quiet in the library."
+    ],
+    "answer": 0,
+    "why": "⛔ sütununa bak.",
+    "table": [
+     "✅ You must | ⛔ You mustn't",
+     "wear your uniform | run in the corridors",
+     "be quiet in the library | eat in the classroom",
+     "listen to your teacher | use your phone in class"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 2,
+    "prompt": "According to the rules, which sentence is correct?",
+    "options": [
+     "Students must be quiet in the library.",
+     "Students must run in the corridors.",
+     "Students mustn't wear their uniform.",
+     "Students can use their phones in class."
+    ],
+    "answer": 0,
+    "why": "Her şıkkı ✅ ve ⛔ sütunlarıyla karşılaştır.",
+    "table": [
+     "✅ You must | ⛔ You mustn't",
+     "wear your uniform | run in the corridors",
+     "be quiet in the library | eat in the classroom",
+     "listen to your teacher | use your phone in class"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 3,
+    "prompt": "Ahmet is eating a sandwich in the classroom. What does the teacher say?",
+    "options": [
+     "You mustn't eat in the classroom.",
+     "You must eat in the classroom.",
+     "You mustn't wear your uniform.",
+     "You must run in the corridors."
+    ],
+    "answer": 0,
+    "why": "Ahmet'in yaptığı şey hangi sütunda?",
+    "table": [
+     "✅ You must | ⛔ You mustn't",
+     "wear your uniform | run in the corridors",
+     "be quiet in the library | eat in the classroom",
+     "listen to your teacher | use your phone in class"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 1,
+    "prompt": "Look at the table. Who can play the guitar?",
+    "options": [
+     "Burak",
+     "Ayşe",
+     "Selin",
+     "Ayşe and Selin"
+    ],
+    "answer": 0,
+    "why": "'play the guitar' sütununda ✔ olanı bul.",
+    "table": [
+     " | swim | ride a bike | play the guitar",
+     "Ayşe | ✔ | ✔ | ✘",
+     "Burak | ✘ | ✔ | ✔",
+     "Selin | ✔ | ✘ | ✘"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 2,
+    "prompt": "Which sentence is correct?",
+    "options": [
+     "Selin can swim, but she can't ride a bike.",
+     "Ayşe can't swim.",
+     "Burak can swim.",
+     "Selin can play the guitar."
+    ],
+    "answer": 0,
+    "why": "✔ = can, ✘ = can't. Her şıkkı kontrol et.",
+    "table": [
+     " | swim | ride a bike | play the guitar",
+     "Ayşe | ✔ | ✔ | ✘",
+     "Burak | ✘ | ✔ | ✔",
+     "Selin | ✔ | ✘ | ✘"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 3,
+    "prompt": "Who can't swim but can ride a bike?",
+    "options": [
+     "Burak",
+     "Ayşe",
+     "Selin",
+     "Ayşe and Burak"
+    ],
+    "answer": 0,
+    "why": "İki şart: swim ✘ VE ride a bike ✔.",
+    "table": [
+     " | swim | ride a bike | play the guitar",
+     "Ayşe | ✔ | ✔ | ✘",
+     "Burak | ✘ | ✔ | ✔",
+     "Selin | ✔ | ✘ | ✘"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 2,
+    "prompt": "Who has got blue eyes and short blonde hair?",
+    "options": [
+     "Asya",
+     "Deniz",
+     "Kerem",
+     "Deniz and Asya"
+    ],
+    "answer": 0,
+    "why": "Eyes sütununda 'blue', Hair sütununda 'blonde' ara.",
+    "table": [
+     "Name | Hair | Eyes | Other",
+     "Deniz | long, curly | green | wears glasses",
+     "Kerem | short, black | brown | tall",
+     "Asya | short, blonde | blue | —"
+    ]
+   }
+  ]
+ },
+ {
+  "grade": 5,
+  "unit": 3,
+  "week": 10,
+  "attempts": 99,
+  "dueDate": "2026-12-30",
+  "sections": [],
+  "series": "deneme-aralik",
+  "title": "Taktik 3 · Okuma Parçası 📖",
+  "step": 4,
+  "openDate": "2026-12-14",
+  "mode": "lesson",
+  "focus": "read",
+  "draw": 10,
+  "minScore": 80,
+  "passNeed": 2,
+  "cooldown": 10,
+  "description": "Önce soruyu oku, sonra metinde anahtar kelimeyi ara. · Geçmek için 2 farklı sette 80+",
+  "items": [
+   {
+    "type": "note",
+    "title": "Taktik 3: Okuma parçası",
+    "body": [
+     "**Adım 1:** Metni okumadan ÖNCE **soruyu** oku. Ne arayacağını bil!",
+     "**Adım 2:** Sorudaki **anahtar kelimeyi** (isim, gün, kulüp, ders…) metinde bul ve o cümleyi dikkatle oku.",
+     "**Adım 3:** *According to the text* = **metne göre**. Kendi fikrini değil, metinde yazanı seç.",
+     "**Tuzak:** Şıkta metindeki kelimeler aynen geçebilir ama anlam yanlış olabilir. Metin *She doesn't like Maths* der, şık *She likes Maths* der!"
+    ],
+    "examples": [],
+    "tip": "**but, doesn't, can't, never** kelimelerine dikkat: anlamı tersine çevirirler!",
+    "minSec": 10,
+    "check": {
+     "q": "Metin: *Tom can swim, but he can't dance.* Hangisi DOĞRU?",
+     "options": [
+      "Tom can dance.",
+      "Tom can't swim.",
+      "Tom can't dance."
+     ],
+     "answer": 2
+    }
+   },
+   {
+    "type": "note",
+    "title": "Çözümlü örnek",
+    "body": [
+     "Metin: *Hi, I'm Kaan. I'm from Rize. My favourite subject is Science. I'm in the robotics club. I go there on Fridays.*",
+     "Soru: *When does Kaan go to the robotics club?*",
+     "👉 Soru kelimesi **When** → gün/zaman arıyoruz. Anahtar kelime **club** → *I go there on **Fridays**.*",
+     "👉 Cevap: **On Fridays**. Metinde 'Rize', 'Science' de var ama soruya cevap değiller."
+    ],
+    "examples": [],
+    "tip": "Önce soru kelimesine bak (Who / Where / When / Why), sonra metinde o bilgiyi ara.",
+    "minSec": 10,
+    "check": {
+     "q": "Kaan nereli?",
+     "options": [
+      "Science",
+      "Rize",
+      "Friday"
+     ],
+     "answer": 1
+    }
+   },
+   {
+    "type": "note",
+    "title": "Uzun soru nasıl çözülür? 5 adım",
+    "body": [
+     "Uzun metin görünce korkma! Uzun soru **zor** demek değil, **uzun** demek. Cevap genelde tek bir cümlededir.",
+     "**1. Soru kökünü oku** (metinden önce!): *Who? Where? Why? NOT?* Ne aradığını bil.",
+     "**2. Anahtar kelimeyi seç:** Soruda bir isim, gün, kulüp ya da ders var mı? Onu aklında tut (kâğıtta altını çiz).",
+     "**3. Metni tara:** Baştan sona hızlıca göz gezdir, anahtar kelimenin geçtiği cümleyi bul. Her kelimeyi anlamak zorunda değilsin!",
+     "**4. O cümleyi ve bir sonrakini dikkatle oku.** *but, because, doesn't, can't* var mı? Anlamı değiştirir.",
+     "**5. Kanıt göster:** Seçtiğin şıkkı metinde parmağınla gösterebiliyor musun? Gösteremiyorsan o şık yanlıştır."
+    ],
+    "examples": [
+     "Metin (8 cümle): *…My classmates are friendly, but my desk mate, Ömer, is a bit rude…*",
+     "Soru: *What is Ömer like?* → Anahtar kelime **Ömer** → metinde 'Ömer' geçen cümleyi bul → **a bit rude** ✔",
+     "Tuzak: 'friendly' de metinde var ama **classmates** için! Kanıt cümlesi Ömer'i anlatmıyor."
+    ],
+    "tip": "Uzun soruda **bütün metni ezberlemeye çalışma**: soruya cevap veren TEK cümleyi bul.",
+    "minSec": 14,
+    "check": {
+     "q": "Uzun bir metinde soru 'Where does Ali play football?' Önce ne yaparsın?",
+     "options": [
+      "Metindeki her kelimeyi çeviririm",
+      "'Ali' ve 'football' geçen cümleyi bulurum",
+      "En uzun şıkkı seçerim"
+     ],
+     "answer": 1
+    }
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 1,
+    "prompt": "Where is Ela from?",
+    "options": [
+     "Trabzon",
+     "Atatürk Secondary School",
+     "Tuesday",
+     "The reading club"
+    ],
+    "answer": 0,
+    "why": "'from' → şehir/yer. Metinde 'I am from…' cümlesini bul.",
+    "passage": "Hi! My name is Ela. I am eleven years old and I am from Trabzon. I am a student at Atatürk Secondary School. My favourite subject is English because I love learning new words. I don't like Maths very much. After school, I go to the reading club on Tuesdays. Our librarian, Mr. Kaya, is very kind and helpful."
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 2,
+    "prompt": "Why does Ela like English?",
+    "options": [
+     "Because she loves learning new words.",
+     "Because Mr. Kaya is kind.",
+     "Because she likes Maths.",
+     "Because she goes to the reading club."
+    ],
+    "answer": 0,
+    "why": "Metinde 'because' kelimesini bul.",
+    "passage": "Hi! My name is Ela. I am eleven years old and I am from Trabzon. I am a student at Atatürk Secondary School. My favourite subject is English because I love learning new words. I don't like Maths very much. After school, I go to the reading club on Tuesdays. Our librarian, Mr. Kaya, is very kind and helpful."
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 2,
+    "prompt": "Which sentence is true about Ela?",
+    "options": [
+     "She doesn't like Maths very much.",
+     "She is twelve years old.",
+     "She goes to the reading club on Thursdays.",
+     "Mr. Kaya is her Maths teacher."
+    ],
+    "answer": 0,
+    "why": "Her şıkkı metindeki cümleyle karşılaştır; 'doesn't' gibi kelimelere dikkat.",
+    "passage": "Hi! My name is Ela. I am eleven years old and I am from Trabzon. I am a student at Atatürk Secondary School. My favourite subject is English because I love learning new words. I don't like Maths very much. After school, I go to the reading club on Tuesdays. Our librarian, Mr. Kaya, is very kind and helpful."
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 1,
+    "prompt": "What does Arda look like?",
+    "options": [
+     "He is tall and he has got short brown hair.",
+     "He is funny and clever.",
+     "He can play the guitar.",
+     "He is a member of the music club."
+    ],
+    "answer": 0,
+    "why": "'look like' = dış görünüş.",
+    "passage": "This is my best friend, Arda. He is tall and he has got short brown hair and big black eyes. He wears glasses. Arda is very funny and clever. He can play the guitar very well, but he can't swim. He is a member of the music club. He wants to learn swimming this summer."
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 2,
+    "prompt": "What can't Arda do?",
+    "options": [
+     "He can't swim.",
+     "He can't play the guitar.",
+     "He can't wear glasses.",
+     "He can't learn."
+    ],
+    "answer": 0,
+    "why": "Metinde '…but he can't…' cümlesini bul.",
+    "passage": "This is my best friend, Arda. He is tall and he has got short brown hair and big black eyes. He wears glasses. Arda is very funny and clever. He can play the guitar very well, but he can't swim. He is a member of the music club. He wants to learn swimming this summer."
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 3,
+    "prompt": "Which club is Arda in?",
+    "options": [
+     "The music club",
+     "The swimming club",
+     "The chess club",
+     "The drama club"
+    ],
+    "answer": 0,
+    "why": "Metinde 'swimming' de geçiyor ama o öğrenmek istediği şey. 'member of … club' cümlesine bak.",
+    "passage": "This is my best friend, Arda. He is tall and he has got short brown hair and big black eyes. He wears glasses. Arda is very funny and clever. He can play the guitar very well, but he can't swim. He is a member of the music club. He wants to learn swimming this summer."
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 1,
+    "prompt": "When do the students clean their desks?",
+    "options": [
+     "On Fridays",
+     "Every day",
+     "On Mondays",
+     "After lunch"
+    ],
+    "answer": 0,
+    "why": "When → gün. Metinde 'clean' kelimesini bul.",
+    "passage": "Our classroom has got some rules. We must come to class on time. We must raise our hands before we speak. We mustn't eat or drink in the classroom. We mustn't shout. Our teacher, Ms. Aslan, says: \"Keep your classroom clean and be kind to your friends!\" On Fridays, we clean our desks together."
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 2,
+    "prompt": "According to the text, students must ___ .",
+    "options": [
+     "raise their hands before they speak",
+     "eat in the classroom",
+     "shout in the classroom",
+     "come to class late"
+    ],
+    "answer": 0,
+    "why": "must ✅ / mustn't ⛔ cümlelerini ayır.",
+    "passage": "Our classroom has got some rules. We must come to class on time. We must raise our hands before we speak. We mustn't eat or drink in the classroom. We mustn't shout. Our teacher, Ms. Aslan, says: \"Keep your classroom clean and be kind to your friends!\" On Fridays, we clean our desks together."
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 3,
+    "prompt": "What does Ms. Aslan want?",
+    "options": [
+     "A clean classroom and kind students",
+     "More homework",
+     "Students to shout",
+     "A new classroom"
+    ],
+    "answer": 0,
+    "why": "Ms. Aslan'ın söylediği cümleyi (tırnak içi) oku.",
+    "passage": "Our classroom has got some rules. We must come to class on time. We must raise our hands before we speak. We mustn't eat or drink in the classroom. We mustn't shout. Our teacher, Ms. Aslan, says: \"Keep your classroom clean and be kind to your friends!\" On Fridays, we clean our desks together."
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 1,
+    "prompt": "What is Defne's favourite place at school?",
+    "options": [
+     "The science lab",
+     "The library",
+     "The gym",
+     "The canteen"
+    ],
+    "answer": 0,
+    "why": "'favourite place' kelimelerini metinde bul.",
+    "passage": "Dear Lucas,\nI am very happy at my new school. It is big and beautiful. There is a big library, a science lab and a gym. My favourite place is the science lab because I love experiments. I have got two new friends, Mina and Efe. Mina is shy but very kind. Efe is talkative and funny. We have lunch together in the canteen every day.\nLove,\nDefne"
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 2,
+    "prompt": "What is Mina like?",
+    "options": [
+     "She is shy and kind.",
+     "She is talkative and funny.",
+     "She has got long hair.",
+     "She is in the science lab."
+    ],
+    "answer": 0,
+    "why": "'What is she like?' = kişilik. Mina'nın geçtiği cümleyi oku; Efe ile karıştırma!",
+    "passage": "Dear Lucas,\nI am very happy at my new school. It is big and beautiful. There is a big library, a science lab and a gym. My favourite place is the science lab because I love experiments. I have got two new friends, Mina and Efe. Mina is shy but very kind. Efe is talkative and funny. We have lunch together in the canteen every day.\nLove,\nDefne"
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 3,
+    "prompt": "Which question can we answer from the text?",
+    "options": [
+     "Where do they have lunch?",
+     "How old is Defne?",
+     "What is Efe's favourite subject?",
+     "What does Mina look like?"
+    ],
+    "answer": 0,
+    "why": "Her soruyu metinde ara; cevabı metinde OLANI seç.",
+    "passage": "Dear Lucas,\nI am very happy at my new school. It is big and beautiful. There is a big library, a science lab and a gym. My favourite place is the science lab because I love experiments. I have got two new friends, Mina and Efe. Mina is shy but very kind. Efe is talkative and funny. We have lunch together in the canteen every day.\nLove,\nDefne"
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 2,
+    "prompt": "Why doesn't Kemal like Music?",
+    "options": [
+     "Because he can't sing well.",
+     "Because he is good at sports.",
+     "Because he has seven lessons.",
+     "Because Music is on Monday."
+    ],
+    "answer": 0,
+    "why": "'doesn't like Music because…' cümlesini bul.",
+    "passage": "Kemal is a fifth grade student. He has got seven lessons on Mondays. His first lesson is Turkish. He has got Maths after Turkish. He likes PE very much because he is good at sports. He doesn't like Music because he can't sing well. On Wednesdays, he goes to the football club after school."
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 2,
+    "prompt": "What is Kemal's second lesson on Mondays?",
+    "options": [
+     "Maths",
+     "Turkish",
+     "PE",
+     "Music"
+    ],
+    "answer": 0,
+    "why": "'after Turkish' = Türkçeden sonra → ikinci ders.",
+    "passage": "Kemal is a fifth grade student. He has got seven lessons on Mondays. His first lesson is Turkish. He has got Maths after Turkish. He likes PE very much because he is good at sports. He doesn't like Music because he can't sing well. On Wednesdays, he goes to the football club after school."
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 3,
+    "prompt": "Which sentence is true about Kemal?",
+    "options": [
+     "He goes to a club on Wednesdays.",
+     "His first lesson on Monday is Maths.",
+     "He likes Music very much.",
+     "He is a sixth grade student."
+    ],
+    "answer": 0,
+    "why": "Her şıkkı metinle karşılaştır.",
+    "passage": "Kemal is a fifth grade student. He has got seven lessons on Mondays. His first lesson is Turkish. He has got Maths after Turkish. He likes PE very much because he is good at sports. He doesn't like Music because he can't sing well. On Wednesdays, he goes to the football club after school."
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 3,
+    "prompt": "What is the aunt like?",
+    "options": [
+     "Generous",
+     "Short and slim",
+     "Curly-haired",
+     "Green-eyed"
+    ],
+    "answer": 0,
+    "why": "'What is she LIKE?' = kişilik! Diğer şıklar görünüş.",
+    "passage": "Guess who! She is my aunt. She is short and slim. She has got long, curly red hair and green eyes. She is very generous: she always buys presents for us. She can speak three languages: Turkish, English and German. She can't cook, but she can make delicious cakes!"
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 1,
+    "prompt": "How many languages can she speak?",
+    "options": [
+     "Three",
+     "Two",
+     "Four",
+     "One"
+    ],
+    "answer": 0,
+    "why": "'languages' kelimesini metinde bul.",
+    "passage": "Guess who! She is my aunt. She is short and slim. She has got long, curly red hair and green eyes. She is very generous: she always buys presents for us. She can speak three languages: Turkish, English and German. She can't cook, but she can make delicious cakes!"
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 3,
+    "prompt": "Which sentence is true?",
+    "options": [
+     "She can make cakes, but she can't cook.",
+     "She can cook very well.",
+     "She has got short, straight hair.",
+     "She can't speak German."
+    ],
+    "answer": 0,
+    "why": "Son cümleyi dikkatle oku: 'can't cook, but…'",
+    "passage": "Guess who! She is my aunt. She is short and slim. She has got long, curly red hair and green eyes. She is very generous: she always buys presents for us. She can speak three languages: Turkish, English and German. She can't cook, but she can make delicious cakes!"
+   }
+  ]
+ },
+ {
+  "grade": 5,
+  "unit": 3,
+  "week": 10,
+  "attempts": 99,
+  "dueDate": "2026-12-30",
+  "sections": [],
+  "series": "deneme-aralik",
+  "title": "Taktik 4 · NOT Soruları 🚫",
+  "step": 5,
+  "openDate": "2026-12-15",
+  "mode": "lesson",
+  "focus": "neg",
+  "draw": 10,
+  "minScore": 80,
+  "passNeed": 2,
+  "cooldown": 10,
+  "description": "NOT gördüysen yanlış olanı ara: ✔ ✔ ✔ ✘. · Geçmek için 2 farklı sette 80+",
+  "items": [
+   {
+    "type": "note",
+    "title": "Taktik 4: NOT / false soruları",
+    "body": [
+     "Bazı sorular **olmayanı / yanlış olanı** sorar: *Which is **NOT** true? · Which one is **false**? · Which is **NOT** mentioned?*",
+     "Öğrencilerin çoğu ilk gördüğü DOĞRU bilgiyi işaretler. ❌ Tuzak bu!",
+     "**Adım 1:** Soru kökündeki **NOT / false / isn't** kelimesinin altını çiz (kâğıtta mutlaka!).",
+     "**Adım 2:** Her şıkkın yanına ✔ (doğru) ya da ✘ (yanlış) yaz.",
+     "**Adım 3:** 3 tane ✔ ve 1 tane ✘ çıkmalı. **✘ olan cevaptır.**"
+    ],
+    "examples": [],
+    "tip": "**Yanlış Bilgi Avcısı** ol: NOT gördüysen YANLIŞ olanı ara!",
+    "minSec": 10,
+    "check": {
+     "q": "*Which is NOT true?* sorusunda 3 şıkkı doğru buldun. Cevap hangisi?",
+     "options": [
+      "İlk doğru bulduğum şık",
+      "Kalan 4. şık (yanlış olan)",
+      "En uzun şık"
+     ],
+     "answer": 1
+    }
+   },
+   {
+    "type": "note",
+    "title": "Çözümlü örnek",
+    "body": [
+     "Metin: *Ali is tall. He can swim. He is in the chess club.*",
+     "Soru: *Which is **NOT** true about Ali?*",
+     "A) He is tall. ✔  B) He can swim. ✔  C) He is in the art club. ✘  D) He is in the chess club. ✔",
+     "👉 ✘ olan **C** → cevap C. A'yı ilk görüp işaretleyen öğrenci yanlış yapar!"
+    ],
+    "examples": [],
+    "tip": "Her şıkka ✔ / ✘ koymadan cevap verme.",
+    "minSec": 10,
+    "check": {
+     "q": "Soruda **NOT** varsa ne arıyorsun?",
+     "options": [
+      "Doğru olan şıkkı",
+      "Yanlış olan şıkkı",
+      "İlk şıkkı"
+     ],
+     "answer": 1
+    }
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 1,
+    "prompt": "Look at the table. Which sentence is **NOT** true?",
+    "options": [
+     "Ayşe can play the guitar.",
+     "Ayşe can swim.",
+     "Burak can ride a bike.",
+     "Selin can swim."
+    ],
+    "answer": 0,
+    "why": "Her şıkkı tabloda kontrol et; ✘ çıkan cevaptır.",
+    "table": [
+     " | swim | ride a bike | play the guitar",
+     "Ayşe | ✔ | ✔ | ✘",
+     "Burak | ✘ | ✔ | ✔",
+     "Selin | ✔ | ✘ | ✘"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 1,
+    "prompt": "Which one is **NOT** a school subject?",
+    "options": [
+     "Canteen",
+     "Science",
+     "Music",
+     "Social Studies"
+    ],
+    "answer": 0,
+    "why": "Üçü ders; hangisi DEĞİL?"
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 1,
+    "prompt": "Which one is **NOT** a place at school?",
+    "options": [
+     "Teacher",
+     "Library",
+     "Gym",
+     "Canteen"
+    ],
+    "answer": 0,
+    "why": "Üçü yer; biri kişi."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 2,
+    "prompt": "Which word does **NOT** describe personality?",
+    "options": [
+     "Curly",
+     "Friendly",
+     "Generous",
+     "Shy"
+    ],
+    "answer": 0,
+    "why": "Kişilik = davranış. Görünüş kelimesini bul."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 2,
+    "prompt": "According to the text, which is **NOT** true about Ela?",
+    "options": [
+     "She loves Maths.",
+     "She is eleven.",
+     "She is from Trabzon.",
+     "She goes to the reading club."
+    ],
+    "answer": 0,
+    "why": "Her şıkka ✔/✘ koy. Metin 'I don't like Maths very much' diyor.",
+    "passage": "Hi! My name is Ela. I am eleven years old and I am from Trabzon. I am a student at Atatürk Secondary School. My favourite subject is English because I love learning new words. I don't like Maths very much. After school, I go to the reading club on Tuesdays. Our librarian, Mr. Kaya, is very kind and helpful."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 2,
+    "prompt": "Which one is **NOT** a good classroom rule?",
+    "options": [
+     "Run in the corridors.",
+     "Listen to your teacher.",
+     "Raise your hand.",
+     "Keep your desk clean."
+    ],
+    "answer": 0,
+    "why": "Hangisi iyi bir kural DEĞİL?"
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 2,
+    "prompt": "According to the timetable, which sentence is **false**?",
+    "options": [
+     "They have Science on Thursday.",
+     "They have Art on Friday.",
+     "They have PE on Tuesday.",
+     "They have IT on Friday."
+    ],
+    "answer": 0,
+    "why": "false = yanlış. Her şıkkı tabloda ara.",
+    "table": [
+     " | Monday | Tuesday | Wednesday | Thursday | Friday",
+     "1st | Maths | English | Science | Turkish | Art",
+     "2nd | Turkish | PE | Maths | English | Music",
+     "3rd | Science | Social Studies | English | Maths | IT"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 3,
+    "prompt": "Which question can **NOT** be answered from the text?",
+    "options": [
+     "How old is Arda?",
+     "Can Arda swim?",
+     "What colour are his eyes?",
+     "Which club is he in?"
+    ],
+    "answer": 0,
+    "why": "Her sorunun cevabını metinde ara; cevabı OLMAYANI seç.",
+    "passage": "This is my best friend, Arda. He is tall and he has got short brown hair and big black eyes. He wears glasses. Arda is very funny and clever. He can play the guitar very well, but he can't swim. He is a member of the music club. He wants to learn swimming this summer."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 2,
+    "prompt": "Which sentence is **NOT** about physical appearance?",
+    "options": [
+     "She is very helpful.",
+     "She has got blue eyes.",
+     "She is tall and slim.",
+     "She has got curly hair."
+    ],
+    "answer": 0,
+    "why": "Görünüş = gözle görülen. Hangisi davranış?"
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 3,
+    "prompt": "Which is **NOT** true about the dialogue?",
+    "options": [
+     "B helps A with the homework.",
+     "A asks for help.",
+     "B is busy.",
+     "A says 'That's OK'."
+    ],
+    "answer": 0,
+    "why": "B 'Sorry, I can't' diyor.",
+    "passage": "A: Can you help me with my homework?\nB: Sorry, I can't. I'm busy now.\nA: That's OK."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 2,
+    "prompt": "Look at the table. Which sentence is **NOT** correct?",
+    "options": [
+     "Elif goes to the chess club.",
+     "Can is in the chess club.",
+     "Mert plays football.",
+     "Zeynep goes to the art club on Friday."
+    ],
+    "answer": 0,
+    "why": "Her şıkkı tabloyla karşılaştır.",
+    "table": [
+     "Name | Club | Day",
+     "Elif | Drama | Monday",
+     "Can | Chess | Wednesday",
+     "Zeynep | Art | Friday",
+     "Mert | Football | Wednesday"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 3,
+    "prompt": "Which of these is **NOT** mentioned in the text?",
+    "options": [
+     "Kemal's English teacher",
+     "Kemal's first lesson",
+     "Kemal's club",
+     "The lesson Kemal doesn't like"
+    ],
+    "answer": 0,
+    "why": "Metinde her birini ara; geçmeyeni seç.",
+    "passage": "Kemal is a fifth grade student. He has got seven lessons on Mondays. His first lesson is Turkish. He has got Maths after Turkish. He likes PE very much because he is good at sports. He doesn't like Music because he can't sing well. On Wednesdays, he goes to the football club after school."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 1,
+    "prompt": "Which one is **NOT** a person at school?",
+    "options": [
+     "Gym",
+     "Principal",
+     "Librarian",
+     "Nurse"
+    ],
+    "answer": 0,
+    "why": "Üçü kişi; biri yer."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 3,
+    "prompt": "Which sentence is **NOT** classroom language?",
+    "options": [
+     "I can ride a bike.",
+     "May I come in?",
+     "Can you repeat, please?",
+     "How do you spell it?"
+    ],
+    "answer": 0,
+    "why": "Sınıf dili = derste kullandığımız cümleler."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 2,
+    "prompt": "According to the table, which is **false**?",
+    "options": [
+     "Kerem has got blue eyes.",
+     "Deniz wears glasses.",
+     "Asya has got short hair.",
+     "Kerem is tall."
+    ],
+    "answer": 0,
+    "why": "Her şıkkı tabloda kontrol et.",
+    "table": [
+     "Name | Hair | Eyes | Other",
+     "Deniz | long, curly | green | wears glasses",
+     "Kerem | short, black | brown | tall",
+     "Asya | short, blonde | blue | —"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 3,
+    "prompt": "According to the e-mail, which is **NOT** true?",
+    "options": [
+     "Defne has got three new friends.",
+     "There is a gym at the school.",
+     "Efe is funny.",
+     "They have lunch in the canteen."
+    ],
+    "answer": 0,
+    "why": "Arkadaşlarını say: Mina ve Efe.",
+    "passage": "Dear Lucas,\nI am very happy at my new school. It is big and beautiful. There is a big library, a science lab and a gym. My favourite place is the science lab because I love experiments. I have got two new friends, Mina and Efe. Mina is shy but very kind. Efe is talkative and funny. We have lunch together in the canteen every day.\nLove,\nDefne"
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 3,
+    "prompt": "Look at the rules. Which student is **NOT** following the rules?",
+    "options": [
+     "Can is using his phone in class.",
+     "Elif is wearing her uniform.",
+     "Ali is listening to the teacher.",
+     "Ece is quiet in the library."
+    ],
+    "answer": 0,
+    "why": "⛔ sütunundaki davranışı yapanı bul.",
+    "table": [
+     "✅ You must | ⛔ You mustn't",
+     "wear your uniform | run in the corridors",
+     "be quiet in the library | eat in the classroom",
+     "listen to your teacher | use your phone in class"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 2,
+    "prompt": "Which word can **NOT** complete the sentence?  'My friend is very ___ .'",
+    "options": [
+     "swim",
+     "kind",
+     "funny",
+     "clever"
+    ],
+    "answer": 0,
+    "why": "Hangisi 'very' ile kullanılan bir sıfat DEĞİL?"
+   }
+  ]
+ },
+ {
+  "grade": 5,
+  "unit": 3,
+  "week": 10,
+  "attempts": 99,
+  "dueDate": "2026-12-30",
+  "sections": [],
+  "series": "deneme-aralik",
+  "title": "Taktik 5 · Kelime ve Anlam 🔤",
+  "step": 6,
+  "openDate": "2026-12-16",
+  "mode": "lesson",
+  "focus": "voc",
+  "draw": 10,
+  "minScore": 80,
+  "passNeed": 2,
+  "cooldown": 10,
+  "description": "Önce grubu bul, gruba uymayanı seç. · Geçmek için 2 farklı sette 80+",
+  "items": [
+   {
+    "type": "note",
+    "title": "Taktik 5: Kelime ve anlam soruları",
+    "body": [
+     "**Odd one out (farklı olanı bul):** Önce 4 kelimenin **ortak grubunu** bul (ders mi? yer mi? kişilik mi?). Gruba uymayan cevaptır.",
+     "**Cümleden anlam çıkar:** Kelimeyi bilmiyorsan cümledeki diğer kelimelere bak. *Ali always **shares** his food* → paylaşan biri → **generous**.",
+     "**Kelime grupları:** Okul yerleri (library, gym, canteen) · Kişiler (principal, librarian, nurse) · Dersler (Maths, Science, PE) · Görünüş (tall, slim, curly) · Kişilik (kind, shy, funny) · Yetenek (swim, dance, draw)."
+    ],
+    "examples": [],
+    "tip": "**Görünüş** = gözle görülen (saç, boy, göz). **Kişilik** = davranış (kind, shy). Bu ikisi en çok karıştırılan gruptur!",
+    "minSec": 10,
+    "check": {
+     "q": "*generous* hangi gruba girer?",
+     "options": [
+      "Görünüş",
+      "Okul yeri",
+      "Kişilik"
+     ],
+     "answer": 2
+    }
+   },
+   {
+    "type": "note",
+    "title": "Çözümlü örnek",
+    "body": [
+     "Soru: *Which word is different?*  A) Library  B) Gym  C) Teacher  D) Canteen",
+     "👉 Library, gym, canteen → okuldaki **yerler**. Teacher → bir **kişi**. Cevap: **C**.",
+     "Soru: *Bora studies hard and never misses his homework. Bora is ___ .*",
+     "👉 *studies hard* = çok çalışır → **hardworking**."
+    ],
+    "examples": [],
+    "tip": "Önce grubu bul, sonra gruba uymayanı seç.",
+    "minSec": 10,
+    "check": {
+     "q": "*Maths, Science, Gym, English* — farklı olan hangisi?",
+     "options": [
+      "Gym",
+      "Maths",
+      "English"
+     ],
+     "answer": 0
+    }
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "voc",
+    "lv": 1,
+    "prompt": "Which word is different?",
+    "options": [
+     "Library",
+     "Maths",
+     "Science",
+     "English"
+    ],
+    "answer": 0,
+    "why": "Üçü ders, biri yer."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "voc",
+    "lv": 1,
+    "prompt": "Which word is different?",
+    "options": [
+     "Tall",
+     "Kind",
+     "Friendly",
+     "Helpful"
+    ],
+    "answer": 0,
+    "why": "Üçü kişilik, biri görünüş."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "voc",
+    "lv": 1,
+    "prompt": "📚 Students borrow books from here. Where is it?",
+    "options": [
+     "The library",
+     "The gym",
+     "The canteen",
+     "The science lab"
+    ],
+    "answer": 0,
+    "why": "borrow books = kitap ödünç almak."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "voc",
+    "lv": 1,
+    "prompt": "Who helps you when you are ill at school?",
+    "options": [
+     "The school nurse",
+     "The librarian",
+     "The cook",
+     "The principal"
+    ],
+    "answer": 0,
+    "why": "ill = hasta."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "voc",
+    "lv": 2,
+    "prompt": "'Ali always shares his food with his friends.' Ali is ___ .",
+    "options": [
+     "generous",
+     "lazy",
+     "shy",
+     "rude"
+    ],
+    "answer": 0,
+    "why": "shares = paylaşır."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "voc",
+    "lv": 2,
+    "prompt": "'Zehra doesn't talk much with new people.' Zehra is ___ .",
+    "options": [
+     "shy",
+     "talkative",
+     "funny",
+     "noisy"
+    ],
+    "answer": 0,
+    "why": "doesn't talk much = az konuşur."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "voc",
+    "lv": 2,
+    "prompt": "We do experiments in the ___ .",
+    "options": [
+     "science lab",
+     "art room",
+     "canteen",
+     "music room"
+    ],
+    "answer": 0,
+    "why": "experiment = deney."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "voc",
+    "lv": 2,
+    "prompt": "Which word is different?",
+    "options": [
+     "Curly",
+     "Swim",
+     "Dance",
+     "Draw"
+    ],
+    "answer": 0,
+    "why": "Üçü eylem (yetenek), biri saç tipi."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "voc",
+    "lv": 2,
+    "prompt": "'My uncle has got hair under his nose.' He has got a ___ .",
+    "options": [
+     "moustache",
+     "glasses",
+     "long hair",
+     "blue eyes"
+    ],
+    "answer": 0,
+    "why": "under his nose = burnunun altında."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "voc",
+    "lv": 3,
+    "prompt": "Which word is different?",
+    "options": [
+     "Principal",
+     "Gym",
+     "Playground",
+     "Canteen"
+    ],
+    "answer": 0,
+    "why": "Üçü yer, biri kişi."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "voc",
+    "lv": 3,
+    "prompt": "'Bora studies hard and never misses his homework.' Bora is ___ .",
+    "options": [
+     "hardworking",
+     "lazy",
+     "funny",
+     "shy"
+    ],
+    "answer": 0,
+    "why": "studies hard = çok çalışır."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "voc",
+    "lv": 2,
+    "prompt": "We play football and basketball in ___ lessons.",
+    "options": [
+     "PE",
+     "Music",
+     "Turkish",
+     "IT"
+    ],
+    "answer": 0,
+    "why": "Spor hangi derste yapılır?"
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "voc",
+    "lv": 3,
+    "prompt": "Which one goes with 'play'?",
+    "options": [
+     "chess",
+     "a bike",
+     "swimming",
+     "a picture"
+    ],
+    "answer": 0,
+    "why": "ride a bike · go swimming · draw a picture · play + oyun/spor."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "voc",
+    "lv": 3,
+    "prompt": "'Excuse me, can you say it again, please?' means ___ .",
+    "options": [
+     "Can you repeat it, please?",
+     "Can I go out, please?",
+     "Can you open the door?",
+     "How do you spell it?"
+    ],
+    "answer": 0,
+    "why": "say it again = tekrar söyle."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "voc",
+    "lv": 1,
+    "prompt": "✂️ We use them to cut paper.",
+    "options": [
+     "scissors",
+     "ruler",
+     "glue",
+     "eraser"
+    ],
+    "answer": 0,
+    "why": "cut = kesmek."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "voc",
+    "lv": 2,
+    "prompt": "Which word is different?",
+    "options": [
+     "Thursday",
+     "Science",
+     "Music",
+     "Art"
+    ],
+    "answer": 0,
+    "why": "Üçü ders, biri gün."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "voc",
+    "lv": 3,
+    "prompt": "'Selin is very ___ . She always makes us laugh.'",
+    "options": [
+     "funny",
+     "shy",
+     "lazy",
+     "slim"
+    ],
+    "answer": 0,
+    "why": "makes us laugh = bizi güldürür."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "voc",
+    "lv": 3,
+    "prompt": "We say 'Nice to meet you' when ___ .",
+    "options": [
+     "we meet someone for the first time",
+     "we say goodbye",
+     "we are late for class",
+     "we ask for permission"
+    ],
+    "answer": 0,
+    "why": "meet = tanışmak."
+   }
+  ]
+ },
+ {
+  "grade": 5,
+  "unit": 3,
+  "week": 10,
+  "attempts": 99,
+  "dueDate": "2026-12-30",
+  "sections": [],
+  "series": "deneme-aralik",
+  "title": "Taktik 6 · Sıralama ve Eleme 🔢",
+  "step": 7,
+  "openDate": "2026-12-17",
+  "mode": "lesson",
+  "focus": "ord",
+  "draw": 10,
+  "minScore": 80,
+  "passNeed": 2,
+  "cooldown": 10,
+  "description": "İlk ve son cümleyi bul, şıkları ele. · Geçmek için 2 farklı sette 80+",
+  "items": [
+   {
+    "type": "note",
+    "title": "Taktik 6: Diyalog sıralama + Eleme",
+    "body": [
+     "**Sıralama sorusu:** Karışık verilen cümleleri doğru sıraya koyarsın.",
+     "**Kural:** Diyalog genellikle **selam ya da soru** ile başlar (*Hello… · Excuse me… · Can I…?*). **Cevap**, sorudan hemen SONRA gelir. **Teşekkür / vedalaşma** en sondadır.",
+     "**Eleme taktiği:** Bütün sırayı kafanda kurmana gerek yok! Sadece **ilk cümleyi** bul ve onunla başlamayan şıkları ele. Kalan şıklarda **ikinci** cümleye bak.",
+     "**Net kuralı:** 3 yanlış 1 doğruyu götürür. 2 şıkkı eleyebildiysen işaretle; hiç fikrin yoksa boş bırak."
+    ],
+    "examples": [],
+    "tip": "Önce **İLK** ve **SON** cümleyi bul: şıkların yarısı hemen elenir!",
+    "minSec": 10,
+    "check": {
+     "q": "Bu diyalog hangi cümleyle başlar?",
+     "options": [
+      "It's on the first floor.",
+      "Thank you very much.",
+      "Excuse me, where is the library?"
+     ],
+     "answer": 2
+    }
+   },
+   {
+    "type": "note",
+    "title": "Çözümlü örnek",
+    "body": [
+     "I. It's next to the gym.  II. Thank you!  III. Excuse me, where is the canteen?",
+     "A) I-III-II  B) III-I-II  C) II-III-I  D) III-II-I",
+     "👉 İlk cümle soru olmalı → **III**. A ve C elendi. ✂️",
+     "👉 Sorudan sonra cevap gelir → **I**. D elendi. Cevap: **B (III-I-II)**."
+    ],
+    "examples": [],
+    "tip": "Her adımda en az bir şık ele.",
+    "minSec": 10,
+    "check": {
+     "q": "*Thank you!* cümlesi diyalogda genellikle nerede olur?",
+     "options": [
+      "En başta",
+      "Sonlarda",
+      "Sorudan önce"
+     ],
+     "answer": 1
+    }
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "ord",
+    "lv": 1,
+    "prompt": "Put the sentences in the correct order to make a dialogue.",
+    "options": [
+     "III - II - I",
+     "II - III - I",
+     "I - II - III",
+     "III - I - II"
+    ],
+    "answer": 0,
+    "why": "Önce selam (Hello, I'm Ada), sonra cevap, en son 'too'.",
+    "passage": "I. Nice to meet you, too.\nII. Hi, I'm Mert. Nice to meet you.\nIII. Hello, I'm Ada."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "ord",
+    "lv": 2,
+    "prompt": "Put the sentences in the correct order to make a dialogue.",
+    "options": [
+     "III - I - II - IV",
+     "I - III - II - IV",
+     "III - II - I - IV",
+     "II - III - I - IV"
+    ],
+    "answer": 0,
+    "why": "İlk cümleyi bul (selam / soru), o cümleyle başlamayan şıkları ele.",
+    "passage": "I. It's next to the gym.\nII. Thank you!\nIII. Excuse me, where is the canteen?\nIV. You're welcome."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "ord",
+    "lv": 2,
+    "prompt": "Put the sentences in the correct order to make a dialogue.",
+    "options": [
+     "II - I - III",
+     "I - II - III",
+     "III - II - I",
+     "II - III - I"
+    ],
+    "answer": 0,
+    "why": "İlk cümleyi bul (selam / soru), o cümleyle başlamayan şıkları ele.",
+    "passage": "I. Yes, come in. Why are you late?\nII. May I come in, teacher?\nIII. Sorry, I missed the bus."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "ord",
+    "lv": 2,
+    "prompt": "Put the sentences in the correct order to make a dialogue.",
+    "options": [
+     "II - I - IV - III",
+     "II - IV - I - III",
+     "I - II - III - IV",
+     "IV - III - II - I"
+    ],
+    "answer": 0,
+    "why": "Soru → cevap → 'Why?' → 'Because…'",
+    "passage": "I. I like Science.\nII. What's your favourite subject?\nIII. Because I love experiments.\nIV. Why do you like it?"
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "ord",
+    "lv": 3,
+    "prompt": "Put the sentences in the correct order to make a dialogue.",
+    "options": [
+     "II - IV - III - I",
+     "II - III - IV - I",
+     "III - I - II - IV",
+     "IV - II - I - III"
+    ],
+    "answer": 0,
+    "why": "Önce kim olduğu, sonra adı, sonra görünüşü sorulur.",
+    "passage": "I. She is tall and she has got long black hair.\nII. Who is your best friend?\nIII. What does she look like?\nIV. Her name is Duru."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "ord",
+    "lv": 3,
+    "prompt": "Put the sentences in the correct order to make a dialogue.",
+    "options": [
+     "II - I - III - IV",
+     "II - III - I - IV",
+     "III - IV - II - I",
+     "I - II - IV - III"
+    ],
+    "answer": 0,
+    "why": "İlk cümleyi bul (selam / soru), o cümleyle başlamayan şıkları ele.",
+    "passage": "I. No, I can't. But I can play the piano.\nII. Can you play the guitar?\nIII. Wow! Can you teach me?\nIV. Sure!"
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "ord",
+    "lv": 2,
+    "prompt": "Put the sentences in the correct order to make a dialogue.",
+    "options": [
+     "II - IV - III - I",
+     "II - III - IV - I",
+     "IV - II - I - III",
+     "III - I - II - IV"
+    ],
+    "answer": 0,
+    "why": "İlk cümleyi bul (selam / soru), o cümleyle başlamayan şıkları ele.",
+    "passage": "I. On Mondays and Wednesdays.\nII. Are you in a club?\nIII. When do you go there?\nIV. Yes, I'm in the chess club."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "ord",
+    "lv": 3,
+    "prompt": "Put the sentences in the correct order to make a dialogue.",
+    "options": [
+     "III - IV - I - II",
+     "IV - III - II - I",
+     "III - I - IV - II",
+     "I - II - III - IV"
+    ],
+    "answer": 0,
+    "why": "Öğretmen soruyor → öğrenci cevaplıyor → kural → özür.",
+    "passage": "I. You mustn't use your phone in class.\nII. Sorry, teacher. I won't do it again.\nIII. Emre, what are you doing?\nIV. I'm looking at my phone."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "ord",
+    "lv": 2,
+    "prompt": "Which sentence comes FIRST in the dialogue?",
+    "options": [
+     "Excuse me, where is the art room?",
+     "It's in Room 12.",
+     "Thanks a lot.",
+     "You're welcome."
+    ],
+    "answer": 0,
+    "why": "Diyalog soruyla başlar.",
+    "passage": "I. It's in Room 12.\nII. Thanks a lot.\nIII. Excuse me, where is the art room?"
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "ord",
+    "lv": 2,
+    "prompt": "Which sentence comes LAST in the dialogue?",
+    "options": [
+     "Thank you so much!",
+     "Can I borrow your pencil?",
+     "Of course. Here you are.",
+     "Hello!"
+    ],
+    "answer": 0,
+    "why": "Teşekkür genellikle sondadır.",
+    "passage": "I. Can I borrow your pencil?\nII. Thank you so much!\nIII. Of course. Here you are."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "ord",
+    "lv": 3,
+    "prompt": "Put the sentences in the correct order to make a dialogue.",
+    "options": [
+     "II - IV - III - I - V",
+     "II - III - IV - I - V",
+     "IV - II - I - III - V",
+     "II - IV - I - III - V"
+    ],
+    "answer": 0,
+    "why": "Önce adı sorulur, adını söyler, sonra nereli olduğu sorulur.",
+    "passage": "I. I'm from Spain.\nII. Hi! What's your name?\nIII. Where are you from, Lucia?\nIV. My name is Lucia.\nV. Welcome to Turkey!"
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "ord",
+    "lv": 3,
+    "prompt": "Put the sentences in the correct order to make a dialogue.",
+    "options": [
+     "II - III - IV - I",
+     "II - IV - III - I",
+     "III - II - I - IV",
+     "IV - I - II - III"
+    ],
+    "answer": 0,
+    "why": "Soru → cevap → yeni soru → cevap.",
+    "passage": "I. He is very kind and patient.\nII. Who is your favourite teacher?\nIII. Mr. Yıldız, our Science teacher.\nIV. What is he like?"
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "ord",
+    "lv": 1,
+    "prompt": "Put the sentences in the correct order to make a dialogue.",
+    "options": [
+     "II - I - III",
+     "I - II - III",
+     "III - I - II",
+     "II - III - I"
+    ],
+    "answer": 0,
+    "why": "'And you?' sorusunun cevabı ondan sonra gelir.",
+    "passage": "I. Fine, thanks. And you?\nII. Hi, Ece! How are you?\nIII. I'm good, thank you."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "ord",
+    "lv": 1,
+    "prompt": "Put the sentences in the correct order to make a dialogue.",
+    "options": [
+     "I - III - II",
+     "III - I - II",
+     "I - II - III",
+     "II - I - III"
+    ],
+    "answer": 0,
+    "why": "İlk cümleyi bul (selam / soru), o cümleyle başlamayan şıkları ele.",
+    "passage": "I. Can I open the window, please?\nII. Thank you.\nIII. Yes, of course. It's very hot today."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "ord",
+    "lv": 3,
+    "prompt": "Bir soruda 2 şıkkı kesin olarak elediniz, 2 şık kaldı. En iyi strateji hangisi?",
+    "options": [
+     "Kalan iki şıktan birini işaretlemek",
+     "Soruyu boş bırakmak",
+     "Her zaman A'yı işaretlemek",
+     "En uzun şıkkı işaretlemek"
+    ],
+    "answer": 0,
+    "why": "2 şık kaldıysa doğru yapma şansın %50: işaretlemek kazandırır."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "ord",
+    "lv": 3,
+    "prompt": "Denemede 3 yanlış kaç doğruyu götürür?",
+    "options": [
+     "1 doğruyu",
+     "3 doğruyu",
+     "Hiçbir şeyi",
+     "2 doğruyu"
+    ],
+    "answer": 0,
+    "why": "Net = Doğru − Yanlış ÷ 3"
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "ord",
+    "lv": 2,
+    "prompt": "Put the sentences in the correct order to make a dialogue.",
+    "options": [
+     "II - I - III",
+     "I - II - III",
+     "III - II - I",
+     "II - III - I"
+    ],
+    "answer": 0,
+    "why": "İlk cümleyi bul (selam / soru), o cümleyle başlamayan şıkları ele.",
+    "passage": "I. It's on Friday.\nII. When is the school trip?\nIII. Great! I'm so excited."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "ord",
+    "lv": 2,
+    "prompt": "Put the sentences in the correct order to make a dialogue.",
+    "options": [
+     "II - I - III",
+     "I - II - III",
+     "II - III - I",
+     "III - II - I"
+    ],
+    "answer": 0,
+    "why": "İlk cümleyi bul (selam / soru), o cümleyle başlamayan şıkları ele.",
+    "passage": "I. Sure. R-O-B-O-T.\nII. Can you spell 'robot', please?\nIII. Thank you!"
+   }
+  ]
+ },
+ {
+  "grade": 5,
+  "unit": 3,
+  "week": 10,
+  "attempts": 99,
+  "dueDate": "2026-12-30",
+  "sections": [],
+  "series": "deneme-aralik",
+  "title": "Mini Deneme 1 · Kolay 🟢",
+  "step": 8,
+  "openDate": "2026-12-18",
+  "mode": "exam",
+  "draw": 10,
+  "minScore": 60,
+  "passNeed": 1,
+  "cooldown": 10,
+  "timeLimit": 900,
+  "description": "Gerçek deneme gibi: 10 soru, 15 dakika, net hesaplı.",
+  "items": [
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 1,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "Where are you from?",
+     "How are you?",
+     "What's your name?",
+     "How old are you?"
+    ],
+    "answer": 0,
+    "why": "Taktik 1: boşluktan sonraki cümleye bak, soru kelimesi ↔ cevap eşleşmesini kontrol et.",
+    "passage": "A: ___\nB: I'm from Antalya."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 1,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "Sure.",
+     "No, I don't.",
+     "I'm eleven.",
+     "It's Monday."
+    ],
+    "answer": 0,
+    "why": "'Can I borrow…?' izin ister; 'Here you are' = buyrun.",
+    "passage": "A: Can I borrow your eraser?\nB: ___ Here you are."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 2,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "What's your favourite subject?",
+     "When is Science?",
+     "Who is your Science teacher?",
+     "Where is the science lab?"
+    ],
+    "answer": 0,
+    "why": "Taktik 1: boşluktan sonraki cümleye bak, soru kelimesi ↔ cevap eşleşmesini kontrol et.",
+    "passage": "A: ___\nB: It's Science. I love doing experiments."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 2,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "She's our librarian.",
+     "She's our nurse.",
+     "She's very tall.",
+     "She's in the gym."
+    ],
+    "answer": 0,
+    "why": "'She works in the library' ipucu.",
+    "passage": "A: Who is that woman?\nB: ___ She works in the library."
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 1,
+    "prompt": "Look at the table. When is the drama club?",
+    "options": [
+     "On Tuesday",
+     "On Monday",
+     "On Thursday",
+     "On Friday"
+    ],
+    "answer": 0,
+    "why": "Taktik 2: anahtar kelimeyi tabloda bul, satır ile sütunun kesiştiği yere bak.",
+    "table": [
+     "Day | Club",
+     "Monday | Robotics",
+     "Tuesday | Drama",
+     "Thursday | Art",
+     "Friday | Chess"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 2,
+    "prompt": "Look at the table. Which club is on Friday?",
+    "options": [
+     "Chess",
+     "Art",
+     "Robotics",
+     "Drama"
+    ],
+    "answer": 0,
+    "why": "Taktik 2: anahtar kelimeyi tabloda bul, satır ile sütunun kesiştiği yere bak.",
+    "table": [
+     "Day | Club",
+     "Monday | Robotics",
+     "Tuesday | Drama",
+     "Thursday | Art",
+     "Friday | Chess"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 1,
+    "prompt": "How old is Can?",
+    "options": [
+     "Ten",
+     "Twelve",
+     "Eleven",
+     "Nine"
+    ],
+    "answer": 0,
+    "why": "Ada on iki yaşında; soru Can'ı soruyor!",
+    "passage": "Hello! I'm Can. I'm ten years old and I'm from Bursa. I've got a sister. Her name is Ada and she is twelve. My favourite subject is PE. I can play basketball very well. I'm in the basketball club."
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 2,
+    "prompt": "Who is Ada?",
+    "options": [
+     "Can's sister",
+     "Can's teacher",
+     "Can's friend",
+     "Can's mother"
+    ],
+    "answer": 0,
+    "why": "Taktik 3: önce soru kökünü oku, sonra metinde anahtar kelimeyi ara.",
+    "passage": "Hello! I'm Can. I'm ten years old and I'm from Bursa. I've got a sister. Her name is Ada and she is twelve. My favourite subject is PE. I can play basketball very well. I'm in the basketball club."
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 2,
+    "prompt": "Which sentence is true about Can?",
+    "options": [
+     "He can play basketball very well.",
+     "He is from Ankara.",
+     "His favourite subject is Art.",
+     "He has got a brother."
+    ],
+    "answer": 0,
+    "why": "Taktik 3: önce soru kökünü oku, sonra metinde anahtar kelimeyi ara.",
+    "passage": "Hello! I'm Can. I'm ten years old and I'm from Bursa. I've got a sister. Her name is Ada and she is twelve. My favourite subject is PE. I can play basketball very well. I'm in the basketball club."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 1,
+    "prompt": "Which one is **NOT** a day?",
+    "options": [
+     "Science",
+     "Monday",
+     "Friday",
+     "Sunday"
+    ],
+    "answer": 0,
+    "why": "Taktik 4: NOT / false → her şıkka ✔/✘ koy, ✘ olanı seç."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 2,
+    "prompt": "Which word is **NOT** about physical appearance?",
+    "options": [
+     "clever",
+     "tall",
+     "blonde",
+     "slim"
+    ],
+    "answer": 0,
+    "why": "Görünüş = gözle görülen."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "voc",
+    "lv": 1,
+    "prompt": "We use a ___ to draw straight lines. 📏",
+    "options": [
+     "ruler",
+     "pencil case",
+     "bag",
+     "board"
+    ],
+    "answer": 0,
+    "why": "Taktik 5: cümledeki ipucu kelimelere bak."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "ord",
+    "lv": 1,
+    "prompt": "Put the sentences in the correct order to make a dialogue.",
+    "options": [
+     "II - III - I",
+     "I - II - III",
+     "III - II - I",
+     "II - I - III"
+    ],
+    "answer": 0,
+    "why": "Taktik 6: önce ilk cümleyi bul, onunla başlamayan şıkları ele.",
+    "passage": "I. Thank you!\nII. Can I come in?\nIII. Yes, come in."
+   }
+  ]
+ },
+ {
+  "grade": 5,
+  "unit": 3,
+  "week": 10,
+  "attempts": 99,
+  "dueDate": "2026-12-30",
+  "sections": [],
+  "series": "deneme-aralik",
+  "title": "Mini Deneme 2 · Zor 🔴",
+  "step": 9,
+  "openDate": "2026-12-20",
+  "mode": "exam",
+  "draw": 10,
+  "minScore": 60,
+  "passNeed": 1,
+  "cooldown": 10,
+  "timeLimit": 900,
+  "description": "Gerçek deneme gibi: 10 soru, 15 dakika, net hesaplı.",
+  "items": [
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 2,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "Why do you like your English teacher?",
+     "What does your English teacher look like?",
+     "Where is your English teacher?",
+     "When do you have English?"
+    ],
+    "answer": 0,
+    "why": "'Because…' → Why.",
+    "passage": "A: ___\nB: Because she is kind and she always helps me."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 3,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "He's short and he's got curly hair. He wears glasses.",
+     "He's friendly and talkative.",
+     "He can speak English and German.",
+     "He's eleven and he's from İzmir."
+    ],
+    "answer": 0,
+    "why": "A 'He wears glasses, too' diyor → B gözlükten bahsetmiş olmalı. 'look like' = görünüş.",
+    "passage": "A: What does your cousin look like?\nB: ___\nA: Oh, I know him! My brother wears glasses, too."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 3,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "No, she can't.",
+     "Yes, she can.",
+     "Yes, she is.",
+     "No, she doesn't."
+    ],
+    "answer": 0,
+    "why": "'But she wants to learn' → henüz bilmiyor.",
+    "passage": "A: Can your sister swim?\nB: ___ But she wants to learn."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 2,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "where is the art room",
+     "who is the art teacher",
+     "when is the art lesson",
+     "what is your favourite lesson"
+    ],
+    "answer": 0,
+    "why": "Cevap bir yer (floor, next to) söylüyor.",
+    "passage": "A: Excuse me, ___?\nB: It's on the second floor, next to the music room."
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 3,
+    "prompt": "Look at the timetable. On which days do they have both English and Maths?",
+    "options": [
+     "On Monday and Wednesday",
+     "On Monday and Tuesday",
+     "On Tuesday and Friday",
+     "On Wednesday and Thursday"
+    ],
+    "answer": 0,
+    "why": "İki şart: aynı günde English VE Maths. Her günü tek tek kontrol et.",
+    "table": [
+     " | Mon | Tue | Wed | Thu | Fri",
+     "9:00 | English | Maths | PE | Science | Turkish",
+     "10:00 | Maths | Art | English | Turkish | Music",
+     "11:00 | Science | Turkish | Maths | IT | English"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 2,
+    "prompt": "Ali doesn't like Music. On which day does he have it?",
+    "options": [
+     "Friday",
+     "Monday",
+     "Wednesday",
+     "Thursday"
+    ],
+    "answer": 0,
+    "why": "Taktik 2: anahtar kelimeyi tabloda bul, satır ile sütunun kesiştiği yere bak.",
+    "table": [
+     " | Mon | Tue | Wed | Thu | Fri",
+     "9:00 | English | Maths | PE | Science | Turkish",
+     "10:00 | Maths | Art | English | Turkish | Music",
+     "11:00 | Science | Turkish | Maths | IT | English"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 2,
+    "prompt": "Why doesn't Leyla like the canteen?",
+    "options": [
+     "Because it is very noisy.",
+     "Because it is very big.",
+     "Because Ömer is rude.",
+     "Because there are two labs."
+    ],
+    "answer": 0,
+    "why": "Taktik 3: önce soru kökünü oku, sonra metinde anahtar kelimeyi ara.",
+    "passage": "My name is Leyla. I'm a new student at Gazi Secondary School. My school is very big. There are twenty classrooms, two science labs and a big library. I don't like the canteen because it is always very noisy. My classmates are friendly, but my desk mate, Ömer, is a bit rude. He doesn't share his pencils with me! My favourite teacher is Mr. Tunç. He teaches Maths and he is very patient."
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 3,
+    "prompt": "What is Ömer like?",
+    "options": [
+     "A bit rude",
+     "Very patient",
+     "Friendly",
+     "Generous"
+    ],
+    "answer": 0,
+    "why": "'patient' Mr. Tunç için; 'friendly' sınıf arkadaşları için. Ömer'in cümlesini bul!",
+    "passage": "My name is Leyla. I'm a new student at Gazi Secondary School. My school is very big. There are twenty classrooms, two science labs and a big library. I don't like the canteen because it is always very noisy. My classmates are friendly, but my desk mate, Ömer, is a bit rude. He doesn't share his pencils with me! My favourite teacher is Mr. Tunç. He teaches Maths and he is very patient."
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 3,
+    "prompt": "Which sentence is true according to the text?",
+    "options": [
+     "Leyla's Maths teacher is patient.",
+     "There is one science lab at the school.",
+     "Ömer shares his pencils with Leyla.",
+     "Leyla's classmates are unfriendly."
+    ],
+    "answer": 0,
+    "why": "Taktik 3: önce soru kökünü oku, sonra metinde anahtar kelimeyi ara.",
+    "passage": "My name is Leyla. I'm a new student at Gazi Secondary School. My school is very big. There are twenty classrooms, two science labs and a big library. I don't like the canteen because it is always very noisy. My classmates are friendly, but my desk mate, Ömer, is a bit rude. He doesn't share his pencils with me! My favourite teacher is Mr. Tunç. He teaches Maths and he is very patient."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 3,
+    "prompt": "Which is **NOT** true about Tom?",
+    "options": [
+     "He is in the football club.",
+     "He is from London.",
+     "He is eleven.",
+     "He is in the chess club."
+    ],
+    "answer": 0,
+    "why": "Taktik 4: NOT / false → her şıkka ✔/✘ koy, ✘ olanı seç.",
+    "passage": "A: Hi, I'm Tom. I'm from London. I'm eleven.\nB: Nice to meet you, Tom. I'm Efe. Are you in the football club?\nA: No, I'm not. I'm in the chess club."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 2,
+    "prompt": "Which one is **NOT** used for asking permission?",
+    "options": [
+     "What's your name?",
+     "Can I go out?",
+     "May I come in?",
+     "Can I open the window?"
+    ],
+    "answer": 0,
+    "why": "İzin isteme = Can I…? / May I…?"
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "voc",
+    "lv": 2,
+    "prompt": "'Kerem never helps at home and he sleeps all day.' Kerem is ___ .",
+    "options": [
+     "lazy",
+     "hardworking",
+     "helpful",
+     "generous"
+    ],
+    "answer": 0,
+    "why": "Taktik 5: cümledeki ipucu kelimelere bak."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "ord",
+    "lv": 3,
+    "prompt": "Put the sentences in the correct order to make a dialogue.",
+    "options": [
+     "III - I - II - IV",
+     "III - II - I - IV",
+     "I - III - IV - II",
+     "II - IV - III - I"
+    ],
+    "answer": 0,
+    "why": "Taktik 6: önce ilk cümleyi bul, onunla başlamayan şıkları ele.",
+    "passage": "I. Yes, I can. I play it every weekend.\nII. Really? Can you teach me?\nIII. Can you play chess?\nIV. Of course!"
+   }
+  ]
+ },
+ {
+  "grade": 5,
+  "unit": 3,
+  "week": 10,
+  "attempts": 99,
+  "dueDate": "2026-12-30",
+  "sections": [],
+  "series": "deneme-aralik",
+  "title": "Mini Deneme 3 · Kolay 🟢",
+  "step": 10,
+  "openDate": "2026-12-22",
+  "mode": "exam",
+  "draw": 10,
+  "minScore": 60,
+  "passNeed": 1,
+  "cooldown": 10,
+  "timeLimit": 780,
+  "description": "Gerçek deneme gibi: 10 soru, 13 dakika, net hesaplı.",
+  "items": [
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 1,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "What's your name?",
+     "How are you?",
+     "Where are you from?",
+     "Who is she?"
+    ],
+    "answer": 0,
+    "why": "Taktik 1: boşluktan sonraki cümleye bak, soru kelimesi ↔ cevap eşleşmesini kontrol et.",
+    "passage": "A: ___\nB: My name is Zeynep."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 1,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "It's behind the school.",
+     "It's on Monday.",
+     "It's my teacher.",
+     "Yes, it is."
+    ],
+    "answer": 0,
+    "why": "Taktik 1: boşluktan sonraki cümleye bak, soru kelimesi ↔ cevap eşleşmesini kontrol et.",
+    "passage": "A: Where is the gym?\nB: ___"
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 2,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "No, I don't.",
+     "Yes, I do.",
+     "Yes, I can.",
+     "No, I'm not."
+    ],
+    "answer": 0,
+    "why": "'I can't sing well' → sevmiyor.",
+    "passage": "A: Do you like Music?\nB: ___ I can't sing well."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 2,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "Yes, you may. Be quick.",
+     "No, I'm not.",
+     "I'm in the library.",
+     "It's at nine."
+    ],
+    "answer": 0,
+    "why": "'May I…?' izin ister.",
+    "passage": "A: May I go to the toilet, please?\nB: ___"
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 1,
+    "prompt": "Look at the table. Who has got a ruler?",
+    "options": [
+     "Ece",
+     "Batu",
+     "Nil",
+     "Batu and Nil"
+    ],
+    "answer": 0,
+    "why": "Taktik 2: anahtar kelimeyi tabloda bul, satır ile sütunun kesiştiği yere bak.",
+    "table": [
+     "Student | Has got",
+     "Ece | 2 pencils, 1 ruler",
+     "Batu | 1 pencil, 3 notebooks",
+     "Nil | 1 eraser, 2 notebooks"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 2,
+    "prompt": "How many notebooks have Batu and Nil got together?",
+    "options": [
+     "Five",
+     "Three",
+     "Two",
+     "Four"
+    ],
+    "answer": 0,
+    "why": "3 + 2",
+    "table": [
+     "Student | Has got",
+     "Ece | 2 pencils, 1 ruler",
+     "Batu | 1 pencil, 3 notebooks",
+     "Nil | 1 eraser, 2 notebooks"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 1,
+    "prompt": "Who is Mrs. Öztürk?",
+    "options": [
+     "The school principal",
+     "The school nurse",
+     "The English teacher",
+     "The librarian"
+    ],
+    "answer": 0,
+    "why": "Taktik 3: önce soru kökünü oku, sonra metinde anahtar kelimeyi ara.",
+    "passage": "This is Mrs. Öztürk. She is our school principal. She is tall and she has got short grey hair. She is very kind but strict. She visits our classroom on Mondays. Every morning, she says \"Good morning, students!\" at the school gate."
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 2,
+    "prompt": "When does she visit the classroom?",
+    "options": [
+     "On Mondays",
+     "Every morning",
+     "At the gate",
+     "On Fridays"
+    ],
+    "answer": 0,
+    "why": "'Every morning' kapıda selam verdiği zaman; soru sınıfı ziyaretini soruyor.",
+    "passage": "This is Mrs. Öztürk. She is our school principal. She is tall and she has got short grey hair. She is very kind but strict. She visits our classroom on Mondays. Every morning, she says \"Good morning, students!\" at the school gate."
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 2,
+    "prompt": "What does she look like?",
+    "options": [
+     "She is tall and she has got short grey hair.",
+     "She is kind but strict.",
+     "She says 'Good morning'.",
+     "She visits classrooms."
+    ],
+    "answer": 0,
+    "why": "look like = görünüş.",
+    "passage": "This is Mrs. Öztürk. She is our school principal. She is tall and she has got short grey hair. She is very kind but strict. She visits our classroom on Mondays. Every morning, she says \"Good morning, students!\" at the school gate."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 1,
+    "prompt": "Which one is **NOT** a classroom object?",
+    "options": [
+     "Playground",
+     "Notebook",
+     "Board",
+     "Pencil"
+    ],
+    "answer": 0,
+    "why": "Taktik 4: NOT / false → her şıkka ✔/✘ koy, ✘ olanı seç."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 2,
+    "prompt": "Which sentence is **NOT** a library rule?",
+    "options": [
+     "You must shout.",
+     "You must be quiet.",
+     "You mustn't eat.",
+     "You must return books on time."
+    ],
+    "answer": 0,
+    "why": "Taktik 4: NOT / false → her şıkka ✔/✘ koy, ✘ olanı seç."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "voc",
+    "lv": 1,
+    "prompt": "Which word is different?",
+    "options": [
+     "Ruler",
+     "Monday",
+     "Tuesday",
+     "Friday"
+    ],
+    "answer": 0,
+    "why": "Üçü gün, biri eşya."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "ord",
+    "lv": 2,
+    "prompt": "Put the sentences in the correct order to make a dialogue.",
+    "options": [
+     "II - I - III",
+     "I - II - III",
+     "III - I - II",
+     "II - III - I"
+    ],
+    "answer": 0,
+    "why": "Taktik 6: önce ilk cümleyi bul, onunla başlamayan şıkları ele.",
+    "passage": "I. It's in the science lab.\nII. Where is our next lesson?\nIII. OK, let's go!"
+   }
+  ]
+ },
+ {
+  "grade": 5,
+  "unit": 3,
+  "week": 10,
+  "attempts": 99,
+  "dueDate": "2026-12-30",
+  "sections": [],
+  "series": "deneme-aralik",
+  "title": "Mini Deneme 4 · Zor 🔴",
+  "step": 11,
+  "openDate": "2026-12-24",
+  "mode": "exam",
+  "draw": 10,
+  "minScore": 60,
+  "passNeed": 1,
+  "cooldown": 10,
+  "timeLimit": 780,
+  "description": "Gerçek deneme gibi: 10 soru, 13 dakika, net hesaplı.",
+  "items": [
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 3,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "Yes, he is.",
+     "No, he isn't.",
+     "Yes, he can.",
+     "No, he can't."
+    ],
+    "answer": 0,
+    "why": "'Is he…?' sorusuna 'he is' ile cevap verilir. Arkadan yetenekleri sıralıyor → olumlu.",
+    "passage": "A: Is your brother good at sports?\nB: ___ He can swim, play tennis and ride a horse."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 3,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "What does your sister look like?",
+     "What is your sister like?",
+     "What can your sister do?",
+     "Where is your sister?"
+    ],
+    "answer": 0,
+    "why": "Cevap saç ve göz → görünüş → LOOK like.",
+    "passage": "A: ___\nB: She's got long blonde hair and blue eyes. She's very pretty."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 2,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "You are very noisy.",
+     "You are very quiet.",
+     "Open the window.",
+     "Well done!"
+    ],
+    "answer": 0,
+    "why": "Öğretmen 'be quiet' diyor, öğrenciler özür diliyor.",
+    "passage": "Teacher: Please be quiet. ___\nStudents: Sorry, teacher."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 3,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "When do you meet?",
+     "Where do you meet?",
+     "Why do you like it?",
+     "Who is the club leader?"
+    ],
+    "answer": 0,
+    "why": "Cevap 'On Thursdays' → gün.",
+    "passage": "A: Which club are you in?\nB: The science club.\nA: ___\nB: On Thursdays, after school."
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 3,
+    "prompt": "Look at the table. Who is tall and hardworking?",
+    "options": [
+     "Doruk",
+     "Aras",
+     "Mila",
+     "Aras and Doruk"
+    ],
+    "answer": 0,
+    "why": "İki şart: tall VE hardworking.",
+    "table": [
+     "Name | Appearance | Personality | Can",
+     "Aras | tall, short black hair | funny | play the drums",
+     "Mila | short, long red hair | shy | paint",
+     "Doruk | tall, curly hair | hardworking | speak French"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 3,
+    "prompt": "Which sentence is correct?",
+    "options": [
+     "Mila has got long red hair and she can paint.",
+     "Aras is shy and he can paint.",
+     "Doruk can play the drums.",
+     "Mila is tall and funny."
+    ],
+    "answer": 0,
+    "why": "Taktik 2: anahtar kelimeyi tabloda bul, satır ile sütunun kesiştiği yere bak.",
+    "table": [
+     "Name | Appearance | Personality | Can",
+     "Aras | tall, short black hair | funny | play the drums",
+     "Mila | short, long red hair | shy | paint",
+     "Doruk | tall, curly hair | hardworking | speak French"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 2,
+    "prompt": "How does Selim help Burak?",
+    "options": [
+     "With his Maths homework",
+     "With acting",
+     "With his Science project",
+     "With his English"
+    ],
+    "answer": 0,
+    "why": "Taktik 3: önce soru kökünü oku, sonra metinde anahtar kelimeyi ara.",
+    "passage": "Hi, I'm Burak. I'm a fifth grade student. I've got two best friends, Selim and Asu. Selim is very clever. He helps me with my Maths homework. Asu is talkative and funny, but sometimes she is late for school! We are all in the drama club. Selim can't act very well, but he writes the stories for our plays. Asu and I are the actors."
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 3,
+    "prompt": "What does Selim do in the drama club?",
+    "options": [
+     "He writes the stories.",
+     "He is an actor.",
+     "He helps Asu.",
+     "He reads the stories."
+    ],
+    "answer": 0,
+    "why": "'Selim can't act very well, but…' cümlesini oku.",
+    "passage": "Hi, I'm Burak. I'm a fifth grade student. I've got two best friends, Selim and Asu. Selim is very clever. He helps me with my Maths homework. Asu is talkative and funny, but sometimes she is late for school! We are all in the drama club. Selim can't act very well, but he writes the stories for our plays. Asu and I are the actors."
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 3,
+    "prompt": "Which sentence is true?",
+    "options": [
+     "Burak is an actor in the drama club.",
+     "Selim can act very well.",
+     "Asu is shy and quiet.",
+     "Burak has got three best friends."
+    ],
+    "answer": 0,
+    "why": "Taktik 3: önce soru kökünü oku, sonra metinde anahtar kelimeyi ara.",
+    "passage": "Hi, I'm Burak. I'm a fifth grade student. I've got two best friends, Selim and Asu. Selim is very clever. He helps me with my Maths homework. Asu is talkative and funny, but sometimes she is late for school! We are all in the drama club. Selim can't act very well, but he writes the stories for our plays. Asu and I are the actors."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 3,
+    "prompt": "According to the text, which is **NOT** true?",
+    "options": [
+     "Asu is never late for school.",
+     "Selim is clever.",
+     "They are all in the drama club.",
+     "Asu is talkative."
+    ],
+    "answer": 0,
+    "why": "'sometimes she is late' ↔ 'never late'",
+    "passage": "Hi, I'm Burak. I'm a fifth grade student. I've got two best friends, Selim and Asu. Selim is very clever. He helps me with my Maths homework. Asu is talkative and funny, but sometimes she is late for school! We are all in the drama club. Selim can't act very well, but he writes the stories for our plays. Asu and I are the actors."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 3,
+    "prompt": "Which question and answer do **NOT** match?",
+    "options": [
+     "Where is the library? – On Monday.",
+     "Who is he? – He's my teacher.",
+     "Can you dance? – No, I can't.",
+     "What's your name? – I'm Ece."
+    ],
+    "answer": 0,
+    "why": "Where → yer olmalı."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "voc",
+    "lv": 3,
+    "prompt": "'Defne gives her toys and books to poor children.' Defne is ___ .",
+    "options": [
+     "generous",
+     "selfish",
+     "lazy",
+     "rude"
+    ],
+    "answer": 0,
+    "why": "gives = verir."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "ord",
+    "lv": 3,
+    "prompt": "Put the sentences in the correct order to make a dialogue.",
+    "options": [
+     "II - IV - III - I",
+     "II - III - IV - I",
+     "IV - II - I - III",
+     "III - I - II - IV"
+    ],
+    "answer": 0,
+    "why": "Taktik 6: önce ilk cümleyi bul, onunla başlamayan şıkları ele.",
+    "passage": "I. She is in Class 5-A.\nII. Who is the new girl?\nIII. Which class is she in?\nIV. Her name is Hira."
+   }
+  ]
+ },
+ {
+  "grade": 5,
+  "unit": 3,
+  "week": 10,
+  "attempts": 99,
+  "dueDate": "2026-12-30",
+  "sections": [],
+  "series": "deneme-aralik",
+  "title": "Mini Deneme 5 · Orta 🟡",
+  "step": 12,
+  "openDate": "2026-12-26",
+  "mode": "exam",
+  "draw": 10,
+  "minScore": 60,
+  "passNeed": 1,
+  "cooldown": 10,
+  "timeLimit": 720,
+  "description": "Gerçek deneme gibi: 10 soru, 12 dakika, net hesaplı.",
+  "items": [
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 2,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "E-F-E.",
+     "I'm Efe.",
+     "Nice to meet you.",
+     "I'm fine."
+    ],
+    "answer": 0,
+    "why": "spell = harf harf söyle.",
+    "passage": "A: How do you spell your name?\nB: ___"
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 2,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "Paints and brushes.",
+     "A football.",
+     "A calculator.",
+     "Our swimsuits."
+    ],
+    "answer": 0,
+    "why": "Art lesson → resim malzemesi.",
+    "passage": "A: What do we need for the Art lesson?\nB: ___"
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 3,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "Sorry, you can't.",
+     "Yes, of course.",
+     "Yes, I can.",
+     "No, I don't."
+    ],
+    "answer": 0,
+    "why": "'This seat is for Ahmet' → izin vermiyor.",
+    "passage": "A: Can I sit here?\nB: ___ This seat is for Ahmet. He is coming."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 2,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "What is your uncle like?",
+     "What does your uncle look like?",
+     "How old is your uncle?",
+     "Where is your uncle?"
+    ],
+    "answer": 0,
+    "why": "friendly, generous → kişilik → 'What is he like?'",
+    "passage": "A: ___\nB: He's very friendly and generous."
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 2,
+    "prompt": "Look at the table. Where is the science lab?",
+    "options": [
+     "On the second floor, next to the music room",
+     "On the ground floor, next to the gym",
+     "On the first floor, next to the art room",
+     "On the ground floor, next to the principal's office"
+    ],
+    "answer": 0,
+    "why": "Taktik 2: anahtar kelimeyi tabloda bul, satır ile sütunun kesiştiği yere bak.",
+    "table": [
+     "Room | Floor | Next to",
+     "Library | 1st floor | art room",
+     "Canteen | ground floor | gym",
+     "Science lab | 2nd floor | music room",
+     "Nurse's office | ground floor | principal's office"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 3,
+    "prompt": "Emir wants to read a book and then paint a picture. Which floor does he go to?",
+    "options": [
+     "The first floor",
+     "The ground floor",
+     "The second floor",
+     "The third floor"
+    ],
+    "answer": 0,
+    "why": "read a book → library, paint → art room. İkisi hangi katta?",
+    "table": [
+     "Room | Floor | Next to",
+     "Library | 1st floor | art room",
+     "Canteen | ground floor | gym",
+     "Science lab | 2nd floor | music room",
+     "Nurse's office | ground floor | principal's office"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 2,
+    "prompt": "Who showed Yağmur the school?",
+    "options": [
+     "Nehir",
+     "Ms. Kaplan",
+     "Her mother",
+     "The principal"
+    ],
+    "answer": 0,
+    "why": "Taktik 3: önce soru kökünü oku, sonra metinde anahtar kelimeyi ara.",
+    "passage": "Dear diary,\nToday was my first day at the new school. In the morning, I was a bit nervous. Then I met my new classmates. Nehir is very friendly; she showed me the school. Our English teacher, Ms. Kaplan, is young and she has got short black hair. In the English lesson, we learned new words about personality. After school, I joined the photography club. I can't wait for tomorrow!\nYağmur"
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 3,
+    "prompt": "What did they learn in the English lesson?",
+    "options": [
+     "Words about personality",
+     "Words about school places",
+     "How to take photos",
+     "New friends' names"
+    ],
+    "answer": 0,
+    "why": "Taktik 3: önce soru kökünü oku, sonra metinde anahtar kelimeyi ara.",
+    "passage": "Dear diary,\nToday was my first day at the new school. In the morning, I was a bit nervous. Then I met my new classmates. Nehir is very friendly; she showed me the school. Our English teacher, Ms. Kaplan, is young and she has got short black hair. In the English lesson, we learned new words about personality. After school, I joined the photography club. I can't wait for tomorrow!\nYağmur"
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 3,
+    "prompt": "How does Yağmur feel at the end of the day?",
+    "options": [
+     "Excited",
+     "Nervous",
+     "Bored",
+     "Angry"
+    ],
+    "answer": 0,
+    "why": "'I can't wait for tomorrow' = yarını iple çekiyorum. 'nervous' sabah içindi!",
+    "passage": "Dear diary,\nToday was my first day at the new school. In the morning, I was a bit nervous. Then I met my new classmates. Nehir is very friendly; she showed me the school. Our English teacher, Ms. Kaplan, is young and she has got short black hair. In the English lesson, we learned new words about personality. After school, I joined the photography club. I can't wait for tomorrow!\nYağmur"
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 2,
+    "prompt": "Which sentence is **NOT** correct?",
+    "options": [
+     "She can swims.",
+     "She can swim.",
+     "He can't dance.",
+     "Can you sing?"
+    ],
+    "answer": 0,
+    "why": "can'den sonra fiil yalın gelir."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 3,
+    "prompt": "According to the table, which is **false**?",
+    "options": [
+     "The canteen is next to the nurse's office.",
+     "The library is on the first floor.",
+     "The nurse's office is on the ground floor.",
+     "The science lab is next to the music room."
+    ],
+    "answer": 0,
+    "why": "Taktik 4: NOT / false → her şıkka ✔/✘ koy, ✘ olanı seç.",
+    "table": [
+     "Room | Floor | Next to",
+     "Library | 1st floor | art room",
+     "Canteen | ground floor | gym",
+     "Science lab | 2nd floor | music room",
+     "Nurse's office | ground floor | principal's office"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "voc",
+    "lv": 2,
+    "prompt": "The teacher says: 'Repeat after me, please.' What must the students do?",
+    "options": [
+     "Say the same words",
+     "Close their books",
+     "Go out",
+     "Write a story"
+    ],
+    "answer": 0,
+    "why": "repeat = tekrar et."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "ord",
+    "lv": 3,
+    "prompt": "Put the sentences in the correct order to make a dialogue.",
+    "options": [
+     "II - IV - I - III",
+     "IV - II - I - III",
+     "II - I - IV - III",
+     "I - III - II - IV"
+    ],
+    "answer": 0,
+    "why": "Taktik 6: önce ilk cümleyi bul, onunla başlamayan şıkları ele.",
+    "passage": "I. No problem. Here you are.\nII. Oh no! I haven't got my pencil.\nIII. Thanks a lot!\nIV. Can I borrow yours, please?"
+   }
+  ]
+ },
+ {
+  "grade": 5,
+  "unit": 3,
+  "week": 10,
+  "attempts": 99,
+  "dueDate": "2026-12-30",
+  "sections": [],
+  "series": "deneme-aralik",
+  "title": "Mini Deneme 6 · Final Prova 🔥",
+  "step": 13,
+  "openDate": "2026-12-28",
+  "mode": "exam",
+  "draw": 10,
+  "minScore": 60,
+  "passNeed": 1,
+  "cooldown": 10,
+  "timeLimit": 720,
+  "description": "Gerçek deneme gibi: 10 soru, 12 dakika, net hesaplı.",
+  "items": [
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 3,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "When do you go to the chess club?",
+     "Where do you go on Wednesdays?",
+     "Why do you go to the chess club?",
+     "Who goes to the chess club?"
+    ],
+    "answer": 0,
+    "why": "Cevapta günler var → When.",
+    "passage": "A: ___\nB: Mostly on Wednesdays, but sometimes on Fridays, too."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 3,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "She's very kind and helpful.",
+     "She's got long brown hair.",
+     "She's from Mersin.",
+     "She can play the violin."
+    ],
+    "answer": 0,
+    "why": "'What is she like?' = kişilik. A'nın cevabı da 'kind people' diyor.",
+    "passage": "A: What's your new classmate like?\nB: ___\nA: Great! We need kind people in our class."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 3,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "Sorry, honey. You can't.",
+     "Sure, have fun!",
+     "Yes, you must.",
+     "I can act well."
+    ],
+    "answer": 0,
+    "why": "Arkadan 'You must study' geliyor → izin yok.",
+    "passage": "A: Mom, can I go to the drama club today?\nB: ___ You have got a Maths exam tomorrow. You must study."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "dlg",
+    "lv": 3,
+    "prompt": "Which option completes the dialogue?",
+    "options": [
+     "What does 'book' mean?",
+     "How do you spell 'book'?",
+     "Can you open your book?",
+     "Where is your book?"
+    ],
+    "answer": 0,
+    "why": "Cevap kelimenin Türkçe anlamı → 'What does … mean?'",
+    "passage": "Teacher: ___\nStudent: It's 'kitap' in Turkish."
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 3,
+    "prompt": "Mr. Ateş teaches two clubs. Which sentence is correct?",
+    "options": [
+     "He is in the garden on Wednesday.",
+     "He is in the hall on Wednesday.",
+     "He is in the music room on Friday.",
+     "He is in the IT room on Wednesday."
+    ],
+    "answer": 0,
+    "why": "Mr. Ateş'in İKİ satırını bul; gün + yeri birlikte kontrol et.",
+    "table": [
+     "Club | Day | Teacher | Place",
+     "Robotics | Monday | Mr. Ateş | IT room",
+     "Drama | Wednesday | Ms. Yalın | hall",
+     "Nature | Wednesday | Mr. Ateş | garden",
+     "Choir | Friday | Ms. Er | music room"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "vis",
+    "lv": 3,
+    "prompt": "Duru loves singing and she is free only on Fridays. Which club is good for her?",
+    "options": [
+     "The choir, in the music room",
+     "Drama, in the hall",
+     "Nature, in the garden",
+     "Robotics, in the IT room"
+    ],
+    "answer": 0,
+    "why": "İki şart: singing + Friday.",
+    "table": [
+     "Club | Day | Teacher | Place",
+     "Robotics | Monday | Mr. Ateş | IT room",
+     "Drama | Wednesday | Ms. Yalın | hall",
+     "Nature | Wednesday | Mr. Ateş | garden",
+     "Choir | Friday | Ms. Er | music room"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 3,
+    "prompt": "What is the same for Ozan and Ceren?",
+    "options": [
+     "They have got curly hair.",
+     "They are both shy.",
+     "They can both play the piano.",
+     "Their favourite subject is Science."
+    ],
+    "answer": 0,
+    "why": "'We look the same' cümlesinden sonrası.",
+    "passage": "Hello everyone! My name is Ozan. I'm from Rize, but now I live in İnegöl. My school is near my house, so I walk to school every day. I've got a twin sister, Ceren. We look the same: we both have got dark brown eyes and curly hair. But we are very different! Ceren is outgoing and talkative; I'm quiet and a bit shy. She can play the piano very well, but I can't. I can draw cartoons, so I'm in the art club. Ceren's favourite subject is Music, and mine is Science."
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 3,
+    "prompt": "Which sentence is true?",
+    "options": [
+     "Ozan walks to school because it is near his house.",
+     "Ozan lives in Rize now.",
+     "Ceren is in the art club.",
+     "Ozan can play the piano."
+    ],
+    "answer": 0,
+    "why": "'from Rize, but now…' tuzağına dikkat.",
+    "passage": "Hello everyone! My name is Ozan. I'm from Rize, but now I live in İnegöl. My school is near my house, so I walk to school every day. I've got a twin sister, Ceren. We look the same: we both have got dark brown eyes and curly hair. But we are very different! Ceren is outgoing and talkative; I'm quiet and a bit shy. She can play the piano very well, but I can't. I can draw cartoons, so I'm in the art club. Ceren's favourite subject is Music, and mine is Science."
+   },
+   {
+    "type": "mcq",
+    "skill": "R",
+    "tag": "read",
+    "lv": 3,
+    "prompt": "Which word describes Ozan?",
+    "options": [
+     "Quiet",
+     "Talkative",
+     "Outgoing",
+     "Lazy"
+    ],
+    "answer": 0,
+    "why": "Talkative ve outgoing Ceren için!",
+    "passage": "Hello everyone! My name is Ozan. I'm from Rize, but now I live in İnegöl. My school is near my house, so I walk to school every day. I've got a twin sister, Ceren. We look the same: we both have got dark brown eyes and curly hair. But we are very different! Ceren is outgoing and talkative; I'm quiet and a bit shy. She can play the piano very well, but I can't. I can draw cartoons, so I'm in the art club. Ceren's favourite subject is Music, and mine is Science."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 3,
+    "prompt": "Which question can **NOT** be answered from the text?",
+    "options": [
+     "How old is Ozan?",
+     "Where does Ozan live now?",
+     "What can Ceren do?",
+     "Which club is Ozan in?"
+    ],
+    "answer": 0,
+    "why": "Taktik 4: NOT / false → her şıkka ✔/✘ koy, ✘ olanı seç.",
+    "passage": "Hello everyone! My name is Ozan. I'm from Rize, but now I live in İnegöl. My school is near my house, so I walk to school every day. I've got a twin sister, Ceren. We look the same: we both have got dark brown eyes and curly hair. But we are very different! Ceren is outgoing and talkative; I'm quiet and a bit shy. She can play the piano very well, but I can't. I can draw cartoons, so I'm in the art club. Ceren's favourite subject is Music, and mine is Science."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "neg",
+    "lv": 3,
+    "prompt": "According to the table, which is **NOT** true?",
+    "options": [
+     "There are two clubs on Friday.",
+     "Ms. Yalın is the drama teacher.",
+     "The robotics club is on Monday.",
+     "The choir meets in the music room."
+    ],
+    "answer": 0,
+    "why": "Friday satırlarını say.",
+    "table": [
+     "Club | Day | Teacher | Place",
+     "Robotics | Monday | Mr. Ateş | IT room",
+     "Drama | Wednesday | Ms. Yalın | hall",
+     "Nature | Wednesday | Mr. Ateş | garden",
+     "Choir | Friday | Ms. Er | music room"
+    ]
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "voc",
+    "lv": 3,
+    "prompt": "'Arif always says please and thank you, and he never interrupts others.' Arif is ___ .",
+    "options": [
+     "polite",
+     "rude",
+     "lazy",
+     "shy"
+    ],
+    "answer": 0,
+    "why": "please / thank you → kibar."
+   },
+   {
+    "type": "mcq",
+    "skill": "V",
+    "tag": "ord",
+    "lv": 3,
+    "prompt": "Put the sentences in the correct order to make a dialogue.",
+    "options": [
+     "II - V - I - IV - III",
+     "II - I - V - IV - III",
+     "V - II - IV - I - III",
+     "II - V - IV - I - III"
+    ],
+    "answer": 0,
+    "why": "Davet → ilgi → 'When?' → zaman → vedalaşma.",
+    "passage": "I. Sure! When is the meeting?\nII. Hi Selin! Do you want to join our science club?\nIII. Great! See you there.\nIV. Every Tuesday at 3 o'clock, in the lab.\nV. Hmm, I love experiments."
+   }
+  ]
+ }
+]
