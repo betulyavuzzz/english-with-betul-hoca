@@ -1,14 +1,14 @@
-import { api, isDemo, friendlyError } from "./api.js?v=51";
-import { SITE } from "./config.js?v=51";
-import { SKILLS } from "./defaults.js?v=51";
-import { $, $$, esc, toast, fmtDate, pctClass, speak } from "./ui.js?v=51";
-import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS } from "./player.js?v=51";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=51";
-import { computeBadges, computeStats } from "./badges.js?v=51";
-import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=51";
-import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=51";
-import { wordsHome } from "./words.js?v=51";
-import { srsSession } from "./srs.js?v=51";
+import { api, isDemo, friendlyError } from "./api.js?v=52";
+import { SITE } from "./config.js?v=52";
+import { SKILLS } from "./defaults.js?v=52";
+import { $, $$, esc, toast, fmtDate, pctClass, speak } from "./ui.js?v=52";
+import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS } from "./player.js?v=52";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=52";
+import { computeBadges, computeStats } from "./badges.js?v=52";
+import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=52";
+import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=52";
+import { wordsHome } from "./words.js?v=52";
+import { srsSession } from "./srs.js?v=52";
 
 const app = $("#app");
 let settings = null;
@@ -97,13 +97,15 @@ async function loadMine() {
   wordsets = ws; practice = pr;
   // Demo: Deneme Akademisi'ni otomatik ekle (gerçek sistemde öğretmen JSON ile yükler)
   if (isDemo && !as.some((a) => a.series)) {
-    try { const da = await (await fetch("data/deneme-akademisi.json?v=51")).json();
+    try { const da = await (await fetch("data/deneme-akademisi.json?v=52")).json();
       for (const a of da) { a.published = true; a.sections = []; a.grade = me.grade; as.push({ ...a, id: await api.saveAssignment(a) }); } } catch {}
   }
   assignments = as.filter((a) => !a.sections?.length || a.sections.includes(me.section));
   subs = Object.fromEntries(ss.map((s) => [s.assignmentId, s]));
   feedback = fb.sort((a, b) => b.week - a.week);
   points = pts.sort((a, b) => b.at - a.at);
+  // Demo önizleme: ?demo=1&elit=1 → öğrenci Grand Master gibi görünür (kaydedilmez)
+  if (isDemo && /[?&]elit=1/.test(location.search)) points = [{ delta: 720, at: 0, reason: "Elit Lig önizleme" }, ...points];
   profile = prof;
   classStats = cs;
   rememberMe();

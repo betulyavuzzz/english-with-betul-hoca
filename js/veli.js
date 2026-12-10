@@ -1,9 +1,9 @@
 // Veli sayfası: çocuğun bilgileriyle giriş, salt okunur özet + karne
-import { api, isDemo, friendlyError } from "./api.js?v=51";
-import { SITE } from "./config.js?v=51";
-import { $, $$, esc, fmtDate, pctClass } from "./ui.js?v=51";
-import { avatarHtml, computeXP } from "./game.js?v=51";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=51";
+import { api, isDemo, friendlyError } from "./api.js?v=52";
+import { SITE } from "./config.js?v=52";
+import { $, $$, esc, fmtDate, pctClass } from "./ui.js?v=52";
+import { avatarHtml, computeXP } from "./game.js?v=52";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=52";
 
 const app = $("#app");
 let settings = await api.getSettings();
