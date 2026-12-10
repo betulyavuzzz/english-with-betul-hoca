@@ -1,14 +1,14 @@
-import { api, isDemo, friendlyError } from "./api.js?v=45";
-import { SITE } from "./config.js?v=45";
-import { SKILLS } from "./defaults.js?v=45";
-import { $, $$, esc, toast, fmtDate, pctClass, speak } from "./ui.js?v=45";
-import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints } from "./player.js?v=45";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=45";
-import { computeBadges, computeStats } from "./badges.js?v=45";
-import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=45";
-import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=45";
-import { wordsHome } from "./words.js?v=45";
-import { srsSession } from "./srs.js?v=45";
+import { api, isDemo, friendlyError } from "./api.js?v=46";
+import { SITE } from "./config.js?v=46";
+import { SKILLS } from "./defaults.js?v=46";
+import { $, $$, esc, toast, fmtDate, pctClass, speak } from "./ui.js?v=46";
+import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints } from "./player.js?v=46";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=46";
+import { computeBadges, computeStats } from "./badges.js?v=46";
+import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=46";
+import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=46";
+import { wordsHome } from "./words.js?v=46";
+import { srsSession } from "./srs.js?v=46";
 
 const app = $("#app");
 let settings = null;
@@ -140,7 +140,7 @@ const xpNow = () => computeXP({ subs: Object.values(subs), points, feedback, pra
 const today = () => new Date().toISOString().slice(0, 10);
 const avg = (a) => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0);
 const scoreOf = (s) => s.best ?? s.percent;
-const expired = (a) => !!(a.dueDate && a.dueDate < today());
+const expired = (a) => !!(a.closed || (a.dueDate && a.dueDate < today()));
 function status(a) {
   const s = subs[a.id];
   if (s) return { done: true, s };
@@ -349,7 +349,7 @@ function progressView() {
 
   const goneList = [...assignments].filter(expired).sort((a, b) => (b.dueDate || "").localeCompare(a.dueDate || ""));
   const goneCard = goneList.length ? `<div class="card"><h3>📁 Süresi dolan ödevler</h3><p class="small muted" style="margin-top:-6px">Bu ödevler artık yapılamaz, sadece sonuçlarını görebilirsin.</p>
-    ${goneList.map((a) => { const s = subs[a.id]; return `<div class="row between" style="padding:8px 0;border-bottom:1px solid #f0ece0;gap:8px;flex-wrap:nowrap"><div style="min-width:0"><b>${esc(a.title)}</b><br><span class="small muted">Son gün ${fmtDate(a.dueDate)}</span></div>
+    ${goneList.map((a) => { const s = subs[a.id]; return `<div class="row between" style="padding:8px 0;border-bottom:1px solid #f0ece0;gap:8px;flex-wrap:nowrap"><div style="min-width:0"><b>${esc(a.title)}</b><br><span class="small muted">${a.dueDate ? "Son gün " + fmtDate(a.dueDate) : "Kapandı"}</span></div>
       ${s ? `<span class="row" style="gap:6px;flex-wrap:nowrap"><span class="score ${pctClass(scoreOf(s))}">${scoreOf(s)}</span><button class="btn ghost sm" data-review="${a.id}">👀</button></span>` : `<span class="badge late">Yapılmadı</span>`}</div>`; }).join("")}</div>` : "";
   return `<div class="grid">
     <div class="card level-card" style="--lc:${X.color}">

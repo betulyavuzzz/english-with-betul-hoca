@@ -1,16 +1,16 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=45";
-import { SITE } from "./config.js?v=45";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=45";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=45";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=45";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints } from "./player.js?v=45";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=45";
-import { SEED_WORDSETS } from "./seed.js?v=45";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=45";
-import { computeBadges, computeStats } from "./badges.js?v=45";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=45";
-import { petSVG } from "./petart.js?v=45";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=45";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=46";
+import { SITE } from "./config.js?v=46";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=46";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=46";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=46";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints } from "./player.js?v=46";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=46";
+import { SEED_WORDSETS } from "./seed.js?v=46";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=46";
+import { computeBadges, computeStats } from "./badges.js?v=46";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=46";
+import { petSVG } from "./petart.js?v=46";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=46";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -391,6 +391,7 @@ function skillCard(studs) {
 // ---------------------------------------------------------------- Ödevler
 function vHw(m) {
   m.innerHTML = `<div class="row between"><h2>${grade}. sınıf ödevleri</h2><div class="row">
+      <button class="btn ghost sm" id="closeOld">🔒 Eski ödevleri kapat</button>
       <button class="btn ghost sm" id="imp">⬇ JSON ile ekle</button>
       ${grade === 5 ? `<button class="btn ghost sm" id="seed">⭐ Hazır ödevleri yükle</button>` : ""}
       <button class="btn gold" id="nw">+ Yeni ödev</button></div></div>
@@ -398,7 +399,7 @@ function vHw(m) {
       ${assignments.map((a) => { const n = submissions.filter((s) => s.assignmentId === a.id).length; const t = students.filter((s) => forSec(a, s.section)).length; return `<tr>
         <td class="c">${a.week || "–"}</td><td><b>${esc(a.title)}</b><br><span class="small muted">${a.items.length} soru${a.createdByName && a.createdBy !== me.email ? ` · ${esc(a.createdByName)}` : ""}</span></td><td class="small">${a.unit}. ${esc(unitName(a.unit))}</td>
         <td class="small">${a.sections?.length ? a.sections.join(", ") : "Hepsi"}</td><td class="small">${a.dueDate ? fmtDate(a.dueDate) : "–"}</td><td class="c">${n}/${t}</td>
-        <td class="c"><button class="btn sm ${a.published ? "" : "ghost"}" data-pub="${a.id}">${a.published ? "Yayında" : "Taslak"}</button></td>
+        <td class="c"><button class="btn sm ${a.published ? "" : "ghost"}" data-pub="${a.id}">${a.published ? "Yayında" : "Taslak"}</button>${a.published ? `<br><button class="btn sm ${a.closed ? "" : "ghost"}" data-close="${a.id}" style="margin-top:4px" title="Kapalı ödev öğrencinin listesinden kalkar, yapılamaz; sonuçlar kalır">${a.closed ? "🔒 Kapalı" : "🔓 Açık"}</button>` : ""}</td>
         <td><button class="btn ghost sm" data-msg="${a.id}" title="Duyuru / hatırlatma mesajı">📣</button> <button class="btn ghost sm" data-pv="${a.id}">👁</button> <button class="btn ghost sm" data-ed="${a.id}">✏️</button> <button class="btn ghost sm" data-cp="${a.id}">⧉</button> <button class="btn ghost sm" data-del="${a.id}">🗑</button></td></tr>`; }).join("")}
     </table></div>` : `<div class="card empty"><div class="big">📝</div><p>Henüz ödev yok. "Yeni ödev" ile başlayın${grade === 5 ? " ya da hazır ödevi yükleyin" : ""}.</p></div>`}
     <p class="small muted">"Taslak" ödevleri öğrenciler görmez. Yayına almak için düğmeye basın.</p>
@@ -412,6 +413,19 @@ function vHw(m) {
     await reload(); vHw(m); toast("Hazır ödev taslak olarak eklendi", "ok");
   };
   $("#imp").onclick = importJson;
+  $$("[data-close]").forEach((b) => b.onclick = async () => { const a = assignments.find((x) => x.id === b.dataset.close); a.closed = !a.closed; await api.saveAssignment(a); vHw(m); toast(a.closed ? "Ödev kapatıldı: öğrenciler artık göremez ve yapamaz" : "Ödev yeniden açıldı", "ok"); });
+  $("#closeOld").onclick = () => {
+    const list = assignments.filter((a) => a.published && !a.closed);
+    if (!list.length) return toast("Açık ödev yok.");
+    const { el, close } = modal(`<h3>🔒 Eski ödevleri kapat</h3><p class="small muted">İşaretli ödevler öğrencinin listesinden kalkar ve yapılamaz. Sonuçları sizde ve öğrencinin Gelişimim sekmesinde kalır. İstediğiniz zaman 🔓 ile tekrar açabilirsiniz.</p>
+      <div style="max-height:50vh;overflow:auto">${list.map((a) => `<label class="row" style="gap:8px;padding:6px 0;border-bottom:1px solid #f0ece0;cursor:pointer;flex-wrap:nowrap"><input type="checkbox" data-cc="${a.id}" ${/kelime kamp/i.test(a.title) ? "" : "checked"} style="width:auto"><span><b>${esc(a.title)}</b><br><span class="small muted">${a.dueDate ? "Son gün " + fmtDate(a.dueDate) : "Son gün yok"}</span></span></label>`).join("")}</div>
+      <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn gold" id="ccGo">Seçilenleri kapat</button></div>`);
+    el.querySelector("#ccGo").onclick = async () => {
+      const ids = [...el.querySelectorAll("[data-cc]:checked")].map((c) => c.dataset.cc);
+      for (const id of ids) { const a = assignments.find((x) => x.id === id); a.closed = true; await api.saveAssignment(a); }
+      close(); vHw(m); toast(`${ids.length} ödev kapatıldı`, "ok");
+    };
+  };
   $$("[data-pub]").forEach((b) => b.onclick = async () => { const a = assignments.find((x) => x.id === b.dataset.pub); a.published = !a.published; await api.saveAssignment(a); vHw(m); toast(a.published ? "Ödev yayında" : "Taslağa alındı", "ok"); });
   $$("[data-ed]").forEach((b) => b.onclick = () => editor(structuredClone(assignments.find((x) => x.id === b.dataset.ed))));
   $$("[data-cp]").forEach((b) => b.onclick = () => { const a = structuredClone(assignments.find((x) => x.id === b.dataset.cp)); delete a.id; delete a.createdAt; a.title += " (kopya)"; a.published = false; editor(a); });
