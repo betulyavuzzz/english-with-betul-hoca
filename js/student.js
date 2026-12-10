@@ -1,13 +1,13 @@
-import { api, isDemo, friendlyError } from "./api.js?v=42";
-import { SITE } from "./config.js?v=42";
-import { SKILLS } from "./defaults.js?v=42";
-import { $, $$, esc, toast, fmtDate, pctClass, speak } from "./ui.js?v=42";
-import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints } from "./player.js?v=42";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=42";
-import { computeBadges, computeStats } from "./badges.js?v=42";
-import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, albumSet, wordKey, petPublic, moodOf } from "./fun.js?v=42";
-import { petSVG, PET_TYPES, gardenHtml } from "./petart.js?v=42";
-import { wordsHome } from "./words.js?v=42";
+import { api, isDemo, friendlyError } from "./api.js?v=43";
+import { SITE } from "./config.js?v=43";
+import { SKILLS } from "./defaults.js?v=43";
+import { $, $$, esc, toast, fmtDate, pctClass, speak } from "./ui.js?v=43";
+import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints } from "./player.js?v=43";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=43";
+import { computeBadges, computeStats } from "./badges.js?v=43";
+import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf } from "./fun.js?v=43";
+import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=43";
+import { wordsHome } from "./words.js?v=43";
 
 const app = $("#app");
 let settings = null;
@@ -440,20 +440,25 @@ function petView() {
     <div class="pet-pick">${PET_SPECIES.map((e, i) => `<button class="pet-opt" data-sp="${e}">${petSVG(e, 2, "happy", 84)}<small>${PET_TYPES[e]?.n || ""}</small></button>`).join("")}</div>
     <input id="petName" maxlength="12" placeholder="Hayvanının adı (örn. Pamuk)" style="max-width:260px;margin:0 auto 12px;display:block;text-align:center">
     <button class="btn gold" id="petGo">🥚 Yumurtamı al</button></div>`;
-  const pet = P.pet;
-  return `<div class="card center pet-card">
+  const pet = P.pet, gear = pet.gear || {}, owned = new Set(practice?.petOwned || []), G = goldNow();
+  return `<div class="card center pet-card" style="${petBg(gear)}">
     <div class="pet-say ${P.mood.k}">${({ happy: P.stage ? "Seninle çok mutluyum! 💛" : "Yakında çıkıyorum! 🥚✨", hungry: "Karnım guruldadı… bir elma? 🍎", sad: "Çok acıktım… beni unutma 😢" })[P.mood.k]}</div>
-    <div class="pet-stage pet-${P.mood.k}">${petSVG(pet.sp, P.stage, P.mood.k, [150, 130, 150, 170, 190, 210][P.stage])}</div>
+    <div class="pet-stage pet-${P.mood.k}">${petSVG(pet.sp, P.stage, P.mood.k, [150, 130, 150, 170, 190, 210][P.stage], gear)}</div>
     <h2 style="margin:6px 0 0">${esc(pet.name || "Hayvanım")}</h2>
     <p class="muted" style="margin:4px 0">${P.stageName} · ${P.mood.e} ${P.mood.t}</p>
     ${P.next ? `<div style="max-width:320px;margin:10px auto"><div class="xp-top small"><span>${P.next.n} olmasına</span><b>${P.toNext} büyüme puanı</b></div><div class="xp-bar"><span style="width:${Math.max(4, Math.round(((P.gp - P.curMin) / (P.next.min - P.curMin)) * 100))}%"></span></div></div>` : `<p><b>🏆 Hayvanın efsane oldu!</b></p>`}
-    <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn gold" id="petFeed" ${P.fedToday ? "disabled" : ""}>${P.fedToday ? "😋 Bugün doydu" : `🍎 Besle (${PET_FOOD} 🪙)`}</button><button class="btn ghost" id="petChange">🔄 Hayvanımı değiştir</button></div>
+    <div class="feed-row">${P.fedToday ? `<span class="badge ok">😋 Bugün doydu, yarın yine besle!</span>` : PET_FOODS.map((f) => `<button class="btn ${G.balance >= f.price ? "gold" : "ghost"} sm" data-food="${f.id}" ${G.balance >= f.price ? "" : "disabled"}>${f.e} ${f.n} · ${f.price}🪙 <small>(+${f.grow})</small></button>`).join("")}</div>
+    <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn ghost" id="petChange">🔄 Hayvanımı değiştir</button></div>
     <div id="petChBox" style="display:none;margin-top:12px"><p class="small muted" style="margin:0">Yeni hayvanını seç. <b>Büyümesi, aşaması ve tokluğu aynen kalır</b>, sadece görünüşü değişir.</p>
       <div class="pet-pick">${PET_SPECIES.map((e) => `<button class="pet-opt ${e === pet.sp ? "on" : ""}" data-csp="${e}">${petSVG(e, Math.max(1, P.stage), "happy", 76)}<small>${PET_TYPES[e]?.n || ""}</small></button>`).join("")}</div>
       <input id="petNewName" maxlength="12" value="${esc(pet.name || "")}" placeholder="Adı" style="max-width:240px;margin:0 auto 10px;display:block;text-align:center">
       <button class="btn gold" id="petChSave">✓ Kaydet</button></div>
     <p class="small" style="margin:8px 0 0;color:#2b62c4"><b>👆 Hayvanına dokun, sana İngilizce bir şey söylesin!</b></p>
-    <p class="small muted" style="margin-top:10px">Büyüme puanı: her ödev +2, her 5 düzeltilen soru +1, her 3 kelime oyunu +1, her besleme +1. Beslemezsen acıkır ve üzülür!</p></div>`;
+    <p class="small muted" style="margin-top:10px">Büyüme puanı: her ödev +2, her 5 düzeltilen soru +1, her 3 kelime oyunu +1. Elma ve havuç +1, kurabiye +2, pasta +3. Günde bir kez besleyebilirsin; beslemezsen acıkır ve üzülür!</p></div>
+  <div class="card"><div class="row between"><h3 style="margin:0">🛍️ Hayvan dükkânı</h3><b>🪙 ${G.balance}</b></div>
+    <p class="small muted" style="margin:4px 0 10px">Hayvanına şapka, gözlük, oyuncak ve yuva al! Aldığın eşyayı istediğin zaman takıp çıkarabilirsin.</p>
+    ${PET_SLOTS.map(([slot, t]) => `<h4 style="margin:12px 0 6px">${t}</h4><div class="shop-grid">${PET_ITEMS.filter((x) => x.slot === slot).map((x) => { const has = owned.has(x.id), on = gear[slot] === x.id;
+      return `<div class="shop-item ${on ? "own" : ""}"><span style="font-size:34px">${x.e}</span><b class="small">${esc(x.n)}</b>${has ? `<button class="btn ${on ? "ghost" : "gold"} sm" data-wear="${x.id}">${on ? "Çıkar" : "Tak"}</button>` : `<button class="btn ${G.balance >= x.price ? "gold" : "ghost"} sm" data-pbuy="${x.id}" ${G.balance >= x.price ? "" : "disabled"}>🪙 ${x.price}</button>`}</div>`; }).join("")}</div>`).join("")}</div>`;
 }
 function shopView() {
   const G = goldNow(), owned = new Set(practice?.owned || []);
@@ -479,7 +484,7 @@ async function loadGarden() {
   const mine = petPublic({ subs, practice });
   list = list.filter((x) => x.uid !== me.uid);
   if (mine) list.push({ uid: me.uid, name: me.name, pet: mine });
-  const items = list.map((x) => ({ uid: x.uid, name: (x.name || "").split(" ")[0], petName: x.pet.name, sp: x.pet.sp, stage: x.pet.stage || 0, mood: moodOf(x.pet.fed).k, me: x.uid === me.uid }));
+  const items = list.map((x) => ({ uid: x.uid, name: (x.name || "").split(" ")[0], petName: x.pet.name, sp: x.pet.sp, stage: x.pet.stage || 0, mood: moodOf(x.pet.fed).k, gear: x.pet.gear || {}, me: x.uid === me.uid }));
   const box = $("#gBox"); if (!box) return;
   box.innerHTML = gardenHtml(items, `🏞️ ${me.grade}-${me.section} Sınıf Bahçesi`) + `<p class="small muted center" style="margin-top:8px">⭐ işaretli olan senin hayvanın. Bir hayvana dokun, ne söylediğini gör! ${mine ? "" : "<b>Sen de bir hayvan seç, bahçeye katıl!</b>"}</p>`;
   $$("[data-g]").forEach((el) => el.onclick = () => {
@@ -520,6 +525,27 @@ function bindFun() {
       if (await savePr(p)) { toast(`✨ ${name} artık bir ${PET_TYPES[nsp]?.n || "hayvan"}!`, "ok"); confetti(); drawTab(); refreshStars(); }
     };
   }
+  $$("[data-food]").forEach((b) => b.onclick = async () => {
+    const f = PET_FOODS.find((x) => x.id === b.dataset.food); if (!f) return;
+    if (goldNow().balance < f.price) return toast(`${f.n} için ${f.price} 🪙 lazım.`);
+    const p = pr0(); if (p.pet?.fed === dayKey()) return toast("Bugün zaten doydu 😋");
+    p.spent = (p.spent || 0) + f.price; p.pet = { ...p.pet, fed: dayKey(), feeds: (p.pet.feeds || 0) + f.grow };
+    if (await savePr(p)) { toast(`${f.e} Afiyet olsun! +${f.grow} büyüme`, "ok"); drawTab(); refreshStars(); }
+  });
+  $$("[data-pbuy]").forEach((b) => b.onclick = async () => {
+    const it = PET_ITEM[b.dataset.pbuy]; if (!it) return;
+    if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Emin misin? ✓"; return; }
+    if (goldNow().balance < it.price) return toast("Yeterli altının yok.");
+    const p = pr0(); p.spent = (p.spent || 0) + it.price; p.petOwned = [...new Set([...(p.petOwned || []), it.id])];
+    p.pet = { ...p.pet, gear: { ...(p.pet.gear || {}), [it.slot]: it.id } };
+    if (await savePr(p)) { confetti(); toast(`🎉 ${it.n} aldın ve taktın!`, "ok"); drawTab(); refreshStars(); }
+  });
+  $$("[data-wear]").forEach((b) => b.onclick = async () => {
+    const it = PET_ITEM[b.dataset.wear]; if (!it) return;
+    const p = pr0(); const g = { ...(p.pet.gear || {}) };
+    g[it.slot] = g[it.slot] === it.id ? null : it.id; p.pet = { ...p.pet, gear: g };
+    if (await savePr(p)) { drawTab(); refreshStars(); }
+  });
   if ($("#petFeed")) $("#petFeed").onclick = async () => {
     if (goldNow().balance < PET_FOOD) return toast(`Beslemek için ${PET_FOOD} 🪙 lazım. Ödev yap, altın kazan! 💪`);
     const p = pr0(); p.spent = (p.spent || 0) + PET_FOOD; p.pet = { ...p.pet, fed: dayKey(), feeds: (p.pet.feeds || 0) + 1 };

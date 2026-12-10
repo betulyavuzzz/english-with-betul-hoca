@@ -1,16 +1,16 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=42";
-import { SITE } from "./config.js?v=42";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=42";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=42";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=42";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints } from "./player.js?v=42";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=42";
-import { SEED_WORDSETS } from "./seed.js?v=42";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=42";
-import { computeBadges, computeStats } from "./badges.js?v=42";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic } from "./fun.js?v=42";
-import { petSVG } from "./petart.js?v=42";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=42";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=43";
+import { SITE } from "./config.js?v=43";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=43";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=43";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=43";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints } from "./player.js?v=43";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=43";
+import { SEED_WORDSETS } from "./seed.js?v=43";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=43";
+import { computeBadges, computeStats } from "./badges.js?v=43";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic } from "./fun.js?v=43";
+import { petSVG } from "./petart.js?v=43";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=43";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -216,7 +216,7 @@ function vZoo(m) {
         const x = ((c + 0.5) / cols) * 100 + (rnd() - 0.5) * (60 / cols), y = 52 + ((rw + 0.5) / rws) * 44 + (rnd() - 0.5) * 4;
         const dur = 6 + rnd() * 6, dist = 20 + rnd() * 40;
         return `<div class="zpet" data-z="${r.st.uid}" style="left:${x}%;top:${y}%;z-index:${Math.round(y)};--d:${dur}s;--dx:${dist}px;animation-delay:-${rnd() * dur}s">
-          <div class="pet-stage pet-${r.P.mood.k}">${petSVG(r.P.pet.sp, r.P.stage, r.P.mood.k, Math.round((84 + r.P.stage * 12) * (n > 24 ? 0.75 : n > 14 ? 0.88 : 1)))}</div>
+          <div class="pet-stage pet-${r.P.mood.k}">${petSVG(r.P.pet.sp, r.P.stage, r.P.mood.k, Math.round((84 + r.P.stage * 12) * (n > 24 ? 0.75 : n > 14 ? 0.88 : 1)), r.P.pet.gear)}</div>
           <div class="zname">${esc(r.st.name.split(" ")[0])}<small>${esc(r.P.pet.name || "")}</small></div></div>`; }).join("")}
       ${!pets.length ? `<div class="zoo-empty">Henüz kimse hayvanını seçmedi 🥚<br><small>Öğrenciler 🌍 Dünyam → 🐣 Hayvanım bölümünden seçebilir.</small></div>` : ""}
     </div>
@@ -315,7 +315,7 @@ function stuCard(r, cats) {
       <div class="kpi"><b>🪙 ${G.balance}</b><span>altın (harcadı ${G.spent})</span></div>
       <div class="kpi"><b>🔥 ${r.S.current}</b><span>gün seri</span></div>
       <div class="kpi"><b>📒 ${r.album}</b><span>albüm kelimesi</span></div>
-      <div class="kpi"><b>${P.pet ? petSVG(P.pet.sp, P.stage, P.mood.k, 64) : "—"}</b><span>${P.pet ? `${esc(P.pet.name)} · ${esc(P.stageName)} ${P.mood.e}` : "hayvan yok"}</span></div>
+      <div class="kpi"><b>${P.pet ? petSVG(P.pet.sp, P.stage, P.mood.k, 64, P.pet.gear) : "—"}</b><span>${P.pet ? `${esc(P.pet.name)} · ${esc(P.stageName)} ${P.mood.e}` : "hayvan yok"}</span></div>
     </div>
     <p class="small muted">Altın kaynakları: ${Object.entries(G.parts).map(([k, v]) => `${lbl[k] || k} ${v}`).join(" · ")}</p>
     <h3>🏅 Kazandığı rozetler</h3><div style="font-size:15px">${r.b.filter((b) => b.on).map((b) => `<span class="badge" style="margin:3px;background:${b.c}22">${b.e} ${esc(b.n)}</span>`).join("") || '<span class="muted">Henüz yok</span>'}</div>

@@ -1,5 +1,5 @@
 // Oyun dünyası: altın, günlük seri, haftalık görevler, evcil hayvan, kelime albümü
-import { dayKey, weekStart, weekKey } from "./game.js?v=42";
+import { dayKey, weekStart, weekKey } from "./game.js?v=43";
 
 const DAY = 86400000;
 const keyToDate = (k) => new Date(k + "T12:00:00");
@@ -73,11 +73,12 @@ export const PET_STAGES = [
   { n: "Genç", min: 25, size: 74 }, { n: "Yetişkin", min: 50, size: 88 }, { n: "Efsane", min: 90, size: 100 }
 ];
 export const PET_FOOD = 3;
+export const PET_FOODS = [{ id: "apple", e: "🍎", n: "Elma", price: 3, grow: 1 }, { id: "carrot", e: "🥕", n: "Havuç", price: 3, grow: 1 }, { id: "cookie", e: "🍪", n: "Kurabiye", price: 6, grow: 2 }, { id: "cake", e: "🍰", n: "Pasta", price: 10, grow: 3 }];
 export function moodOf(fedKey) {
   const fed = fedKey ? Math.round((keyToDate(dayKey()) - keyToDate(fedKey)) / DAY) : 99;
   return fed <= 1 ? { k: "happy", e: "😊", t: "Mutlu" } : fed <= 3 ? { k: "hungry", e: "😐", t: "Acıktı" } : { k: "sad", e: "😢", t: "Çok aç, onu besle!" };
 }
-export const petPublic = (ctx) => { const P = petInfo(ctx); return P.pet ? { sp: P.pet.sp, name: P.pet.name || "", stage: P.stage, fed: P.pet.fed || "" } : null; };
+export const petPublic = (ctx) => { const P = petInfo(ctx); return P.pet ? { sp: P.pet.sp, name: P.pet.name || "", stage: P.stage, fed: P.pet.fed || "", gear: P.pet.gear || {} } : null; };
 export function petInfo(ctx) {
   const { subs, practice } = ctx;
   const pet = practice?.pet || null;

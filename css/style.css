@@ -621,3 +621,6 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#fff8e1}
 .note-check{margin-top:14px;border-top:2px dashed #e6e0cf;padding-top:12px}.note-msg{margin-top:8px;font-weight:800}
 
 .nosound{background:#fff8e1;border:2px dashed #c9a227;border-radius:14px;padding:10px 14px;margin:10px 0;text-align:center;line-height:1.6}
+
+.feed-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}.feed-row small{opacity:.7}
+.pet-toy{animation:petBreath 2s ease-in-out infinite}

@@ -186,10 +186,41 @@ function tailOf(t) {
     default: return "";
   }
 }
-export function petSVG(sp, stage = 2, mood = "happy", px = 160) {
+// ---- Hayvan eşyaları (altınla alınır, hayvana takılır)
+export const PET_ITEMS = [
+  { id: "h_top", slot: "hat", e: "🎩", n: "Silindir şapka", price: 20 }, { id: "h_cap", slot: "hat", e: "🧢", n: "Kep", price: 15 },
+  { id: "h_straw", slot: "hat", e: "👒", n: "Hasır şapka", price: 20 }, { id: "h_bow", slot: "hat", e: "🎀", n: "Fiyonk", price: 10 },
+  { id: "h_flower", slot: "hat", e: "🌸", n: "Çiçek", price: 10 }, { id: "h_feather", slot: "hat", e: "🪶", n: "Tüy", price: 15 },
+  { id: "h_party", slot: "hat", e: "🎉", n: "Parti süsü", price: 25 }, { id: "h_crown", slot: "hat", e: "👑", n: "Altın taç", price: 80 },
+  { id: "f_glasses", slot: "face", e: "👓", n: "Gözlük", price: 15 }, { id: "f_sun", slot: "face", e: "🕶️", n: "Güneş gözlüğü", price: 25 },
+  { id: "n_scarf", slot: "neck", e: "🧣", n: "Atkı", price: 15 }, { id: "n_neck", slot: "neck", e: "📿", n: "Kolye", price: 20 },
+  { id: "n_medal", slot: "neck", e: "🏅", n: "Madalya", price: 40 }, { id: "n_bell", slot: "neck", e: "🔔", n: "Çan", price: 15 },
+  { id: "n_heart", slot: "neck", e: "💝", n: "Kalp kolye", price: 30 },
+  { id: "t_ball", slot: "toy", e: "⚽", n: "Top", price: 10 }, { id: "t_teddy", slot: "toy", e: "🧸", n: "Ayıcık", price: 20 },
+  { id: "t_yoyo", slot: "toy", e: "🪀", n: "Yoyo", price: 10 }, { id: "t_balloon", slot: "toy", e: "🎈", n: "Balon", price: 10 },
+  { id: "t_kite", slot: "toy", e: "🪁", n: "Uçurtma", price: 20 }, { id: "t_bone", slot: "toy", e: "🦴", n: "Kemik", price: 10 },
+  { id: "t_yarn", slot: "toy", e: "🧶", n: "Yün yumağı", price: 10 }, { id: "t_guitar", slot: "toy", e: "🎸", n: "Gitar", price: 35 },
+  { id: "t_book", slot: "toy", e: "📚", n: "Kitaplar", price: 15 }, { id: "t_gift", slot: "toy", e: "🎁", n: "Hediye kutusu", price: 25 },
+  { id: "t_tree", slot: "toy", e: "🎄", n: "Yılbaşı ağacı", price: 30 },
+  { id: "b_home", slot: "bg", e: "🏠", n: "Sıcak yuva", price: 30, c: ["#fff1e0", "#ffd8a8"] }, { id: "b_beach", slot: "bg", e: "🏖️", n: "Plaj", price: 40, c: ["#bfe9ff", "#ffe6a8"] },
+  { id: "b_forest", slot: "bg", e: "🌲", n: "Orman", price: 40, c: ["#d9f5d0", "#8fd18a"] }, { id: "b_snow", slot: "bg", e: "❄️", n: "Karlı dağ", price: 40, c: ["#eef6ff", "#cfe3ff"] },
+  { id: "b_space", slot: "bg", e: "🚀", n: "Uzay", price: 60, c: ["#1d1b4b", "#4b3f9e"] }, { id: "b_castle", slot: "bg", e: "🏰", n: "Şato", price: 80, c: ["#ffe1f0", "#d9c2ff"] }
+];
+export const PET_ITEM = Object.fromEntries(PET_ITEMS.map((x) => [x.id, x]));
+export const PET_SLOTS = [["hat", "🎩 Başlık"], ["face", "👓 Gözlük"], ["neck", "🧣 Boyun"], ["toy", "🧸 Oyuncak"], ["bg", "🏠 Yuva"]];
+export const petBg = (gear) => { const b = PET_ITEM[gear?.bg]; return b ? `background:linear-gradient(180deg,${b.c[0]},${b.c[1]})` : ""; };
+function gearSVG(gear, where) {
+  const g = (id) => PET_ITEM[gear?.[id]];
+  const t = (x, y, size, it, extra = "") => it ? `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" dominant-baseline="middle" ${extra}>${it.e}</text>` : "";
+  if (where === "head") return t(100, 40, 46, g("hat")) + t(100, 100, 58, g("face")) ;
+  if (where === "neck") return t(100, 148, 30, g("neck"));
+  if (where === "toy") return t(184, 200, 38, g("toy"), 'class="pet-toy"') + (g("bg") ? t(20, 34, 30, g("bg"), 'opacity=".9"') : "");
+  return "";
+}
+export function petSVG(sp, stage = 2, mood = "happy", px = 160, gear = null) {
   const t = PET_TYPES[sp] || PET_TYPES["🐱"];
   const cls = `pet-svg ${mood}`;
-  if (stage === 0) return `<svg class="${cls}" viewBox="-10 0 220 230" width="${px}" height="${px * 1.05}" aria-label="yumurta">${extras(mood)}${egg(t, mood)}</svg>`;
+  if (stage === 0) return `<svg class="${cls}" viewBox="-10 0 220 230" width="${px}" height="${px * 1.05}" aria-label="yumurta">${extras(mood)}${egg(t, mood)}${gearSVG(gear, "toy")}</svg>`;
   const sc = [1, .78, .86, .93, 1, 1][stage];
   const feetC = t.feet || (t.kind === "penguin" ? "#f59e2b" : t.body), armC = t.arms || (t.kind === "panda" ? "#2a2a35" : t.body);
   const tent = t.kind === "octopus" ? [46, 66, 86, 114, 134, 154].map((x, i) => `<path d="M${x} 186 q${i < 3 ? -12 : 12} 14 ${i < 3 ? -4 : 4} 26" stroke="${t.body}" stroke-width="14" fill="none" stroke-linecap="round"/>`).join("") : "";
@@ -200,7 +231,7 @@ export function petSVG(sp, stage = 2, mood = "happy", px = 160) {
   const head = `<circle cx="100" cy="100" r="58" fill="${t.body}"/>`;
   return `<svg class="${cls}" viewBox="-10 -6 220 236" width="${px}" height="${px * 1.07}" aria-label="${t.n}">
     ${stage === 5 ? aura() : ""}${extras(mood)}
-    <g transform="translate(100 210) scale(${sc}) translate(-100 -210)"><g class="breath"><g class="tail">${tail}</g><g class="ears">${backParts(t)}</g>${body}<g class="headg">${head}${frontParts(t)}${face(mood, t.kind, stage === 1)}${stageGear(stage)}</g></g></g></svg>`;
+    <g transform="translate(100 210) scale(${sc}) translate(-100 -210)"><g class="breath"><g class="tail">${tail}</g><g class="ears">${backParts(t)}</g>${body}<g class="headg">${head}${frontParts(t)}${face(mood, t.kind, stage === 1)}${gear?.hat && (stage === 4 || stage === 5) ? "" : stageGear(stage)}${gearSVG(gear, "neck")}${gearSVG(gear, "head")}</g></g></g>${gearSVG(gear, "toy")}</svg>`;
 }
 
 // Bahçe sahnesi (öğrenci sayfası): list = [{ uid, name, petName, sp, stage, mood, me }]
@@ -216,7 +247,7 @@ export function gardenHtml(list, title, stageNames = []) {
     ${order.map((x, i) => { const c = i % cols, rw = Math.floor(i / cols);
       const l = ((c + 0.5) / cols) * 100 + (rnd() - 0.5) * (60 / cols), t = 52 + ((rw + 0.5) / rws) * 44 + (rnd() - 0.5) * 4, d = 6 + rnd() * 6;
       return `<div class="zpet ${x.me ? "me" : ""}" data-g="${escH(x.uid)}" style="left:${l}%;top:${t}%;z-index:${Math.round(t)};--d:${d}s;--dx:${20 + rnd() * 34}px;animation-delay:-${rnd() * d}s">
-        <div class="pet-stage pet-${x.mood}">${petSVG(x.sp, x.stage, x.mood, Math.round((70 + x.stage * 10) * (n > 24 ? 0.78 : n > 14 ? 0.9 : 1)))}</div>
+        <div class="pet-stage pet-${x.mood}">${petSVG(x.sp, x.stage, x.mood, Math.round((70 + x.stage * 10) * (n > 24 ? 0.78 : n > 14 ? 0.9 : 1)), x.gear)}</div>
         <div class="zname">${x.me ? "⭐ " : ""}${escH(x.name)}<small>${escH(x.petName)}</small></div></div>`; }).join("")}
     ${!n ? `<div class="zoo-empty">Bahçe henüz boş 🥚<br><small>Hayvanını seç, bahçeye ilk sen gel!</small></div>` : ""}</div>`;
 }
