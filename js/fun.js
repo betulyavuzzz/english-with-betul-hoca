@@ -1,5 +1,5 @@
 // Oyun dünyası: altın, günlük seri, haftalık görevler, evcil hayvan, kelime albümü
-import { dayKey, weekStart, weekKey } from "./game.js?v=43";
+import { dayKey, weekStart, weekKey } from "./game.js?v=44";
 
 const DAY = 86400000;
 const keyToDate = (k) => new Date(k + "T12:00:00");
@@ -59,7 +59,8 @@ export function goldInfo(ctx) {
     games: (practice?.xpGames || 0) * 2,
     days: streakInfo(practice).gold,
     quests: questGold(practice),
-    album: albumGold(practice, wordsets)
+    album: albumGold(practice, wordsets),
+    srs: Object.keys(practice?.srsLog || {}).length * SRS_GOLD
   };
   const earned = Object.values(parts).reduce((x, y) => x + y, 0);
   const spent = practice?.spent || 0;
@@ -89,3 +90,30 @@ export function petInfo(ctx) {
   const mood = fed <= 1 ? { k: "happy", e: "😊", t: "Mutlu" } : fed <= 3 ? { k: "hungry", e: "😐", t: "Acıktı" } : { k: "sad", e: "😢", t: "Çok aç, onu besle!" };
   return { pet, gp, curMin: PET_STAGES[st].min, stage: st, stageName: PET_STAGES[st].n, size: PET_STAGES[st].size, next, toNext: next ? next.min - gp : 0, mood, fedToday: pet?.fed === dayKey() };
 }
+
+// ---- Akıllı tekrar (Leitner kutuları): 1 → 5. Doğru: bir üst kutu, yanlış: 1. kutu
+export const SRS_INT = [0, 1, 2, 4, 7, 14];   // kutuya göre kaç gün sonra tekrar
+export const SRS_GOLD = 5, SRS_SIZE = 10, SRS_NEW = 5;
+const addDays = (k, n) => { const d = keyToDate(k); d.setDate(d.getDate() + n); return dayKey(d); };
+export function srsPick(practice, words) {
+  const t = dayKey(), srs = practice?.srs || {}, seen = new Set();
+  const uniq = words.filter((w) => { const k = wordKey(w.en); if (!k || seen.has(k)) return false; seen.add(k); return true; });
+  const due = uniq.filter((w) => srs[wordKey(w.en)] && srs[wordKey(w.en)].due <= t).sort((a, b) => srs[wordKey(a.en)].b - srs[wordKey(b.en)].b || (srs[wordKey(a.en)].due < srs[wordKey(b.en)].due ? -1 : 1));
+  const fresh = uniq.filter((w) => !srs[wordKey(w.en)]);
+  const pick = due.slice(0, SRS_SIZE);
+  for (const w of fresh) { if (pick.length >= SRS_SIZE || pick.filter((x) => !srs[wordKey(x.en)]).length >= SRS_NEW) break; pick.push(w); }
+  return { pick, due: due.length, fresh: fresh.length, total: uniq.length,
+    learned: uniq.filter((w) => (srs[wordKey(w.en)]?.b || 0) >= 4).length, doneToday: !!(practice?.srsLog || {})[t] };
+}
+export function srsApply(p, en, ok) {
+  const k = wordKey(en), t = dayKey(), cur = (p.srs || {})[k] || { b: 0, ok: 0, no: 0 };
+  const b = ok ? Math.min(5, (cur.b || 0) + 1) : 1;
+  p.srs = { ...(p.srs || {}), [k]: { b, due: addDays(t, ok ? SRS_INT[b] : 1), ok: (cur.ok || 0) + (ok ? 1 : 0), no: (cur.no || 0) + (ok ? 0 : 1), last: t } };
+  if (ok) wordWeekAdd(p, [k]);
+}
+// Haftanın kelime ustası: bu hafta doğru bildiği farklı kelimeler
+export function wordWeekAdd(p, keys) {
+  const wk = weekKey(); const cur = p.wordWeek?.wk === wk ? p.wordWeek.keys : [];
+  p.wordWeek = { wk, keys: [...new Set([...cur, ...keys.map(wordKey).filter(Boolean)])] };
+}
+export const wordsThisWeek = (practice) => (practice?.wordWeek?.wk === weekKey() ? practice.wordWeek.keys.length : 0);

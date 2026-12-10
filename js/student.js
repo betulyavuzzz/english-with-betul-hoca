@@ -1,13 +1,14 @@
-import { api, isDemo, friendlyError } from "./api.js?v=43";
-import { SITE } from "./config.js?v=43";
-import { SKILLS } from "./defaults.js?v=43";
-import { $, $$, esc, toast, fmtDate, pctClass, speak } from "./ui.js?v=43";
-import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints } from "./player.js?v=43";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=43";
-import { computeBadges, computeStats } from "./badges.js?v=43";
-import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf } from "./fun.js?v=43";
-import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=43";
-import { wordsHome } from "./words.js?v=43";
+import { api, isDemo, friendlyError } from "./api.js?v=44";
+import { SITE } from "./config.js?v=44";
+import { SKILLS } from "./defaults.js?v=44";
+import { $, $$, esc, toast, fmtDate, pctClass, speak } from "./ui.js?v=44";
+import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints } from "./player.js?v=44";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=44";
+import { computeBadges, computeStats } from "./badges.js?v=44";
+import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=44";
+import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=44";
+import { wordsHome } from "./words.js?v=44";
+import { srsSession } from "./srs.js?v=44";
 
 const app = $("#app");
 let settings = null;
@@ -121,8 +122,8 @@ const goldNow = () => goldInfo({ subs, practice, wordsets });
 async function refreshStars() {
   try {
     const e = weeklyEntry(me, profile?.avatar, { subs: Object.values(subs), points, practice });
-    e.pet = petPublic({ subs, practice });
-    if (e.xp > 0 || e.pet) await api.saveWeekly(e);
+    e.pet = petPublic({ subs, practice }); e.words = wordsThisWeek(practice);
+    if (e.xp > 0 || e.pet || e.words) await api.saveWeekly(e);
     const all = (await api.listWeekly(me.grade, me.section, weekKey())).filter((x) => x.xp > 0).sort((a, b) => b.xp - a.xp);
     const myXp = e.xp, above = all.filter((x) => x.xp > myXp && x.uid !== me.uid);
     const next = above.length ? Math.min(...above.map((x) => x.xp)) : null;
@@ -256,7 +257,7 @@ function showHome() {
 function drawTab() {
   $$(".tab").forEach((b) => b.classList.toggle("on", b.dataset.t === tab));
   const body = $("#tabBody");
-  if (tab === "wd") return wordsHome(body, wordsets, practice, onPlayed, settings.units[me.grade] || []);
+  if (tab === "wd") { body.innerHTML = `<div id="srsBox"></div><div id="wmBox"></div><div id="wsBox"></div>`; drawSrsCard(); drawWordMasters(); return wordsHome($("#wsBox"), wordsets, practice, onPlayed, settings.units[me.grade] || []); }
   body.innerHTML = ({ hw: hwList, pr: progressView, fb: fbView, bd: badgesView, fun: funView })[tab]();
   if (tab === "fun") bindFun();
   $$("[data-start]").forEach((b) => b.onclick = () => start(b.dataset.start));
@@ -691,7 +692,50 @@ function confetti() {
   document.body.appendChild(box); setTimeout(() => box.remove(), 3500);
 }
 
-async function onPlayed({ setId, mode, score, total, moves, pairs, ms, learned = [] }) {
+// ---------------------------------------------------------------- 🧠 Günün kelimeleri + kelime ustaları
+const allWords = () => wordsets.flatMap((w) => w.words || []);
+function drawSrsCard() {
+  const box = $("#srsBox"); if (!box) return;
+  const S = srsPick(practice, allWords());
+  if (!S.total) { box.innerHTML = ""; return; }
+  box.innerHTML = `<div class="card srs-card"><div class="row between" style="gap:12px;flex-wrap:wrap"><div><h3 style="margin:0">🧠 Günün Kelimeleri</h3>
+    <p class="small muted" style="margin:4px 0 0">Akıllı tekrar: iyi bildiğin kelimeler seyrek, zorlandıkların sık gelir. Her gün 5 dakika! Bitirince <b>+${SRS_GOLD} 🪙</b></p>
+    <div class="srs-stats"><span>📚 ${S.total} kelime</span><span>✅ ${S.learned} iyi biliyorum</span><span>⏰ ${S.due} tekrar bekliyor</span><span>🆕 ${S.fresh} yeni</span></div></div>
+    ${S.doneToday ? `<div class="center"><div style="font-size:40px">✅</div><b>Bugünkü tekrar bitti!</b><br><span class="small muted">Yarın yeni kelimeler gelecek.</span>${S.pick.length ? `<br><button class="btn ghost sm" id="srsMore" style="margin-top:6px">Biraz daha çalış</button>` : ""}</div>`
+      : `<button class="btn gold lg" id="srsGo" ${S.pick.length ? "" : "disabled"}>${S.pick.length ? `Başla (${S.pick.length} kelime) →` : "Bugün tekrar yok 🎉"}</button>`}</div></div>`;
+  const start = () => {
+    const pick = srsPick(practice, allWords()).pick; if (!pick.length) return toast("Şu an tekrar edilecek kelime yok 🎉");
+    const p = pr0();
+    app.className = "wrap"; window.scrollTo(0, 0);
+    srsSession(app, { words: pick, all: allWords(), srs: p.srs || {},
+      onAnswer: (w, ok) => { srsApply(p, w.en, ok); if (ok) { const have = new Set(p.album || []); const k = wordKey(w.en); if (!have.has(k)) { p.album = [...have, k]; p.albumLog = { ...(p.albumLog || {}), [dayKey()]: ((p.albumLog || {})[dayKey()] || 0) + 1 }; } } },
+      onExit: () => { savePr(p).then(() => { showHome(); }); },
+      onDone: async ({ right, asked }) => {
+        const first = !(p.srsLog || {})[dayKey()];
+        p.srsLog = { ...(p.srsLog || {}), [dayKey()]: { n: asked, ok: right } };
+        await savePr(p); refreshStars();
+        if (first) confetti();
+        app.innerHTML = `<div class="card result"><div class="big">🧠</div><h2>${right}/${asked} doğru</h2>
+          <p class="muted">${first ? `+${SRS_GOLD} 🪙 kazandın! ` : ""}Doğru bildiğin kelimeler üst kutuya çıktı; yanlışlar yarın tekrar gelecek.<br>Bu hafta <b>${wordsThisWeek(p)}</b> farklı kelimeyi doğru bildin! 🏆</p>
+          <button class="btn gold" id="hm">🏠 Ana sayfa</button></div>`;
+        $("#hm").onclick = () => { tab = "wd"; showHome(); };
+      } });
+  };
+  if ($("#srsGo")) $("#srsGo").onclick = start;
+  if ($("#srsMore")) $("#srsMore").onclick = start;
+}
+async function drawWordMasters() {
+  const box = $("#wmBox"); if (!box) return;
+  let list = [];
+  try { list = (await api.listWeekly(me.grade, me.section, weekKey())).filter((x) => x.words > 0).sort((a, b) => b.words - a.words); } catch {}
+  const mine = wordsThisWeek(practice);
+  if (!list.length && !mine) { box.innerHTML = ""; return; }
+  box.innerHTML = `<div class="card"><h3 style="margin:0 0 8px">🏆 Haftanın kelime ustaları <span class="small muted">(${weekLabel()})</span></h3>
+    ${list.length ? podiumHtml(list.slice(0, 3).map((x) => ({ ...x, xp: x.words })), me.uid).replace(/XP/g, "kelime") : ""}
+    <p class="small muted center" style="margin:8px 0 0">Sen bu hafta <b>${mine}</b> farklı kelimeyi doğru bildin. Günün Kelimeleri, Dinle-Seç ve Yazım oyunlarıyla artır! 💪</p></div>`;
+}
+
+async function onPlayed({ setId, mode, score, total, moves, pairs, ms, learned = [], missed = [] }) {
   const lvBefore = xpNow().level;
   const p = practice || { uid: me.uid, grade: me.grade, section: me.section, games: 0, log: {}, best: {} };
   const k = dayKey();
@@ -705,6 +749,12 @@ async function onPlayed({ setId, mode, score, total, moves, pairs, ms, learned =
     if (score / total < QUIZ_MIN_CORRECT) { ok = false; msg = `XP için en az ${Math.ceil(total * QUIZ_MIN_CORRECT)} doğru gerekiyor. Kartlarla çalışıp tekrar dene! 💪`; }
     else if (ms / total < QUIZ_MIN_MS) { ok = false; msg = "Çok hızlı bastın! Dinleyip düşünerek cevap verirsen XP kazanırsın. 🎧"; }
   }
+  if (mode === "spell") {
+    p.spellMiss = { ...(p.spellMiss || {}) }; missed.forEach((m) => { const k2 = wordKey(m); p.spellMiss[k2] = (p.spellMiss[k2] || 0) + 1; });
+    if (score / total < QUIZ_MIN_CORRECT) { ok = false; msg = `XP için en az ${Math.ceil(total * QUIZ_MIN_CORRECT)} doğru yazman gerekiyor. Kartlarla çalışıp tekrar dene! 🐝`; }
+    else if (ms / total < 2500) { ok = false; msg = "Çok hızlı geçtin! Dikkatlice yazarsan XP kazanırsın. ✍️"; }
+  }
+  if (learned.length && (mode === "spell" || mode === "quiz") && ok) wordWeekAdd(p, learned);
   if (mode === "memory" && score < MEMORY_MIN_STARS) { ok = false; msg = `XP için en az ${MEMORY_MIN_STARS} yıldız gerekiyor; daha az hamlede bitirmeye çalış! 🧠`; }
   let newWords = 0;
   if (ok && learned.length) {

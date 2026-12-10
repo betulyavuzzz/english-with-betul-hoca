@@ -1,16 +1,16 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=43";
-import { SITE } from "./config.js?v=43";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=43";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=43";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=43";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints } from "./player.js?v=43";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=43";
-import { SEED_WORDSETS } from "./seed.js?v=43";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=43";
-import { computeBadges, computeStats } from "./badges.js?v=43";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic } from "./fun.js?v=43";
-import { petSVG } from "./petart.js?v=43";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=43";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=44";
+import { SITE } from "./config.js?v=44";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=44";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=44";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=44";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints } from "./player.js?v=44";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=44";
+import { SEED_WORDSETS } from "./seed.js?v=44";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=44";
+import { computeBadges, computeStats } from "./badges.js?v=44";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=44";
+import { petSVG } from "./petart.js?v=44";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=44";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -848,9 +848,9 @@ async function publishStars() {
   for (const st of students) {
     const pr = practices.find((p) => p.uid === st.uid);
     const e = weeklyEntry(st, profiles[st.uid], { subs: submissions.filter((x) => x.uid === st.uid), points: points.filter((p) => p.uid === st.uid), practice: pr });
-    e.pet = petPublic({ subs: Object.fromEntries(submissions.filter((x) => x.uid === st.uid).map((x) => [x.assignmentId, x])), practice: pr });
-    const ck = e.xp + e.week + JSON.stringify(e.pet);
-    if ((!e.xp && !e.pet) || starsCache[st.uid] === ck) continue;
+    e.pet = petPublic({ subs: Object.fromEntries(submissions.filter((x) => x.uid === st.uid).map((x) => [x.assignmentId, x])), practice: pr }); e.words = wordsThisWeek(pr);
+    const ck = e.xp + e.week + JSON.stringify(e.pet) + e.words;
+    if ((!e.xp && !e.pet && !e.words) || starsCache[st.uid] === ck) continue;
     starsCache[st.uid] = ck;
     await api.saveWeekly(e);
   }
@@ -880,14 +880,57 @@ function messages(a) {
 }
 
 // ---------------------------------------------------------------- Kelime setleri
+// Kelime ustaları + sınıfın zor kelimeleri
+function hardWords() {
+  const dict = {}; wordsets.forEach((w) => (w.words || []).forEach((x) => { dict[wordKey(x.en)] = dict[wordKey(x.en)] || x; }));
+  const agg = {};
+  visStudents().forEach((st) => {
+    const pr = practices.find((p) => p.uid === st.uid); if (!pr) return;
+    Object.entries(pr.srs || {}).forEach(([k, v]) => { if (!v.no) return; const a = (agg[k] = agg[k] || { k, wrong: 0, who: new Set() }); a.wrong += v.no; if ((v.b || 0) <= 2) a.who.add(st.name.split(" ")[0]); });
+    Object.entries(pr.spellMiss || {}).forEach(([k, n]) => { const a = (agg[k] = agg[k] || { k, wrong: 0, who: new Set() }); a.wrong += n; a.who.add(st.name.split(" ")[0]); });
+  });
+  return Object.values(agg).filter((a) => dict[a.k]).map((a) => ({ ...a, w: dict[a.k] })).sort((x, y) => y.who.size - x.who.size || y.wrong - x.wrong);
+}
+function wordInsights() {
+  const studs = visStudents();
+  const masters = studs.map((st) => ({ st, n: wordsThisWeek(practices.find((p) => p.uid === st.uid)) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n);
+  const hard = hardWords().slice(0, 15);
+  return `<div class="grid" style="margin-top:16px">
+    <div class="card"><h3>🏆 Haftanın kelime ustaları</h3><p class="small muted" style="margin-top:-6px">Bu hafta Günün Kelimeleri, Dinle-Seç ve Yazım'da doğru bildiği farklı kelime sayısı.</p>
+      ${masters.length ? masters.slice(0, 10).map((x, i) => `<div class="row between" style="padding:4px 0;border-bottom:1px solid #f0ece0"><span>${["🥇", "🥈", "🥉"][i] || `${i + 1}.`} ${esc(x.st.name)} <span class="small muted">${x.st.section}</span></span><b>${x.n} kelime</b></div>`).join("") : `<p class="muted">Bu hafta henüz kimse kelime çalışmadı.</p>`}</div>
+    <div class="card"><div class="row between"><h3 style="margin:0">📊 Sınıfın zor kelimeleri</h3>${hard.length ? `<button class="btn gold sm" id="hardHw">🔁 Bunlardan tekrar ödevi yap</button>` : ""}</div>
+      <p class="small muted" style="margin:4px 0 8px">Günün Kelimeleri ve Yazım oyununda en çok yanlış yapılan kelimeler. Kişi sayısı: hâlâ zorlanan öğrenci.</p>
+      ${hard.length ? `<div class="tbl-wrap"><table class="tbl"><tr><th>Kelime</th><th class="c">Zorlanan</th><th class="c">Yanlış</th><th>Kimler</th></tr>${hard.map((h) => `<tr><td><b>${esc(h.w.e || "")} ${esc(h.w.en)}</b><br><span class="small muted">${esc(h.w.tr)}</span></td><td class="c"><b>${h.who.size}</b></td><td class="c">${h.wrong}</td><td class="small">${[...h.who].slice(0, 6).map(esc).join(", ")}${h.who.size > 6 ? "…" : ""}</td></tr>`).join("")}</table></div>` : `<p class="muted">Henüz yeterli veri yok. Öğrenciler Günün Kelimeleri ve Yazım oyununu oynadıkça burası dolacak.</p>`}</div></div>`;
+}
+function bindWordInsights(m) {
+  const b = $("#hardHw"); if (!b) return;
+  b.onclick = async () => {
+    const hard = hardWords().slice(0, 12).map((h) => h.w);
+    const all = wordsets.flatMap((w) => w.words || []);
+    const sh = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((x) => x[1]);
+    const opt = (w, key) => { const o = sh([w[key], ...sh(all.filter((x) => x[key] !== w[key])).slice(0, 3).map((x) => x[key])]); return { options: o, answer: o.indexOf(w[key]) }; };
+    const items = [];
+    hard.forEach((w, i) => {
+      if (i % 3 === 0) items.push({ type: "mcq", skill: "V", prompt: `“${w.tr}” İngilizcesi hangisi?`, ...(w.e ? { emoji: w.e } : {}), ...opt(w, "en") });
+      if (i % 3 === 1) items.push({ type: "listen", skill: "L", audio: w.en, prompt: "Listen. What does it mean?", ...opt(w, "tr") });
+      if (i % 3 === 2) items.push({ type: "type", skill: "W", prompt: `İngilizcesini yaz: ${w.e || ""} ${w.tr}`, accept: [w.en], example: w.en });
+    });
+    hard.forEach((w) => items.push({ type: "type", skill: "W", prompt: `Yaz: ${w.e || ""} ${w.tr}`, accept: [w.en], example: w.en }));
+    const d = new Date(); const title = `🔁 Zor Kelimeler Tekrarı — ${d.toLocaleDateString("tr-TR", { day: "numeric", month: "long" })}`;
+    await api.saveAssignment({ grade, unit: Math.max(1, ...wordsets.map((w) => w.unit || 1)), week: 0, attempts: 3, dueDate: "", sections: secFilter ? [secFilter] : defaultSecs(), title, description: "Sınıfın en çok zorlandığı kelimelerden otomatik hazırlandı. Her kelime iki kez geliyor: önce tanı, sonra yaz!", items, published: false });
+    await reload(); toast("Taslak ödev oluşturuldu. Ödevler sayfasından kontrol edip yayınlayın.", "ok");
+  };
+}
 function vWords(m) {
   m.innerHTML = `<div class="row between"><h2>🃏 ${grade}. sınıf kelime setleri</h2><div class="row">${grade === 5 ? `<button class="btn ghost sm" id="wseed">⭐ Hazır setleri yükle</button>` : ""}<button class="btn gold" id="wnew">+ Yeni set</button></div></div>
     <p class="small muted">Öğrenciler yayındaki setlerle kartlar, hafıza oyunu ve dinle-seç oyunu oynar. Başarıyla bitirilen her oyun +2 XP kazandırır.</p>
     ${wordsets.length ? `<div class="tbl-wrap"><table class="tbl"><tr><th>Ünite</th><th>Set</th><th class="c">Kelime</th><th class="c">Durum</th><th></th></tr>${wordsets.map((w) => `<tr><td>${w.unit}. ${esc(unitName(w.unit))}</td><td><b>${esc(w.title)}</b><br><span class="small muted">${esc(w.words.slice(0, 6).map((x) => x.en).join(", "))}…</span></td><td class="c">${w.words.length}</td>
       <td class="c"><button class="btn sm ${w.published ? "" : "ghost"}" data-wpub="${w.id}">${w.published ? "Yayında" : "Taslak"}</button></td><td><button class="btn ghost sm" data-wed="${w.id}">✏️</button> <button class="btn ghost sm" data-wdel="${w.id}">🗑</button></td></tr>`).join("")}</table></div>` : `<div class="card empty"><div class="big">🃏</div><p>Henüz kelime seti yok.</p></div>`}
+    ${wordInsights()}
     <div class="card" style="margin-top:16px"><h3>👀 Öğrencilerin kelime oyunu kullanımı</h3>
       <p class="small muted" style="margin-top:-6px">XP sadece başarılı oyunlardan gelir: Dinle-Seç'te en az %75 doğru ve acele etmeden, Hafıza'da en az 2 yıldız; günde en fazla ${GAME_DAILY_XP_LIMIT} oyun. ⚠️ = çok oynayıp az başaran öğrenci.</p>
       ${practices.length ? `<div class="tbl-wrap"><table class="tbl"><tr><th>Öğrenci</th><th class="c">Oynanan</th><th class="c">Başarılı (XP)</th><th class="c">Dinle-Seç doğruluk</th><th class="c">Bu hafta</th><th></th></tr>${practices.sort((a, b) => (b.games || 0) - (a.games || 0)).map((p) => { const st = students.find((x) => x.uid === p.uid); if (!st) return ""; const wk = Object.entries(p.log || {}).filter(([k]) => new Date(k + "T12:00") >= weekStart()).reduce((x, [, n]) => x + n, 0); const acc = p.quizTotal ? Math.round((p.quizRight / p.quizTotal) * 100) : null; const warn = (p.games || 0) >= 8 && (p.xpGames || 0) / (p.games || 1) < 0.4; return `<tr><td>${warn ? "⚠️ " : ""}${st.section}·${st.no} ${esc(st.name)}</td><td class="c">${p.games || 0}</td><td class="c"><b>${p.xpGames || 0}</b></td><td class="c">${acc == null ? "–" : `<span class="cell-score score ${pctClass(acc)}">%${acc}</span>`}</td><td class="c">${wk}</td><td><button class="btn ghost sm" data-preset="${p.uid}" title="Oyun XP'sini sıfırla">↺ XP sıfırla</button></td></tr>`; }).join("")}</table></div>` : `<p class="muted small">Henüz oyun oynanmadı.</p>`}</div>`;
+  bindWordInsights(m);
   if ($("#wseed")) $("#wseed").onclick = async () => { for (const w of SEED_WORDSETS) if (w.grade === grade && !wordsets.some((x) => x.title === w.title)) await api.saveWordset({ ...structuredClone(w), published: true }); await reload(); vWords(m); toast("Hazır setler eklendi", "ok"); };
   $$("[data-preset]").forEach((b) => b.onclick = async () => {
     const p = practices.find((x) => x.uid === b.dataset.preset); const st = students.find((x) => x.uid === p.uid);
