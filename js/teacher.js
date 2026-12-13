@@ -1,17 +1,17 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=58";
-import { SITE } from "./config.js?v=58";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=58";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=58";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=58";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=58";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=58";
-import { SEED_WORDSETS } from "./seed.js?v=58";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=58";
-import { computeBadges, computeStats } from "./badges.js?v=58";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=58";
-import { petSVG } from "./petart.js?v=58";
-import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=58";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=58";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=59";
+import { SITE } from "./config.js?v=59";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=59";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=59";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=59";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=59";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=59";
+import { SEED_WORDSETS } from "./seed.js?v=59";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=59";
+import { computeBadges, computeStats } from "./badges.js?v=59";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=59";
+import { petSVG } from "./petart.js?v=59";
+import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=59";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=59";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -90,7 +90,7 @@ function login(notTeacher) {
 const NAV = [["home", "🏠", "Genel bakış"], ["last", "🎯", "Son ödev"], ["dn", "🏁", "Deneme Akademisi"], ["cls", "📱", "Sınıf modu"], ["wd", "🃏", "Kelimeler"], ["hw", "📝", "Ödevler"], ["res", "📊", "Sonuçlar"], ["fb", "💬", "Geri bildirim"], ["gb", "📒", "Not defteri"], ["kr", "📄", "Karneler"], ["bd", "🏅", "Rozetler"], ["zoo", "🏞️", "Sınıf bahçesi"], ["st", "👥", "Öğrenciler"], ["set", "⚙️", "Ayarlar"]];
 function shell() {
   app.innerHTML = `<div class="tlayout"><nav class="side">
-      <div class="gsel"><select id="gs">${(me.admin ? [5, 6, 7, 8] : myGrades()).map((g) => `<option value="${g}" ${g === grade ? "selected" : ""}>${g}. sınıflar${settings.activeGrades.includes(g) ? "" : " (kapalı)"}</option>`).join("")}</select></div>
+      <div class="gsel"><select id="gs">${(me.admin ? [5, 6, 7, 8] : myGrades()).map((g) => `<option value="${g}" ${g === grade ? "selected" : ""}>${g}. sınıflar${settings.activeGrades.includes(g) ? "" : g === 6 ? " (özel ders)" : " (kapalı)"}</option>`).join("")}</select></div>
       ${NAV.filter(([k]) => me.admin || k !== "set").map(([k, i, t]) => `<button data-v="${k}">${i} ${t}</button>`).join("")}
     </nav><main class="main" id="main"></main></div>`;
   $("#gs").onchange = async (e) => { grade = Number(e.target.value); secFilter = ""; await reload(); draw(); };
@@ -1031,7 +1031,7 @@ function bindWordInsights(m) {
   };
 }
 function vWords(m) {
-  m.innerHTML = `<div class="row between"><h2>🃏 ${grade}. sınıf kelime setleri</h2><div class="row">${grade === 5 ? `<button class="btn ghost sm" id="wseed">⭐ Hazır setleri yükle</button>` : ""}<button class="btn gold" id="wnew">+ Yeni set</button></div></div>
+  m.innerHTML = `<div class="row between"><h2>🃏 ${grade}. sınıf kelime setleri</h2><div class="row">${SEED_WORDSETS.some((w) => w.grade === grade && !wordsets.some((x) => x.title === w.title)) ? `<button class="btn gold sm" id="wseed">⭐ Hazır setleri yükle</button>` : ""}<button class="btn gold" id="wnew">+ Yeni set</button></div></div>
     <p class="small muted">Öğrenciler yayındaki setlerle kartlar, hafıza oyunu ve dinle-seç oyunu oynar. Başarıyla bitirilen her oyun +2 XP kazandırır.</p>
     ${wordsets.length ? `<div class="tbl-wrap"><table class="tbl"><tr><th>Ünite</th><th>Set</th><th class="c">Kelime</th><th class="c">Durum</th><th></th></tr>${wordsets.map((w) => `<tr><td>${w.unit}. ${esc(unitName(w.unit))}</td><td><b>${esc(w.title)}</b><br><span class="small muted">${esc(w.words.slice(0, 6).map((x) => x.en).join(", "))}…</span></td><td class="c">${w.words.length}</td>
       <td class="c"><button class="btn sm ${w.published ? "" : "ghost"}" data-wpub="${w.id}">${w.published ? "Yayında" : "Taslak"}</button></td><td><button class="btn ghost sm" data-wed="${w.id}">✏️</button> <button class="btn ghost sm" data-wdel="${w.id}">🗑</button></td></tr>`).join("")}</table></div>` : `<div class="card empty"><div class="big">🃏</div><p>Henüz kelime seti yok.</p></div>`}
