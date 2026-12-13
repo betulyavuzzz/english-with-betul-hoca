@@ -1,5 +1,5 @@
 // Etkinlik oynatıcı ve puanlama
-import { esc, shuffle, speak } from "./ui.js?v=56";
+import { esc, shuffle, speak } from "./ui.js?v=57";
 
 export const itemPoints = (it) => (it.type === "write" ? Number(it.points || 3) : Number(it.points || 1));
 
@@ -90,7 +90,7 @@ export function correctText(it) {
 //  notlar hep gelir (sırasıyla), sorular havuzdan rastgele; zorluk (lv) sırasına dizilir
 // ---------------------------------------------------------------
 export const TAGS = {
-  kok: ["🎯", "Soru kökü okuma", 0], dlg: ["💬", "Diyalog tamamlama", 1], vis: ["📅", "Tablo / görsel", 2], read: ["📖", "Okuma parçası", 3],
+  kok: ["🎯", "Soru kökü okuma", 0], ref: ["🔗", "Gönderim (it, them…)", 1], onc: ["🧩", "Öncüllü (I–IV)", 2], inf: ["🔍", "İnce anlam (every, some…)", 3], dlg: ["💬", "Diyalog tamamlama", 1], vis: ["📅", "Tablo / görsel", 2], read: ["📖", "Okuma parçası", 3],
   neg: ["🚫", "Olumsuz soru (NOT)", 4], voc: ["🔤", "Kelime & anlam", 5], ord: ["🔢", "Sıralama & eleme", 6]
 };
 export function drawSet(a) {

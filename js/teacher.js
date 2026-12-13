@@ -1,17 +1,17 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=56";
-import { SITE } from "./config.js?v=56";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=56";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=56";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=56";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=56";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=56";
-import { SEED_WORDSETS } from "./seed.js?v=56";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=56";
-import { computeBadges, computeStats } from "./badges.js?v=56";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=56";
-import { petSVG } from "./petart.js?v=56";
-import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=56";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=56";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=57";
+import { SITE } from "./config.js?v=57";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=57";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=57";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=57";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=57";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=57";
+import { SEED_WORDSETS } from "./seed.js?v=57";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=57";
+import { computeBadges, computeStats } from "./badges.js?v=57";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=57";
+import { petSVG } from "./petart.js?v=57";
+import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=57";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=57";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -136,13 +136,13 @@ function vDeneme(m) {
     return { st, ss, T, step: L.filter((a, i) => passed(a, ss[i])).length, lastD };
   });
   const cls = {}; rows.forEach((r) => Object.entries(r.T).forEach(([k, [d, n]]) => { cls[k] = cls[k] || [0, 0]; cls[k][0] += d; cls[k][1] += n; }));
-  const hit = rows.filter((r) => r.lastD != null && r.lastD >= 8).length, tried = rows.filter((r) => r.lastD != null).length;
+  const GOAL = grade === 6 ? 10 : 8, hit = rows.filter((r) => r.lastD != null && r.lastD >= GOAL).length, tried = rows.filter((r) => r.lastD != null).length;
   const cell = (a, s) => !s ? `<td class="dn-c none">·</td>` : `<td class="dn-c ${passed(a, s) ? "ok" : (s.best ?? s.percent) >= (a.minScore || 80) ? "half" : "no"}" title="${s.attempts || 1} deneme · son ${s.percent} · ${s.passes || 0} geçiş${s.dyb ? ` · D${s.dyb[0]} Y${s.dyb[1]} B${s.dyb[2]}` : ""}">${s.best ?? s.percent}<small>${s.attempts || 1}×</small></td>`;
   const pc = (x) => x ? Math.round(100 * x[0] / x[1]) : null;
   const col = (p) => p == null ? "" : p >= 80 ? "#1f9d63" : p >= 60 ? "#f6a04d" : "#d64545";
   m.innerHTML = `<div class="row between"><h2 style="margin:0">🏁 Deneme Akademisi</h2>${secSelect()}</div>${pubBtn}
     <div class="grid" style="margin-top:12px">
-      <div class="card"><h3>🎯 8/10 hedefi</h3><div class="pct" style="color:${col(tried ? 100 * hit / tried : null)}">${hit}<small>/${tried || 0}</small></div><p class="small muted">Son mini denemesinde 8 ve üstü doğru yapan öğrenci (deneme çözenler içinde).</p></div>
+      <div class="card"><h3>🎯 ${GOAL}/10 hedefi</h3><div class="pct" style="color:${col(tried ? 100 * hit / tried : null)}">${hit}<small>/${tried || 0}</small></div><p class="small muted">Son mini denemesinde ${GOAL} ve üstü doğru yapan öğrenci (deneme çözenler içinde).</p></div>
       <div class="card"><h3>📊 Sınıfın soru tipleri</h3>${Object.keys(TAGS).map((k) => { const p = pc(cls[k]); return `<div class="ak-tag"><span>${TAGS[k][0]} ${TAGS[k][1]}</span><div class="ak-bar"><i style="width:${p || 0}%;background:${col(p)}"></i></div><b>${p == null ? "—" : p + "%"}</b></div>`; }).join("")}</div>
     </div>
     <div class="card" style="overflow:auto"><h3>Öğrenci × adım</h3><p class="small muted" style="margin-top:-6px">Hücre: en iyi puan · küçük sayı deneme sayısı. 🟩 adım geçildi · 🟨 80+ aldı ama tekrar gerekiyor · 🟥 henüz 80 altı. Üzerine gelince ayrıntı.</p>
