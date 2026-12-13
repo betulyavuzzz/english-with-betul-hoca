@@ -22,7 +22,7 @@ export const SITE = {
   name: "English with Betül Hoca",
   school: "Kocatepe Ortaokulu",
   teacher: "Betül Dönmez",
-  slogan: "Kocatepe fark yaratır"
+  slogan: "Kocatepeli fark yaratır"
 };
 
 export const DEMO = !FIREBASE_CONFIG.apiKey || new URLSearchParams(location.search).has("demo");

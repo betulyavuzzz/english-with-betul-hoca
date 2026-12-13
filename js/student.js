@@ -1,14 +1,14 @@
-import { api, isDemo, friendlyError } from "./api.js?v=54";
-import { SITE } from "./config.js?v=54";
-import { SKILLS } from "./defaults.js?v=54";
-import { $, $$, esc, toast, fmtDate, pctClass, speak } from "./ui.js?v=54";
-import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS } from "./player.js?v=54";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=54";
-import { computeBadges, computeStats } from "./badges.js?v=54";
-import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=54";
-import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=54";
-import { wordsHome } from "./words.js?v=54";
-import { srsSession } from "./srs.js?v=54";
+import { api, isDemo, friendlyError } from "./api.js?v=55";
+import { SITE } from "./config.js?v=55";
+import { SKILLS } from "./defaults.js?v=55";
+import { $, $$, esc, toast, fmtDate, pctClass, speak } from "./ui.js?v=55";
+import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS } from "./player.js?v=55";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=55";
+import { computeBadges, computeStats } from "./badges.js?v=55";
+import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=55";
+import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=55";
+import { wordsHome } from "./words.js?v=55";
+import { srsSession } from "./srs.js?v=55";
 
 const app = $("#app");
 let settings = null;
@@ -32,11 +32,15 @@ api.onAuth(async (s) => {
 });
 
 // ---------------------------------------------------------------- Giriş
+// Özel ders: ?o=1 linkiyle (ya da 6. sınıf öğrencisi girince) okul adı/sloganı gösterilmez
+const O_LINK = /[?&]o=1/.test(location.search);
+try { if (O_LINK) localStorage.setItem("ewbh-o", "1"); } catch {}
+const isPrivate = () => { try { return O_LINK || localStorage.getItem("ewbh-o") === "1" || me?.grade === 6; } catch { return O_LINK || me?.grade === 6; } };
 function showLogin(orphan) {
   $("#who").classList.add("hidden"); $("#logout").classList.add("hidden");
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem("ewbh-last") || "{}"); } catch {}
-  let grade = saved.grade && settings.activeGrades.includes(saved.grade) ? saved.grade : settings.activeGrades[0];
+  let grade = isPrivate() ? 6 : saved.grade && settings.activeGrades.includes(saved.grade) ? saved.grade : settings.activeGrades[0];
   app.className = "wrap narrow";
   const floaters = ["🦊", "📚", "⭐", "🐼", "✏️", "🎧", "🦄", "🏆"];
   app.innerHTML = `
@@ -44,8 +48,8 @@ function showLogin(orphan) {
     <div class="hero"><div class="hero-av">${saved.av ? avatarHtml(saved.av, 84) : `<span class="wave">👋</span>`}</div><h1>${saved.name ? `Welcome back, <span>${esc(saved.name)}</span>!` : `Hello, <span>friend</span>!`}</h1><p>Ödevlerine ulaşmak için giriş yap.</p></div>
     <form class="card login-card" id="lf" autocomplete="off">
       <label>Sınıfın</label>
-      <div class="grade-pick">${[5, 6, 7, 8].map((g) => {
-        const on = settings.activeGrades.includes(g);
+      <div class="grade-pick">${(isPrivate() ? [6] : [5, 6, 7, 8]).map((g) => {
+        const on = isPrivate() || settings.activeGrades.includes(g);
         return `<button type="button" class="grade-btn g${g}" data-g="${g}" ${on ? "" : "disabled"}>${g}<small>${on ? "sınıf" : "yakında"}</small></button>`;
       }).join("")}</div>
       <div class="row" style="gap:12px">
@@ -57,7 +61,7 @@ function showLogin(orphan) {
       <button class="btn gold lg block" id="lbtn">Let's go! 🚀</button>
       <p class="small muted center" style="margin:14px 0 0">Şifreni unuttuysan öğretmenine sor.</p>
     </form>
-    <div class="foot">${SITE.school} · <b>${SITE.slogan}</b><br><a href="ogretmen.html" class="small">Öğretmen girişi</a></div>`;
+    <div class="foot">${isPrivate() ? `<b>${SITE.name}</b>` : `${SITE.school} · <b>${SITE.slogan}</b>`}<br><a href="ogretmen.html" class="small">Öğretmen girişi</a></div>`;
   const setGrade = (g) => {
     grade = g;
     $$(".grade-btn").forEach((b) => b.classList.toggle("on", Number(b.dataset.g) === g));
@@ -97,7 +101,7 @@ async function loadMine() {
   wordsets = ws; practice = pr;
   // Demo: Deneme Akademisi'ni otomatik ekle (gerçek sistemde öğretmen JSON ile yükler)
   if (isDemo && !as.some((a) => a.series)) {
-    try { const da = await (await fetch("data/deneme-akademisi.json?v=54")).json();
+    try { const da = await (await fetch("data/deneme-akademisi.json?v=55")).json();
       for (const a of da) { a.published = true; a.sections = []; a.grade = me.grade; as.push({ ...a, id: await api.saveAssignment(a) }); } } catch {}
   }
   assignments = as.filter((a) => !a.sections?.length || a.sections.includes(me.section));
@@ -202,7 +206,7 @@ function avatarCatalog() {
   const free = (e) => ({ e, n: "", req: {} });
   return {
     base: [...AV_BASES.map(free), ...LOCKED_BASES],
-    bg: [...AV_BGS.map((c, i) => ({ i, c, req: {} })), ...LOCKED_BGS.map((x, k) => ({ ...x, i: AV_BGS.length + k }))],
+    bg: [...AV_BGS.map((c, i) => ({ i, c, req: {} })), ...LOCKED_BGS.map((x, k) => ({ ...x, n: isPrivate() && x.n === "Kocatepe" ? "Lacivert & altın" : x.n, i: AV_BGS.length + k }))],
     acc: AV_ACCS, side: AV_SIDES, frame: AV_FRAMES
   };
 }
