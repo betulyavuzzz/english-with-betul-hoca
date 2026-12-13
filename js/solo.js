@@ -3,7 +3,7 @@
 //  Podyum yerine: kendinle yarış, haftalık lig, rekorlar, hedef sandığı
 //  Sınıf bahçesi yerine: hayvanımın evi · Ek: Betül Hoca'ya meydan okuma
 // ---------------------------------------------------------------
-import { weekStart, dayKey, ACADEMY_XP, BOX_XP, GAME_DAILY_XP_LIMIT, SHOP } from "./game.js?v=59";
+import { weekStart, dayKey, ACADEMY_XP, BOX_XP, GAME_DAILY_XP_LIMIT, SHOP } from "./game.js?v=60";
 
 const DAY = 864e5;
 // [from, to) aralığındaki XP (weeklyXP ile aynı kurallar)
