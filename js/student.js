@@ -1,14 +1,15 @@
-import { api, isDemo, friendlyError } from "./api.js?v=57";
-import { SITE } from "./config.js?v=57";
-import { SKILLS } from "./defaults.js?v=57";
-import { $, $$, esc, toast, fmtDate, pctClass, speak } from "./ui.js?v=57";
-import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS } from "./player.js?v=57";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=57";
-import { computeBadges, computeStats } from "./badges.js?v=57";
-import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=57";
-import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=57";
-import { wordsHome } from "./words.js?v=57";
-import { srsSession } from "./srs.js?v=57";
+import { api, isDemo, friendlyError } from "./api.js?v=58";
+import { SITE } from "./config.js?v=58";
+import { SKILLS } from "./defaults.js?v=58";
+import { $, $$, esc, toast, fmtDate, pctClass, speak } from "./ui.js?v=58";
+import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS } from "./player.js?v=58";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=58";
+import { computeBadges, computeStats } from "./badges.js?v=58";
+import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=58";
+import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=58";
+import { wordsHome } from "./words.js?v=58";
+import { srsSession } from "./srs.js?v=58";
+import { soloStats, chestState, rollChest, chestKey, HOME_ITEMS, homeInfo, duelState, duelCheck, DUEL_GOLD, LEAGUES } from "./solo.js?v=58";
 
 const app = $("#app");
 let settings = null;
@@ -35,6 +36,8 @@ api.onAuth(async (s) => {
 // Özel ders: ?o=1 linkiyle (ya da 6. sınıf öğrencisi girince) okul adı/sloganı gösterilmez
 const O_LINK = /[?&]o=1/.test(location.search);
 try { if (O_LINK) localStorage.setItem("ewbh-o", "1"); } catch {}
+const solo = () => isPrivate();   // özel ders öğrencisi: sınıf yerine kendisiyle yarışır
+const soloNow = () => soloStats({ subs: Object.values(subs), points, practice });
 const isPrivate = () => { try { return O_LINK || localStorage.getItem("ewbh-o") === "1" || me?.grade === 6; } catch { return O_LINK || me?.grade === 6; } };
 function showLogin(orphan) {
   $("#who").classList.add("hidden"); $("#logout").classList.add("hidden");
@@ -101,7 +104,7 @@ async function loadMine() {
   wordsets = ws; practice = pr;
   // Demo: Deneme Akademisi'ni otomatik ekle (gerçek sistemde öğretmen JSON ile yükler)
   if (isDemo && !as.some((a) => a.series)) {
-    try { const da = await (await fetch("data/deneme-akademisi.json?v=57")).json();
+    try { const da = await (await fetch("data/deneme-akademisi.json?v=58")).json();
       for (const a of da) { a.published = true; a.sections = []; a.grade = me.grade; as.push({ ...a, id: await api.saveAssignment(a) }); } } catch {}
   }
   assignments = as.filter((a) => !a.sections?.length || a.sections.includes(me.section));
@@ -281,7 +284,7 @@ function showHome() {
       <div class="stats">
         <div class="stat s1"><b>${done.length}</b><span>ödev bitti</span></div>
         <div class="stat s2"><b>${done.length ? avg(done.map(scoreOf)) : "–"}</b><span>ortalama</span></div>
-        <div class="stat s3"><b>${plusTotal > 0 ? "+" : ""}${plusTotal}</b><span>sınıf puanı</span></div>
+        ${solo() ? `<div class="stat s3"><b>${soloNow().thisWeek}</b><span>bu hafta XP</span></div>` : `<div class="stat s3"><b>${plusTotal > 0 ? "+" : ""}${plusTotal}</b><span>sınıf puanı</span></div>`}
         <div class="stat s4"><b>${badgesFor().filter((b) => b.on).length}</b><span>rozet</span></div>
       </div>
     </section>
@@ -316,6 +319,7 @@ function drawTab() {
   $$("[data-review]").forEach((b) => b.onclick = () => review(b.dataset.review));
   $$("[data-box]").forEach((b) => b.onclick = startBox);
   $$("[data-godn]").forEach((b) => b.onclick = () => { tab = "dn"; drawTab(); window.scrollTo(0, 0); });
+  $$("[data-chest]").forEach((b) => b.onclick = () => openChest(b.dataset.chest));
 }
 // Ödevler sekmesinde akademi için küçük bant (asıl sayfa 🏁 Deneme sekmesinde)
 function academyBanner() {
@@ -360,7 +364,7 @@ function starsCard() {
 }
 function hwList() {
   const urgent = assignments.filter((a) => !a.series && status(a).open && daysLeft(a.dueDate) != null && daysLeft(a.dueDate) <= 2);
-  const top = academyBanner() + starsCard() + (urgent.length ? `<div class="remind">⏰ <div><b>Unutma!</b> ${urgent.map((a) => `"${esc(a.title)}" ${daysLeft(a.dueDate) === 0 ? "bugün" : daysLeft(a.dueDate) === 1 ? "yarın" : "2 gün sonra"}`).join(", ")} bitiyor.</div></div>` : "");
+  const top = academyBanner() + (solo() ? soloCard() : starsCard()) + (urgent.length ? `<div class="remind">⏰ <div><b>Unutma!</b> ${urgent.map((a) => `"${esc(a.title)}" ${daysLeft(a.dueDate) === 0 ? "bugün" : daysLeft(a.dueDate) === 1 ? "yarın" : "2 gün sonra"}`).join(", ")} bitiyor.</div></div>` : "");
   return top + boxCard() + hwListInner();
 }
 function hwListInner() {
@@ -461,6 +465,89 @@ function progressView() {
   </div>`;
 }
 
+// ================================================================ SOLO MOD (özel ders)
+function soloCard() {
+  const R = soloNow(), goal = settings.soloGoal || 150, C = chestState(practice, R.thisWeek, goal);
+  const max = Math.max(R.thisWeek, R.lastWeek, goal, 1), pct = (x) => Math.min(100, Math.round((x / max) * 100));
+  const diff = R.thisWeek - R.ghost;
+  const av = profile?.avatar;
+  try { const k = "ewbh-rec-" + chestKey(); if (R.newRecord && !localStorage.getItem(k)) { localStorage.setItem(k, "1"); setTimeout(() => { confetti(); toast(`🏆 YENİ REKOR! Bu hafta ${R.thisWeek} XP ile en iyi haftanı geçtin!`, "ok"); }, 500); } } catch {}
+  const chestBtn = (k, can, got, label, icon) => got ? `<div class="chest open">${icon}<small>${got.item ? "🎁 " + esc((SHOP.find((x) => x.id === got.item) || {}).n || "Eşya") : `+${got.g} 🪙`}</small></div>`
+    : `<button class="chest ${can ? "ready" : ""}" ${can ? `data-chest="${k}"` : "disabled"}>${icon}<small>${label}</small></button>`;
+  return `<div class="card solo-card">
+    <div class="row between"><h3 style="margin:0">🏁 Kendinle yarış</h3><span class="league-pill" style="--lc:${R.league.c}">${R.league.e} ${R.league.n}</span></div>
+    <div class="race">
+      <div class="lane"><span class="ln">Bu hafta sen</span><div class="track"><i style="width:${pct(R.thisWeek)}%"></i><span class="runner" style="left:${pct(R.thisWeek)}%">${avatarHtml(av, 34)}</span></div><b>${R.thisWeek}</b></div>
+      <div class="lane ghost"><span class="ln">👻 Geçen haftaki sen</span><div class="track"><i style="width:${pct(R.ghost)}%"></i><span class="runner" style="left:${pct(R.ghost)}%">👻</span><span class="finish" style="left:${pct(R.lastWeek)}%" title="Geçen haftanın toplamı">🏁</span></div><b>${R.ghost}</b></div>
+    </div>
+    <p class="small" style="margin:6px 0 0">${diff > 0 ? `🔥 Geçen haftaki kendinden <b>${diff} XP önündesin!</b>` : diff < 0 ? `💪 Geçen haftaki sen bu saatlerde <b>${-diff} XP önündeydi</b>. Yetiş ve geç!` : "Başa baş gidiyorsunuz! Bir ödev ya da oyunla öne geç!"} ${R.lastWeek ? `Geçen haftanın toplamı: <b>${R.lastWeek} XP</b> 🏁` : ""}</p>
+    <div class="league-row">${LEAGUES.map((L) => `<span class="lg ${R.league === L ? "on" : ""}" title="${L.n}: ${L.min}+ XP">${L.e}<small>${L.min}+</small></span>`).join("")}</div>
+    ${R.next ? `<p class="small muted" style="margin:4px 0 0">${R.next.e} ${R.next.n} için bu hafta <b>${R.next.min - R.thisWeek} XP</b> daha. Lig her pazartesi sıfırlanır.</p>` : `<p class="small" style="margin:4px 0 0"><b>👑 En üst ligdesin!</b></p>`}
+    <h4 style="margin:14px 0 6px">🎁 Haftalık hedef sandıkları</h4>
+    <div class="xp-bar"><span style="width:${Math.min(100, (R.thisWeek / C.gold2) * 100)}%"></span></div>
+    <div class="chests">${chestBtn("n", C.canN, C.n, `${goal} XP`, "🎁")}${chestBtn("s", C.canS, C.s, `${C.gold2} XP · altın sandık`, "👑")}</div>
+    <p class="small muted" style="margin:6px 0 0">Hedefe ulaşınca sandığı aç: içinden altın ya da mağazadan <b>bedava bir avatar eşyası</b> çıkar. Altın sandıkta eşya garanti!</p>
+    <h4 style="margin:14px 0 6px">🏅 Rekorların</h4>
+    <div class="records">
+      <div><b>${Math.max(R.bestPrev, R.thisWeek)}</b><small>en iyi hafta (XP)</small></div>
+      <div><b>${R.longest}</b><small>en uzun seri (gün)</small></div>
+      <div><b>${R.words}</b><small>albümdeki kelime</small></div>
+      <div><b>${R.perfect}</b><small>💯 tam puanlı ödev</small></div>
+      <div><b>${R.duelWins}</b><small>🥊 Hoca'yı geçiş</small></div>
+    </div>
+    ${R.history.length ? `<p class="small muted" style="margin:8px 0 0">Son haftaların: ${R.history.map((h) => `${h.L.e}<small>${h.xp}</small>`).join(" · ")}</p>` : ""}
+  </div>`;
+}
+async function openChest(k) {
+  const R = soloNow(), C = chestState(practice, R.thisWeek, settings.soloGoal || 150);
+  if (!(k === "n" ? C.canN : C.canS)) return;
+  const p = pr0(), got = rollChest(p, k);
+  p.chests = { ...(p.chests || {}), [chestKey()]: { ...((p.chests || {})[chestKey()] || {}), [k]: got } };
+  if (got.item) p.owned = [...new Set([...(p.owned || []), got.item])];
+  if (!(await savePr(p))) return;
+  const it = got.item ? SHOP.find((x) => x.id === got.item) : null;
+  confetti();
+  const box = document.createElement("div"); box.className = "chest-pop";
+  box.innerHTML = `<div class="card center"><div class="big">${k === "s" ? "👑" : "🎁"}</div><h2>Sandık açıldı!</h2>${it ? `<div style="font-size:64px">${it.e || "🎨"}</div><p><b>${esc(it.n)}</b> artık senin! Giymek için avatarına dokun.</p>` : ""}${got.g ? `<p style="font-size:1.4rem"><b>+${got.g} 🪙</b></p>` : ""}<button class="btn gold" id="cpOk">Harika! 🎉</button></div>`;
+  document.body.appendChild(box); $("#cpOk").onclick = () => { box.remove(); showHome(); };
+}
+function homeView() {
+  const H = homeInfo(practice), P = petInfo({ subs, practice }), G = goldNow(), pet = practice?.pet;
+  const night = (() => { const h = new Date().getHours(); return h < 7 || h >= 19; })();
+  const pct = Math.round((H.comfort / H.max) * 100);
+  return `<div class="card center"><div class="row between"><h3 style="margin:0">${H.level.e} ${esc(pet?.name || "Hayvanım")}'in evi · ${H.level.n}</h3><b>🪙 ${G.balance}</b></div>
+    <div class="room ${night ? "night" : ""}">
+      <div class="room-wall"></div><div class="room-floor"></div>
+      ${night ? `<span class="room-moon">🌙</span>` : `<span class="room-sun">☀️</span>`}
+      ${H.items.map((i) => `<span class="ritem" style="left:${i.x}%;bottom:${i.y}%;font-size:${i.s}px" title="${esc(i.n)}">${i.e}</span>`).join("")}
+      <div class="room-pet pet-stage pet-${P.mood.k}">${pet ? petSVG(pet.sp, P.stage, P.mood.k, 120, pet.gear || {}) : "🥚"}</div>
+    </div>
+    <div style="max-width:360px;margin:10px auto 0"><div class="xp-top small"><span>Ev konforu</span><b>${H.comfort}/${H.max}${H.next ? ` · ${H.next.e} ${H.next.n} için ${H.next.min - H.comfort}` : " · 🏰 En güzel ev!"}</b></div><div class="xp-bar"><span style="width:${pct}%"></span></div></div>
+    <p class="small muted" style="margin:8px 0 0">Aldığın her eşya hayvanına <b>+1 büyüme puanı</b> verir. Konfor <b>12</b> olunca hayvanın rahat evinde <b>bir gün daha mutlu</b> kalır!</p></div>
+  <div class="card"><h3 style="margin:0 0 8px">🛋️ Ev mağazası</h3><div class="shop-grid">${HOME_ITEMS.map((i) => H.have.has(i.id) ? `<div class="shop-item own"><span style="font-size:34px">${i.e}</span><b class="small">${esc(i.n)}</b><span class="badge ok">✓ Evde</span></div>`
+    : `<div class="shop-item"><span style="font-size:34px">${i.e}</span><b class="small">${esc(i.n)}</b><small class="muted">konfor +${i.c}</small><button class="btn ${G.balance >= i.price ? "gold" : "ghost"} sm" data-hbuy="${i.id}" ${G.balance >= i.price && pet ? "" : "disabled"}>🪙 ${i.price}</button></div>`).join("")}</div>
+    ${pet ? "" : `<p class="small muted center">Önce 🐣 Hayvanım sekmesinden bir hayvan seç!</p>`}</div>`;
+}
+function bindHome() {
+  $$("[data-hbuy]").forEach((b) => b.onclick = async () => {
+    const it = HOME_ITEMS.find((x) => x.id === b.dataset.hbuy); if (!it || goldNow().balance < it.price) return;
+    const p = pr0(); p.home = [...new Set([...(p.home || []), it.id])]; p.spent = (p.spent || 0) + it.price;
+    if (await savePr(p)) { toast(`${it.e} ${it.n} evine yerleşti! +1 büyüme`, "ok"); confetti(); drawTab(); }
+  });
+  const rp = $(".room-pet");
+  if (rp) rp.onclick = () => { const say = ["I love my home! 🏡", "Thank you! 💛", "Let's play! ⚽", "This is my bed! 🛏️", "Look at my room! ✨"]; const t = say[Math.floor(Math.random() * say.length)]; toast(`${practice?.pet?.name || "🐾"}: ${t}`); speak(t.replace(/[^\p{L}\p{N}\s'!?.,]/gu, ""), { pitch: 1.6, rate: 1.05, onFail: () => {} }); rp.classList.remove("tap"); void rp.offsetWidth; rp.classList.add("tap"); };
+}
+function soloWordsCard() {
+  const mine = wordsThisWeek(practice), goal = 30, D = duelState(practice), wins = D.filter((x) => x.won).length;
+  return `<div class="card"><div class="row between"><h3 style="margin:0">📒 Bu haftaki kelimelerin</h3><b>${mine}/${goal}</b></div>
+    <div class="xp-bar" style="margin:8px 0"><span style="width:${Math.min(100, (mine / goal) * 100)}%"></span></div>
+    <p class="small muted" style="margin:0">Haftalık hedef: <b>${goal} farklı kelime</b>. Albümünde toplam <b>${(practice?.album || []).length}</b> kelime var.</p></div>
+  <div class="card duel-card"><div class="row between"><h3 style="margin:0">🥊 Betül Hoca'ya meydan oku!</h3><span class="badge ${wins === 3 ? "ok" : ""}">${wins}/3 bu hafta</span></div>
+    <p class="small muted" style="margin:4px 0 10px">Hocanın skorunu geç! Her oyunda haftanın ilk galibiyeti <b>+${DUEL_GOLD} 🪙</b>. Meydan okumalar her pazartesi yenilenir.</p>
+    ${D.map((x) => `<div class="duel ${x.won ? "won" : ""}"><span class="de">${x.won ? "🏆" : x.e}</span><div style="flex:1"><b>${x.n}</b><br><span class="small muted">Hoca skoru: ${x.t}</span></div><span>${x.won ? "✅ Geçtin!" : "⚔️"}</span></div>`).join("")}
+    <p class="small muted" style="margin:8px 0 0">Aşağıdan bir kelime seti seç, oyunu oyna. Geçersen burada 🏆 belirir!</p></div>`;
+}
+
 // ---------------------------------------------------------------- Geri bildirim
 const FB_COLORS = [["#ff9a8b", "#ff6a88"], ["#a1c4fd", "#6c8cff"], ["#84fab0", "#43aa8b"], ["#fddb92", "#f6a04d"], ["#c3a6ff", "#7f7fd5"], ["#fbc2eb", "#ff7eb3"]];
 // Okul notlarım: sadece öğrencinin kendi notları (Firestore kuralı: öğrenci yalnız kendi kaydını okur)
@@ -491,12 +578,12 @@ function fbView() {
 let funSub = "quest";
 function funView() {
   const G = goldNow(), S = streakInfo(practice);
-  const subTabs = [["quest", "🎯 Görevler"], ["pet", "🐣 Hayvanım"], ["garden", "🏞️ Sınıf bahçesi"], ["shop", "🛒 Mağaza"], ["album", "📒 Albüm"]];
+  const subTabs = [["quest", "🎯 Görevler"], ["pet", "🐣 Hayvanım"], ["garden", solo() ? "🏡 Hayvanımın evi" : "🏞️ Sınıf bahçesi"], ["shop", "🛒 Mağaza"], ["album", "📒 Albüm"]];
   const top = `<div class="fun-top"><div class="fun-gold"><span>🪙</span><b>${G.balance}</b><small>altın</small></div>
     <div class="fun-streak"><span>🔥</span><b>${S.current}</b><small>gün seri</small></div>
     <p class="small muted" style="flex:1 1 260px;margin:0">Altın kazanmak için: ödev yap (+10), tekrar kutusundan soru düzelt (+1), kelime oyunu kazan (+2), her gün gir (+2…+7), görevleri bitir, albüme kelime ekle (+1).</p></div>
     <div class="fun-tabs">${subTabs.map(([k, t]) => `<button class="ftab ${funSub === k ? "on" : ""}" data-fs="${k}">${t}</button>`).join("")}</div>`;
-  return top + `<div id="funBody">${({ quest: questView, pet: petView, garden: () => `<div id="gBox"><p class="muted center">Bahçe yükleniyor… 🌱</p></div>`, shop: shopView, album: albumView })[funSub]()}</div>`;
+  return top + `<div id="funBody">${({ quest: questView, pet: petView, garden: () => solo() ? homeView() : `<div id="gBox"><p class="muted center">Bahçe yükleniyor… 🌱</p></div>`, shop: shopView, album: albumView })[funSub]()}</div>`;
 }
 function questView() {
   const qs = weeklyQuests({ subs, practice, boxLeft: boxItems().length });
@@ -584,7 +671,8 @@ async function loadGarden() {
 function bindFun() {
   $$("[data-fs]").forEach((b) => b.onclick = () => { funSub = b.dataset.fs; drawTab(); });
   if (funSub === "quest") claimQuests();
-  if (funSub === "garden") loadGarden();
+  if (funSub === "garden" && !solo()) loadGarden();
+  if (funSub === "garden" && solo()) bindHome();
   if ($("#petGo")) {
     let sp = null;
     $$("[data-sp]").forEach((b) => b.onclick = () => { sp = b.dataset.sp; $$("[data-sp]").forEach((x) => x.classList.toggle("on", x === b)); });
@@ -870,6 +958,7 @@ function drawSrsCard() {
 }
 async function drawWordMasters() {
   const box = $("#wmBox"); if (!box) return;
+  if (solo()) { box.innerHTML = soloWordsCard(); return; }
   let list = [];
   try { list = (await api.listWeekly(me.grade, me.section, weekKey())).filter((x) => x.words > 0).sort((a, b) => b.words - a.words); } catch {}
   const mine = wordsThisWeek(practice);
@@ -915,10 +1004,12 @@ async function onPlayed({ setId, mode, score, total, moves, pairs, ms, learned =
     p.xpDay = k; p.xpKeys = [...doneKeys, bk];
     msg = `+2 XP kazandın! (Bugün ${today + 1}/${GAME_DAILY_XP_LIMIT})`;
   }
+  const duelMsg = solo() ? duelCheck(p, { mode, score, total, ms }) : null;
   p.updatedAt = Date.now();
   practice = p;
   try { await api.savePractice(p); } catch (e) { toast("Oyun kaydedilemedi: " + friendlyError(e), "bad"); }
-  if (ok) confetti();
+  if (ok || duelMsg) confetti();
+  if (duelMsg) { msg += " · " + duelMsg; setTimeout(() => toast(duelMsg, "ok"), 400); }
   refreshStars();
   if (xpNow().level > lvBefore) toast(`⬆️ LEVEL UP! Lv ${xpNow().level} · ${xpNow().name}`, "ok");
   if (newWords) msg += ` · 📒 Albümüne ${newWords} yeni kelime eklendi!`;

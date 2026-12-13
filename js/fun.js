@@ -1,5 +1,6 @@
 // Oyun dünyası: altın, günlük seri, haftalık görevler, evcil hayvan, kelime albümü
-import { dayKey, weekStart, weekKey } from "./game.js?v=57";
+import { dayKey, weekStart, weekKey } from "./game.js?v=58";
+import { chestGold, duelGold, homeInfo } from "./solo.js?v=58";
 
 const DAY = 86400000;
 const keyToDate = (k) => new Date(k + "T12:00:00");
@@ -62,7 +63,8 @@ export function goldInfo(ctx) {
     album: albumGold(practice, wordsets),
     srs: Object.keys(practice?.srsLog || {}).length * SRS_GOLD,
     elite: Math.max(0, (ctx.level || 0) - 10) * 30,
-    academy: Object.values(subs).reduce((x, s) => x + Math.min(s?.passes || 0, 2) * 5, 0)
+    academy: Object.values(subs).reduce((x, s) => x + Math.min(s?.passes || 0, 2) * 5, 0),
+    chest: chestGold(practice), duel: duelGold(practice)
   };
   const earned = Object.values(parts).reduce((x, y) => x + y, 0);
   const spent = practice?.spent || 0;
@@ -85,11 +87,12 @@ export const petPublic = (ctx) => { const P = petInfo(ctx); return P.pet ? { sp:
 export function petInfo(ctx) {
   const { subs, practice } = ctx;
   const pet = practice?.pet || null;
-  const gp = Object.keys(subs).length * 2 + Math.floor((practice?.fixed || []).length / 5) + Math.floor((practice?.xpGames || 0) / 3) + (practice?.pet?.feeds || 0);
+  const gp = Object.keys(subs).length * 2 + Math.floor((practice?.fixed || []).length / 5) + Math.floor((practice?.xpGames || 0) / 3) + (practice?.pet?.feeds || 0) + (practice?.home || []).length;
   let st = 0; PET_STAGES.forEach((s, i) => { if (gp >= s.min) st = i; });
   const next = PET_STAGES[st + 1];
   const fed = pet?.fed ? Math.round((keyToDate(dayKey()) - keyToDate(pet.fed)) / DAY) : 99;
-  const mood = fed <= 1 ? { k: "happy", e: "😊", t: "Mutlu" } : fed <= 3 ? { k: "hungry", e: "😐", t: "Acıktı" } : { k: "sad", e: "😢", t: "Çok aç, onu besle!" };
+  const tol = homeInfo(practice).comfort >= 12 ? 1 : 0;   // rahat bir evde hayvan bir gün daha mutlu kalır
+  const mood = fed <= 1 + tol ? { k: "happy", e: "😊", t: "Mutlu" } : fed <= 3 ? { k: "hungry", e: "😐", t: "Acıktı" } : { k: "sad", e: "😢", t: "Çok aç, onu besle!" };
   return { pet, gp, curMin: PET_STAGES[st].min, stage: st, stageName: PET_STAGES[st].n, size: PET_STAGES[st].size, next, toNext: next ? next.min - gp : 0, mood, fedToday: pet?.fed === dayKey() };
 }
 

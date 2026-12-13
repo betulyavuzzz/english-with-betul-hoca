@@ -1,17 +1,17 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=57";
-import { SITE } from "./config.js?v=57";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=57";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=57";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=57";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=57";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=57";
-import { SEED_WORDSETS } from "./seed.js?v=57";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=57";
-import { computeBadges, computeStats } from "./badges.js?v=57";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=57";
-import { petSVG } from "./petart.js?v=57";
-import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=57";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=57";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=58";
+import { SITE } from "./config.js?v=58";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=58";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=58";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=58";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=58";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=58";
+import { SEED_WORDSETS } from "./seed.js?v=58";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=58";
+import { computeBadges, computeStats } from "./badges.js?v=58";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=58";
+import { petSVG } from "./petart.js?v=58";
+import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=58";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=58";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -218,7 +218,7 @@ function stuCtx(st) {
 }
 // Rozet ilerleme hedefleri (öğrenci detayında çubuk göstermek için)
 const BADGE_GOAL = { "İlk Adım": ["hw", 1], "Çalışkan Arı": ["hw", 5], "Şampiyon": ["hw", 10], "Kitap Kurdu": ["hw", 20], "Kusursuz": ["perfect", 1], "Mükemmeliyetçi": ["perfect", 3],
-  "Kelime Avcısı": ["games", 10], "Hafıza Ustası": ["games", 25], "Hero": ["lv", 6], "Efsane": ["lv", 8], "Hata Avcısı": ["fix", 10], "Seri Ustası": ["streak", 5], "Holiday Hero": ["holiday", 4], "Kelime Kampı": ["camp", 6], "Soru Kökü Dedektifi": ["academy", 1], "8/10 Kulübü": ["exam80", 1], "Akademi Mezunu": ["academy", 13] };
+  "Kelime Avcısı": ["games", 10], "Hafıza Ustası": ["games", 25], "Hero": ["lv", 6], "Efsane": ["lv", 8], "Hata Avcısı": ["fix", 10], "Seri Ustası": ["streak", 5], "Holiday Hero": ["holiday", 4], "Kelime Kampı": ["camp", 6], "Soru Kökü Dedektifi": ["academy", 1], "8/10 Kulübü": ["exam80", 1], "Akademi Mezunu": ["academy", 13], "Hoca Avcısı": ["duel", 1], "Ev Sahibi": ["home", 5] };
 const ITEM_CATS = () => [["base", "🐾 Karakterler", LOCKED_BASES.map((x) => ({ ...x, show: x.e }))],
   ["bg", "🎨 Arka planlar", LOCKED_BGS.map((x) => ({ ...x, show: `<span style="display:inline-block;width:24px;height:24px;border-radius:50%;vertical-align:middle;background:linear-gradient(135deg,${x.c[0]},${x.c[1]})"></span>` }))],
   ["acc", "🎩 Şapka / takı", AV_ACCS.filter((x) => Object.keys(x.req || {}).length).map((x) => ({ ...x, show: x.e }))],
@@ -435,7 +435,7 @@ function vHw(m) {
       ${assignments.map((a) => { const n = submissions.filter((s) => s.assignmentId === a.id).length; const t = students.filter((s) => forSec(a, s.section)).length; return `<tr>
         <td class="c">${a.week || "–"}</td><td><b>${esc(a.title)}</b><br><span class="small muted">${a.items.length} soru${a.createdByName && a.createdBy !== me.email ? ` · ${esc(a.createdByName)}` : ""}</span></td><td class="small">${a.unit}. ${esc(unitName(a.unit))}</td>
         <td class="small">${a.sections?.length ? a.sections.join(", ") : "Hepsi"}</td><td class="small">${a.dueDate ? fmtDate(a.dueDate) : "–"}</td><td class="c">${n}/${t}</td>
-        <td class="c"><button class="btn sm ${a.published ? "" : "ghost"}" data-pub="${a.id}">${a.published ? "Yayında" : "Taslak"}</button>${a.published ? `<br><button class="btn sm ${a.closed ? "" : "ghost"}" data-close="${a.id}" style="margin-top:4px" title="Kapalı ödev öğrencinin listesinden kalkar, yapılamaz; sonuçlar kalır">${a.closed ? "🔒 Kapalı" : "🔓 Açık"}</button>` : ""}</td>
+        <td class="c"><button class="btn sm ${a.published ? "" : "ghost"}" data-pub="${a.id}">${a.published ? "Yayında" : "Taslak"}</button>${a.series && a.openDate && a.openDate > new Date().toISOString().slice(0, 10) ? `<br><span class="badge" title="Öğrenci bu tarihe kadar kilitli görür">📅 ${a.openDate.slice(8)}.${a.openDate.slice(5, 7)}'de açılır</span>` : ""}${a.published ? `<br><button class="btn sm ${a.closed ? "" : "ghost"}" data-close="${a.id}" style="margin-top:4px" title="Kapalı ödev öğrencinin listesinden kalkar, yapılamaz; sonuçlar kalır">${a.closed ? "🔒 Kapalı" : "🔓 Açık"}</button>` : ""}</td>
         <td><button class="btn ghost sm" data-msg="${a.id}" title="Duyuru / hatırlatma mesajı">📣</button> <button class="btn ghost sm" data-pv="${a.id}">👁</button> <button class="btn ghost sm" data-ed="${a.id}">✏️</button> <button class="btn ghost sm" data-cp="${a.id}">⧉</button> <button class="btn ghost sm" data-del="${a.id}">🗑</button></td></tr>`; }).join("")}
     </table></div>` : `<div class="card empty"><div class="big">📝</div><p>Henüz ödev yok. "Yeni ödev" ile başlayın${grade === 5 ? " ya da hazır ödevi yükleyin" : ""}.</p></div>`}
     <p class="small muted">"Taslak" ödevleri öğrenciler görmez. Yayına almak için düğmeye basın.</p>
@@ -820,7 +820,8 @@ function vSet(m) {
       <div class="row">${[5, 6, 7, 8].map((g) => `<label class="badge" style="margin:0;cursor:pointer;font-size:.95rem"><input type="checkbox" data-ag="${g}" ${settings.activeGrades.includes(g) ? "checked" : ""} style="width:auto"> ${g}. sınıf</label>`).join("")}</div>
       <h3>Şubeler</h3>${[5, 6, 7, 8].map((g) => `<div class="row"><b style="width:70px">${g}. sınıf</b><input type="text" data-secs="${g}" value="${(settings.sections[g] || []).join(", ")}" style="flex:1"></div>`).join("")}
       <h3>Not defteri sütunları</h3><input type="text" id="gc" value="${esc((settings.gradeColumns || []).join(", "))}">
-      <div class="row"><label style="margin:0">Varsayılan çözme hakkı</label><input type="number" id="da" min="1" max="9" value="${settings.defaultAttempts}" style="max-width:90px"></div></div>
+      <div class="row"><label style="margin:0">Varsayılan çözme hakkı</label><input type="number" id="da" min="1" max="9" value="${settings.defaultAttempts}" style="max-width:90px"></div>
+      <div class="row"><label style="margin:0">Tek kişilik (özel ders) haftalık XP hedefi 🎁</label><input type="number" id="sgoal" min="30" max="1000" step="10" value="${settings.soloGoal || 150}" style="max-width:100px"></div></div>
     <div class="card stack"><h3>${grade}. sınıf üniteleri</h3><p class="small muted">Her satır bir ünite. Şu anki ünite yeni ödevlerde varsayılan olarak seçilir.</p>
       <textarea id="un" rows="9">${esc((settings.units[grade] || []).join("\n"))}</textarea>
       <div class="row"><label style="margin:0">Şu anki ünite</label><input type="number" id="cu" min="1" value="${settings.currentUnit[grade] || 1}" style="max-width:90px"></div></div>
@@ -842,6 +843,7 @@ function vSet(m) {
     $$("[data-secs]").forEach((i) => (s.sections[i.dataset.secs] = i.value.split(",").map((x) => x.trim().toUpperCase()).filter(Boolean)));
     s.gradeColumns = $("#gc").value.split(",").map((x) => x.trim().replace(/\./g, "")).filter(Boolean);
     s.defaultAttempts = Math.max(1, Number($("#da").value) || 1);
+    s.soloGoal = Math.max(30, Number($("#sgoal").value) || 150);
     s.units[grade] = $("#un").value.split("\n").map((x) => x.trim()).filter(Boolean);
     s.currentUnit[grade] = Number($("#cu").value) || 1;
     try { await api.saveSettings(s); settings = s; shell(); view = "set"; draw(); toast("Ayarlar kaydedildi", "ok"); } catch (e) { toast(friendlyError(e), "bad"); }

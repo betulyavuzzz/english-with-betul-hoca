@@ -1,5 +1,5 @@
 // Rozetler ve avatar kilit istatistikleri — öğrenci sayfası ve öğretmen paneli aynı hesabı kullanır
-import { computeXP } from "./game.js?v=57";
+import { computeXP } from "./game.js?v=58";
 
 // ctx: { assignments, subs: {aid: sub}, points, feedback, practice, profile, isStar }
 const today = () => new Date().toISOString().slice(0, 10);
@@ -58,6 +58,8 @@ export function computeBadges(ctx) {
     { e: "🎤", n: "Sınıfın Sesi", d: "Derste 20 artı puan al", on: plus >= 20, c: "#e63946" },
     { e: "👑", n: "Efsane", d: "8. seviyeye ulaş", on: lv >= 8, c: "#c9a227" },
     { e: "🏖️", n: "Holiday Hero", d: "4 tatil ödevinin hepsini yap", on: holidayDone(ctx) >= 4, c: "#4facfe" },
+    { e: "🥊", n: "Hoca Avcısı", d: "Betül Hoca'yı bir kelime oyununda geç", on: (ctx.practice?.duelWins || 0) >= 1, c: "#d64545" },
+    { e: "🏡", n: "Ev Sahibi", d: "Hayvanının evine 5 eşya al", on: (ctx.practice?.home || []).length >= 5, c: "#43aa8b" },
     { e: "🕵️", n: "Soru Kökü Dedektifi", d: "Deneme Akademisi'nde ilk adımı geç", on: academyDone(ctx) >= 1, c: "#142850" },
     { e: "🎯", n: "8/10 Kulübü", d: "Bir mini denemede 10'da 8 yap", on: exam80(ctx) >= 1, c: "#c9a227" },
     { e: "🏁", n: "Akademi Mezunu", d: "Deneme Akademisi'nin 13 adımını da geç", on: academyDone(ctx) >= 13, c: "#1f9d63" },
@@ -71,6 +73,6 @@ export function computeStats(ctx) {
     lv: levelOf(ctx), hw: done.length, perfect: done.filter((x) => scoreOf(x) >= 100).length,
     games: ctx.practice?.xpGames || 0, plus: (ctx.points || []).filter((p) => p.delta > 0).reduce((x, p) => x + p.delta, 0),
     star: (ctx.profile?.wasStar || ctx.isStar) ? 1 : 0,
-    streak: bestStreak(ctx), badges: computeBadges(ctx).filter((x) => x.on).length, fix: (ctx.practice?.fixed || []).length, holiday: holidayDone(ctx), camp: campDone(ctx), academy: academyDone(ctx), exam80: exam80(ctx), owned: ctx.practice?.owned || []
+    streak: bestStreak(ctx), badges: computeBadges(ctx).filter((x) => x.on).length, fix: (ctx.practice?.fixed || []).length, holiday: holidayDone(ctx), camp: campDone(ctx), duel: ctx.practice?.duelWins || 0, home: (ctx.practice?.home || []).length, academy: academyDone(ctx), exam80: exam80(ctx), owned: ctx.practice?.owned || []
   };
 }
