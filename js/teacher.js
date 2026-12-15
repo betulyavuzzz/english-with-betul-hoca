@@ -1,17 +1,17 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=62";
-import { SITE } from "./config.js?v=62";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=62";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=62";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=62";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=62";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=62";
-import { SEED_WORDSETS } from "./seed.js?v=62";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=62";
-import { computeBadges, computeStats } from "./badges.js?v=62";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=62";
-import { petSVG } from "./petart.js?v=62";
-import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=62";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=62";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=63";
+import { SITE } from "./config.js?v=63";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=63";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=63";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=63";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=63";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=63";
+import { SEED_WORDSETS } from "./seed.js?v=63";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=63";
+import { computeBadges, computeStats } from "./badges.js?v=63";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=63";
+import { petSVG } from "./petart.js?v=63";
+import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=63";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=63";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -673,8 +673,21 @@ function trackImage(title, as, rows, lab, done, hide) {
   const due = as.map((a) => a.dueDate).filter(Boolean).sort().pop();
   g.fillStyle = "#142850"; g.font = F(900, 24); g.fillText(due ? `⏰ Son gün: ${fmtDate(due)}  ·  Eksiği olan öğrencilerimizi destekleyelim! 💛` : "Eksiği olan öğrencilerimizi destekleyelim! 💛", 48, fy + 44);
   g.fillStyle = "#c9a227"; g.font = F(800, 18); g.textAlign = "right"; g.fillText("Hazırlayan: Betül Dönmez · English with Betül Hoca", W - 48, fy + 84); g.textAlign = "left";
-  const a = document.createElement("a"); a.download = `${title.replace(/[^\p{L}\p{N}]+/gu, "-")}-durum.png`; a.href = c.toDataURL("image/png"); a.click();
-  toast("Görsel indirildi 🖼️", "ok");
+  // iPhone'da indirme çalışmaz: görseli göster, Paylaş (Fotoğraflar / WhatsApp) ya da İndir
+  const fname = `${title.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "")}-durum.png`, url = c.toDataURL("image/png");
+  const { el, close } = modal(`<h3>🖼️ Veli görseli hazır</h3>
+    <img src="${url}" alt="" style="width:100%;border-radius:12px;border:1px solid var(--line)">
+    <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn gold" id="imShare">📲 Paylaş / Fotoğraflara kaydet</button><button class="btn ghost" id="imDl">⬇ İndir</button></div>
+    <p class="small muted" style="margin-top:8px">iPhone'da düğme çalışmazsa: görselin üzerine <b>basılı tut → Fotoğraflara Ekle</b>.</p>`, { wide: true });
+  el.querySelector("#imDl").onclick = () => { const a = document.createElement("a"); a.download = fname; a.href = url; document.body.appendChild(a); a.click(); a.remove(); };
+  el.querySelector("#imShare").onclick = () => c.toBlob(async (b) => {
+    const f = new File([b], fname, { type: "image/png" });
+    try {
+      if (navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f], title });
+      else el.querySelector("#imDl").click();
+    } catch (e) { if (e?.name !== "AbortError") toast("Paylaşılamadı; görsele basılı tutup kaydedin", "bad"); }
+  }, "image/png");
+  void close;
 }
 
 function vRes(m) {

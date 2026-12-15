@@ -1,8 +1,8 @@
 // Dönem sonu karnesi (öğretmen paneli ve veli sayfası ortak kullanır)
-import { esc } from "./ui.js?v=62";
-import { SITE } from "./config.js?v=62";
-import { SKILLS } from "./defaults.js?v=62";
-import { avatarHtml, computeXP } from "./game.js?v=62";
+import { esc } from "./ui.js?v=63";
+import { SITE } from "./config.js?v=63";
+import { SKILLS } from "./defaults.js?v=63";
+import { avatarHtml, computeXP } from "./game.js?v=63";
 
 export const TERMS = () => {
   const now = new Date();
