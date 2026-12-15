@@ -1,17 +1,17 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=60";
-import { SITE } from "./config.js?v=60";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=60";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=60";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=60";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=60";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=60";
-import { SEED_WORDSETS } from "./seed.js?v=60";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=60";
-import { computeBadges, computeStats } from "./badges.js?v=60";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=60";
-import { petSVG } from "./petart.js?v=60";
-import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=60";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=60";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=61";
+import { SITE } from "./config.js?v=61";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=61";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=61";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=61";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=61";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=61";
+import { SEED_WORDSETS } from "./seed.js?v=61";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=61";
+import { computeBadges, computeStats } from "./badges.js?v=61";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=61";
+import { petSVG } from "./petart.js?v=61";
+import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=61";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=61";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -31,7 +31,7 @@ if (location.hash === "#sinif") view = "cls";
 
 api.onAuth(async (s) => {
   if (s.role === "teacher") {
-    me = s.teacher || { admin: true, sections: [] }; me.email = s.email; if (location.hash !== "#sinif") view = "home";
+    me = s.teacher || { admin: true, sections: [] }; me.email = s.email; if (location.hash !== "#sinif") view = location.hash === "#takip" ? "trk" : "home";
     if (!me.admin) { const gs = myGrades(); if (gs.length && !gs.includes(grade)) grade = gs[0]; }
     $("#logout").classList.remove("hidden"); await reload(); shell();
   }
@@ -87,7 +87,7 @@ function login(notTeacher) {
 }
 
 // ---------------------------------------------------------------- İskelet
-const NAV = [["home", "🏠", "Genel bakış"], ["last", "🎯", "Son ödev"], ["dn", "🏁", "Deneme Akademisi"], ["cls", "📱", "Sınıf modu"], ["wd", "🃏", "Kelimeler"], ["hw", "📝", "Ödevler"], ["res", "📊", "Sonuçlar"], ["fb", "💬", "Geri bildirim"], ["gb", "📒", "Not defteri"], ["kr", "📄", "Karneler"], ["bd", "🏅", "Rozetler"], ["zoo", "🏞️", "Sınıf bahçesi"], ["st", "👥", "Öğrenciler"], ["set", "⚙️", "Ayarlar"]];
+const NAV = [["home", "🏠", "Genel bakış"], ["last", "🎯", "Son ödev"], ["trk", "📋", "Ödev takibi"], ["dn", "🏁", "Deneme Akademisi"], ["cls", "📱", "Sınıf modu"], ["wd", "🃏", "Kelimeler"], ["hw", "📝", "Ödevler"], ["res", "📊", "Sonuçlar"], ["fb", "💬", "Geri bildirim"], ["gb", "📒", "Not defteri"], ["kr", "📄", "Karneler"], ["bd", "🏅", "Rozetler"], ["zoo", "🏞️", "Sınıf bahçesi"], ["st", "👥", "Öğrenciler"], ["set", "⚙️", "Ayarlar"]];
 function shell() {
   app.innerHTML = `<div class="tlayout"><nav class="side">
       <div class="gsel"><select id="gs">${(me.admin ? [5, 6, 7, 8] : myGrades()).map((g) => `<option value="${g}" ${g === grade ? "selected" : ""}>${g}. sınıflar${settings.activeGrades.includes(g) ? "" : g === 6 ? " (özel ders)" : " (kapalı)"}</option>`).join("")}</select></div>
@@ -100,7 +100,7 @@ function shell() {
 function draw() {
   $$(".side [data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === view));
   const m = $("#main");
-  ({ dn: vDeneme, zoo: vZoo, bd: vBadges, home: vHome, last: vLast, cls: vClass, wd: vWords, kr: vReports, hw: vHw, res: vRes, fb: vFb, gb: vGb, st: vSt, set: vSet })[view](m);
+  ({ trk: vTrack, dn: vDeneme, zoo: vZoo, bd: vBadges, home: vHome, last: vLast, cls: vClass, wd: vWords, kr: vReports, hw: vHw, res: vRes, fb: vFb, gb: vGb, st: vSt, set: vSet })[view](m);
   window.scrollTo(0, 0);
 }
 const myKeys = () => (me.sections || []).map((k) => ({ g: Number(String(k).match(/^\d+/)?.[0]), s: String(k).replace(/^\d+-?/, "") }));
@@ -591,6 +591,48 @@ function boxCell(st) {
   if (!left && !fixed.size) return `<span class="muted">–</span>`;
   return `${left ? `<b style="color:#d64545">${left}</b>` : `<span title="Kutu boş">✅</span>`}${fixed.size ? `<br><span class="small muted">✓${fixed.size}</span>` : ""}`;
 }
+// Ödev takibi: öğrenci × ödev tablosu + kopyalanabilir "yapmayanlar" listesi
+let trkGroup = "kamp";
+function vTrack(m) {
+  const today = new Date().toISOString().slice(0, 10);
+  const pub = assignments.filter((a) => a.published).sort((x, y) => (x.week || 0) - (y.week || 0) || (x.createdAt || 0) - (y.createdAt || 0));
+  const G = {
+    kamp: ["⛺ Kelime Kampı", pub.filter((a) => /Kelime Kampı/i.test(a.title))],
+    open: ["📝 Açık ödevler", pub.filter((a) => !a.series && !a.closed && !(a.dueDate && a.dueDate < today))],
+    dn: ["🏁 Deneme Akademisi (açılmış adımlar)", pub.filter((a) => a.series && !(a.openDate && a.openDate > today))],
+    all: ["📚 Tüm ödevler", pub.filter((a) => !a.series)]
+  };
+  if (!G[trkGroup]) trkGroup = "kamp";
+  const [gName, as] = G[trkGroup];
+  const studs = visStudents().sort((x, y) => String(x.section).localeCompare(y.section) || Number(x.no) - Number(y.no));
+  const done = (a, s) => { const x = subOf(a.id, s.uid); return a.series ? x && (x.passes || 0) >= (a.passNeed || 1) : !!x; };
+  const rows = studs.map((s) => { const mine = as.filter((a) => forSec(a, s.section)); const miss = mine.filter((a) => !done(a, s)); return { s, mine, miss }; });
+  const lab = (a, i) => (/Kelime Kampı\s*(\d+)/i.exec(a.title) || [])[1] || String(i + 1);
+  const missRows = rows.filter((r) => r.miss.length), full = rows.filter((r) => r.mine.length && !r.miss.length);
+  const txt = () => {
+    const hide = $("#trkNo")?.checked;
+    const nm = (s) => hide ? `${s.no}` : `${s.no} ${s.name}`;
+    return `${gName} — eksik ödevi olanlar (${missRows.length}):\n` + missRows.map((r) => `• ${nm(r.s)}: ${r.miss.length === r.mine.length ? "hiçbirini yapmadı ❗" : r.miss.length + " eksik (" + r.miss.map((a) => lab(a, as.indexOf(a))).join(", ") + ")"}`).join("\n")
+      + (full.length ? `\n\n✅ Hepsini tamamlayanlar (${full.length}): ` + full.map((r) => hide ? r.s.no : r.s.name.split(" ")[0]).join(", ") + " 👏" : "")
+      + (as.some((a) => a.dueDate) ? `\n\n⏰ Son gün: ${fmtDate(as.map((a) => a.dueDate).filter(Boolean).sort().pop())}` : "") + `\n🔗 ${siteUrl()}`;
+  };
+  m.innerHTML = `<div class="row between"><h2 style="margin:0">📋 Ödev takibi</h2>${secSelect()}</div>
+    <div class="row" style="gap:6px;margin:12px 0;flex-wrap:wrap">${Object.entries(G).map(([k, [n, l]]) => `<button class="btn sm ${k === trkGroup ? "gold" : "ghost"}" data-trk="${k}">${n} (${l.length})</button>`).join("")}</div>
+    ${!as.length ? `<div class="card empty"><p>Bu grupta ödev yok.</p></div>` : `
+    <div class="card"><div class="row between"><h3 style="margin:0">Eksik ödevi olanlar: ${missRows.length} · Hepsini yapan: ${full.length}</h3>
+      <span class="row" style="gap:6px"><label class="small" style="margin:0"><input type="checkbox" id="trkNo" style="width:auto"> İsimleri gizle (sadece numara)</label><button class="btn gold sm" id="trkCp">📋 Listeyi kopyala</button><button class="btn ghost sm" id="trkWa">📲 WhatsApp</button></span></div>
+      <textarea id="trkTxt" rows="8" style="margin-top:10px;font-size:.88rem" readonly></textarea></div>
+    <div class="card" style="overflow:auto"><table class="tbl"><tr><th>No</th><th>Ad Soyad</th>${as.map((a, i) => `<th class="c" title="${esc(a.title)}">${lab(a, i)}</th>`).join("")}<th class="c">Eksik</th></tr>
+      ${rows.map((r) => `<tr><td>${r.s.no}</td><td style="white-space:nowrap">${esc(r.s.name)}</td>${as.map((a) => !forSec(a, r.s.section) ? `<td class="c muted">·</td>` : done(a, r.s) ? `<td class="c" style="background:#e6f6ee">✅<small style="display:block;font-size:.65rem">${best(subOf(a.id, r.s.uid)) ?? ""}</small></td>` : `<td class="c" style="background:#fde2e2">❌</td>`).join("")}<td class="c"><b style="color:${r.miss.length ? "var(--red)" : "var(--green)"}">${r.miss.length}</b></td></tr>`).join("")}</table>
+      <p class="small muted" style="margin-top:8px">${as.map((a, i) => `<b>${lab(a, i)}</b> = ${esc(a.title)}`).join(" · ")}</p></div>`}`;
+  bindSec(() => vTrack(m));
+  $$("[data-trk]").forEach((b) => b.onclick = () => { trkGroup = b.dataset.trk; vTrack(m); });
+  const box = $("#trkTxt"); if (!box) return;
+  const upd = () => { box.value = txt(); }; upd(); $("#trkNo").onchange = upd;
+  $("#trkCp").onclick = () => { navigator.clipboard?.writeText(box.value); toast("Liste kopyalandı", "ok"); };
+  $("#trkWa").onclick = () => window.open("https://wa.me/?text=" + encodeURIComponent(box.value), "_blank");
+}
+
 function vRes(m) {
   const as = assignments.filter((a) => a.published).slice().reverse();
   const studs = visStudents();
