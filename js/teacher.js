@@ -1,17 +1,17 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=61";
-import { SITE } from "./config.js?v=61";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=61";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=61";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=61";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=61";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=61";
-import { SEED_WORDSETS } from "./seed.js?v=61";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=61";
-import { computeBadges, computeStats } from "./badges.js?v=61";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=61";
-import { petSVG } from "./petart.js?v=61";
-import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=61";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=61";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=62";
+import { SITE } from "./config.js?v=62";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=62";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=62";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=62";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=62";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=62";
+import { SEED_WORDSETS } from "./seed.js?v=62";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=62";
+import { computeBadges, computeStats } from "./badges.js?v=62";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=62";
+import { petSVG } from "./petart.js?v=62";
+import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=62";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=62";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -620,7 +620,7 @@ function vTrack(m) {
     <div class="row" style="gap:6px;margin:12px 0;flex-wrap:wrap">${Object.entries(G).map(([k, [n, l]]) => `<button class="btn sm ${k === trkGroup ? "gold" : "ghost"}" data-trk="${k}">${n} (${l.length})</button>`).join("")}</div>
     ${!as.length ? `<div class="card empty"><p>Bu grupta ödev yok.</p></div>` : `
     <div class="card"><div class="row between"><h3 style="margin:0">Eksik ödevi olanlar: ${missRows.length} · Hepsini yapan: ${full.length}</h3>
-      <span class="row" style="gap:6px"><label class="small" style="margin:0"><input type="checkbox" id="trkNo" style="width:auto"> İsimleri gizle (sadece numara)</label><button class="btn gold sm" id="trkCp">📋 Listeyi kopyala</button><button class="btn ghost sm" id="trkWa">📲 WhatsApp</button></span></div>
+      <span class="row" style="gap:6px"><label class="small" style="margin:0"><input type="checkbox" id="trkNo" style="width:auto"> İsimleri gizle (sadece numara)</label><button class="btn gold sm" id="trkCp">📋 Listeyi kopyala</button><button class="btn ghost sm" id="trkWa">📲 WhatsApp</button><button class="btn gold sm" id="trkImg">🖼️ Görsel indir (veliler için)</button></span></div>
       <textarea id="trkTxt" rows="8" style="margin-top:10px;font-size:.88rem" readonly></textarea></div>
     <div class="card" style="overflow:auto"><table class="tbl"><tr><th>No</th><th>Ad Soyad</th>${as.map((a, i) => `<th class="c" title="${esc(a.title)}">${lab(a, i)}</th>`).join("")}<th class="c">Eksik</th></tr>
       ${rows.map((r) => `<tr><td>${r.s.no}</td><td style="white-space:nowrap">${esc(r.s.name)}</td>${as.map((a) => !forSec(a, r.s.section) ? `<td class="c muted">·</td>` : done(a, r.s) ? `<td class="c" style="background:#e6f6ee">✅<small style="display:block;font-size:.65rem">${best(subOf(a.id, r.s.uid)) ?? ""}</small></td>` : `<td class="c" style="background:#fde2e2">❌</td>`).join("")}<td class="c"><b style="color:${r.miss.length ? "var(--red)" : "var(--green)"}">${r.miss.length}</b></td></tr>`).join("")}</table>
@@ -631,6 +631,50 @@ function vTrack(m) {
   const upd = () => { box.value = txt(); }; upd(); $("#trkNo").onchange = upd;
   $("#trkCp").onclick = () => { navigator.clipboard?.writeText(box.value); toast("Liste kopyalandı", "ok"); };
   $("#trkWa").onclick = () => window.open("https://wa.me/?text=" + encodeURIComponent(box.value), "_blank");
+  $("#trkImg").onclick = () => trackImage(gName, as, rows.filter((r) => r.mine.length), lab, done, $("#trkNo").checked);
+}
+// Veliler için PNG: lacivert + altın, her öğrenci bir satır
+function trackImage(title, as, rows, lab, done, hide) {
+  const W = 1080, rowH = 54, top = 230, n = as.length, nameW = 330, cell = Math.min(90, Math.floor((W - nameW - 200) / n));
+  const H = top + rows.length * rowH + 150, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d"), F = (w, sz) => `${w} ${sz}px "Nunito", "Segoe UI", system-ui, sans-serif`;
+  const rr = (x, y, w, h, r, fill) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = fill; g.fill(); };
+  g.fillStyle = "#f7f5ef"; g.fillRect(0, 0, W, H);
+  const hg = g.createLinearGradient(0, 0, W, 0); hg.addColorStop(0, "#142850"); hg.addColorStop(1, "#27497a");
+  g.fillStyle = hg; g.fillRect(0, 0, W, 170);
+  g.fillStyle = "#e2c25a"; g.fillRect(0, 170, W, 6);
+  g.fillStyle = "#fff"; g.font = F(900, 46); g.fillText(title.replace(/^\S+\s/, "") + " · Kim nerede?", 48, 78);
+  g.font = F(700, 24); g.fillStyle = "#e2c25a"; g.fillText(`${grade}. sınıf · ${new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })} itibarıyla`, 48, 122);
+  const fullN = rows.filter((r) => !r.miss.length).length;
+  g.fillStyle = "#fff"; g.font = F(800, 24); g.textAlign = "right"; g.fillText(`✅ Tamamlayan: ${fullN} / ${rows.length}`, W - 48, 122); g.textAlign = "left";
+  g.fillStyle = "#142850"; g.font = F(900, 22);
+  g.fillText(hide ? "No" : "Öğrenci", 48, top - 22);
+  as.forEach((a, i) => { g.textAlign = "center"; g.fillText(lab(a, i), nameW + i * cell + cell / 2, top - 22); });
+  g.fillText("Durum", nameW + n * cell + 95, top - 22); g.textAlign = "left";
+  rows.forEach((r, k) => {
+    const y = top + k * rowH;
+    if (k % 2 === 0) rr(32, y - 4, W - 64, rowH - 4, 12, "#fff");
+    g.fillStyle = "#142850"; g.font = F(800, 22);
+    const nm = hide ? `${r.s.no}` : `${r.s.no}  ${r.s.name}`;
+    g.fillText(nm.length > 26 ? nm.slice(0, 25) + "…" : nm, 48, y + 30);
+    as.forEach((a, i) => {
+      const x = nameW + i * cell + (cell - 40) / 2, ok = done(a, r.s);
+      rr(x, y + 5, 40, 36, 10, ok ? "#1f9d63" : "#e5e7ec");
+      g.fillStyle = ok ? "#fff" : "#9aa5b8"; g.font = F(900, 22); g.textAlign = "center"; g.fillText(ok ? "✓" : "–", x + 20, y + 31); g.textAlign = "left";
+    });
+    const d = r.mine.length - r.miss.length, bx = nameW + n * cell + 20, bw = 150;
+    rr(bx, y + 14, bw, 18, 9, "#e5e7ec");
+    if (d) rr(bx, y + 14, Math.max(18, bw * d / r.mine.length), 18, 9, d === r.mine.length ? "#1f9d63" : "#e2c25a");
+    g.fillStyle = "#142850"; g.font = F(900, 20); g.fillText(d === r.mine.length ? "🏆" : `${d}/${r.mine.length}`, bx + bw + 10, y + 30);
+  });
+  const fy = top + rows.length * rowH + 40;
+  g.fillStyle = "#5b6475"; g.font = F(700, 20);
+  g.fillText(as.map((a, i) => `${lab(a, i)}: ${a.title.replace(/^.*?—\s*/, "").replace(/[^\p{L}\p{N}\s&/'-]/gu, "").trim()}`).join("  ·  ").slice(0, 120), 48, fy);
+  const due = as.map((a) => a.dueDate).filter(Boolean).sort().pop();
+  g.fillStyle = "#142850"; g.font = F(900, 24); g.fillText(due ? `⏰ Son gün: ${fmtDate(due)}  ·  Eksiği olan öğrencilerimizi destekleyelim! 💛` : "Eksiği olan öğrencilerimizi destekleyelim! 💛", 48, fy + 44);
+  g.fillStyle = "#c9a227"; g.font = F(800, 18); g.textAlign = "right"; g.fillText("Hazırlayan: Betül Dönmez · English with Betül Hoca", W - 48, fy + 84); g.textAlign = "left";
+  const a = document.createElement("a"); a.download = `${title.replace(/[^\p{L}\p{N}]+/gu, "-")}-durum.png`; a.href = c.toDataURL("image/png"); a.click();
+  toast("Görsel indirildi 🖼️", "ok");
 }
 
 function vRes(m) {
