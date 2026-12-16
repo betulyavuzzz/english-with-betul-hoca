@@ -804,3 +804,4 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#fff8e1}
 .trk-card i.ok { background: #1f9d63; color: #fff; }
 .trk-card p { margin: 10px 12px 2px; font-weight: 800; color: #142850; font-size: .9rem; }
 .trk-f { display: block; text-align: right; color: #c9a227; font-weight: 800; padding: 0 12px 10px; }
+.dn-c.skip { background: #eef0f4; color: #9aa5b8; }

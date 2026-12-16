@@ -1,15 +1,15 @@
-import { api, isDemo, friendlyError } from "./api.js?v=64";
-import { SITE } from "./config.js?v=64";
-import { SKILLS } from "./defaults.js?v=64";
-import { $, $$, esc, toast, fmtDate, pctClass, speak } from "./ui.js?v=64";
-import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS } from "./player.js?v=64";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=64";
-import { computeBadges, computeStats } from "./badges.js?v=64";
-import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=64";
-import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=64";
-import { wordsHome } from "./words.js?v=64";
-import { srsSession } from "./srs.js?v=64";
-import { soloStats, chestState, rollChest, chestKey, HOME_ITEMS, homeInfo, duelState, duelCheck, DUEL_GOLD, LEAGUES } from "./solo.js?v=64";
+import { api, isDemo, friendlyError } from "./api.js?v=65";
+import { SITE } from "./config.js?v=65";
+import { SKILLS } from "./defaults.js?v=65";
+import { $, $$, esc, toast, fmtDate, pctClass, speak } from "./ui.js?v=65";
+import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS } from "./player.js?v=65";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=65";
+import { computeBadges, computeStats } from "./badges.js?v=65";
+import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=65";
+import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=65";
+import { wordsHome } from "./words.js?v=65";
+import { srsSession } from "./srs.js?v=65";
+import { soloStats, chestState, rollChest, chestKey, HOME_ITEMS, homeInfo, duelState, duelCheck, DUEL_GOLD, LEAGUES } from "./solo.js?v=65";
 
 const app = $("#app");
 let settings = null;
@@ -104,7 +104,7 @@ async function loadMine() {
   wordsets = ws; practice = pr;
   // Demo: Deneme Akademisi'ni otomatik ekle (gerçek sistemde öğretmen JSON ile yükler)
   if (isDemo && !as.some((a) => a.series)) {
-    try { const da = await (await fetch("data/deneme-akademisi.json?v=64")).json();
+    try { const da = await (await fetch("data/deneme-akademisi.json?v=65")).json();
       for (const a of da) { a.published = true; a.sections = []; a.grade = me.grade; as.push({ ...a, id: await api.saveAssignment(a) }); } } catch {}
   }
   assignments = as.filter((a) => !a.sections?.length || a.sections.includes(me.section));
@@ -155,14 +155,27 @@ const today = () => new Date().toISOString().slice(0, 10);
 const avg = (a) => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0);
 const scoreOf = (s) => s.best ?? s.percent;
 const expired = (a) => !!(a.closed || (a.dueDate && a.dueDate < today()));
+// ---- Yeni sürüm kontrolü: telefonda günlerce açık kalan eski sayfa kilitleri atlamasın
+const APP_V = (import.meta.url.match(/v=(\d+)/) || [])[1];
+async function checkFresh() {
+  if (document.querySelector(".player")) return;          // ödev çözerken yenileme yapma
+  try {
+    const t = await (await fetch("index.html?_=" + Date.now(), { cache: "no-store" })).text();
+    const v = (t.match(/student\.js\?v=(\d+)/) || [])[1];
+    if (v && APP_V && v !== APP_V) location.reload();
+  } catch {}
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkFresh(); });
+setInterval(checkFresh, 10 * 60000);
 // ---- Deneme Akademisi: sıralı kilit, bekleme süresi, geçme şartı
 const series = () => assignments.filter((a) => a.series && !expired(a)).sort((x, y) => (x.step || 0) - (y.step || 0));
 const passed = (a) => (subs[a.id]?.passes || 0) >= (a.passNeed || 1);
 function lockOf(a) {
   if (!a.series) return null;
   if (a.openDate && a.openDate > today() && !isDemo) return { date: a.openDate, why: `${fmtDate(a.openDate)} günü açılacak` };
-  const prev = assignments.filter((x) => x.series === a.series && (x.step || 0) < (a.step || 0)).sort((x, y) => y.step - x.step)[0];
-  if (prev && !passed(prev)) return { why: `Önce "${prev.title}" adımını geç` };
+  // önceki adımların HEPSİ geçilmiş olmalı (eski sürümle sıra dışı çözülenler sayılmaz)
+  const prev = assignments.filter((x) => x.series === a.series && (x.step || 0) < (a.step || 0) && !passed(x)).sort((x, y) => x.step - y.step)[0];
+  if (prev) return { why: `Önce "${prev.title}" adımını geç` };
   const s = subs[a.id], wait = (a.cooldown || 0) * 60000 - (Date.now() - (s?.submittedAt || 0));
   if (s && wait > 0 && !passed(a) && !isDemo) return { wait: Math.ceil(wait / 60000) };
   return null;
@@ -264,6 +277,7 @@ function avatarBuilder(first = false) {
 
 // ---------------------------------------------------------------- Ana sayfa
 function showHome() {
+  checkFresh();
   app.className = "wrap";
   const X = xpNow();
   const av = profile?.avatar;
