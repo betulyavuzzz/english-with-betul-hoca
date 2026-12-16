@@ -192,6 +192,7 @@ export const PET_ITEMS = [
   { id: "h_straw", slot: "hat", e: "👒", n: "Hasır şapka", price: 20 }, { id: "h_bow", slot: "hat", e: "🎀", n: "Fiyonk", price: 10 },
   { id: "h_flower", slot: "hat", e: "🌸", n: "Çiçek", price: 10 }, { id: "h_feather", slot: "hat", e: "🪶", n: "Tüy", price: 15 },
   { id: "h_party", slot: "hat", e: "🎉", n: "Parti süsü", price: 25 }, { id: "h_crown", slot: "hat", e: "👑", n: "Altın taç", price: 80 },
+  { id: "h_grad", slot: "hat", e: "🎓", n: "Mezuniyet kepi", price: 0, grad: true },
   { id: "f_glasses", slot: "face", e: "👓", n: "Gözlük", price: 15 }, { id: "f_sun", slot: "face", e: "🕶️", n: "Güneş gözlüğü", price: 25 },
   { id: "n_scarf", slot: "neck", e: "🧣", n: "Atkı", price: 15 }, { id: "n_neck", slot: "neck", e: "📿", n: "Kolye", price: 20 },
   { id: "n_medal", slot: "neck", e: "🏅", n: "Madalya", price: 40 }, { id: "n_bell", slot: "neck", e: "🔔", n: "Çan", price: 15 },

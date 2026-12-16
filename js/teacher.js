@@ -1,17 +1,18 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=65";
-import { SITE } from "./config.js?v=65";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=65";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=65";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=65";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=65";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=65";
-import { SEED_WORDSETS } from "./seed.js?v=65";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=65";
-import { computeBadges, computeStats } from "./badges.js?v=65";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=65";
-import { petSVG } from "./petart.js?v=65";
-import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=65";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=65";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=66";
+import { SITE } from "./config.js?v=66";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=66";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=66";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=66";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=66";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=66";
+import { SEED_WORDSETS } from "./seed.js?v=66";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=66";
+import { computeBadges, computeStats } from "./badges.js?v=66";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=66";
+import { petSVG } from "./petart.js?v=66";
+import { akMapHtml, stepLabel } from "./akmap.js?v=66";
+import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=66";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=66";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -140,7 +141,17 @@ function vDeneme(m) {
   const cell = (a, s, i, ss) => !s ? `<td class="dn-c none">·</td>` : i > 0 && !passed(L[i - 1], ss[i - 1]) ? `<td class="dn-c skip" title="Önceki adım geçilmeden çözülmüş (eski sürümle). Sayılmaz; öğrenci sırayla geçmeli.">⚠️<small>${s.best ?? s.percent}</small></td>` : `<td class="dn-c ${passed(a, s) ? "ok" : (s.best ?? s.percent) >= (a.minScore || 80) ? "half" : "no"}" title="${s.attempts || 1} deneme · son ${s.percent} · ${s.passes || 0} geçiş${s.dyb ? ` · D${s.dyb[0]} Y${s.dyb[1]} B${s.dyb[2]}` : ""}">${s.best ?? s.percent}<small>${s.attempts || 1}×</small></td>`;
   const pc = (x) => x ? Math.round(100 * x[0] / x[1]) : null;
   const col = (p) => p == null ? "" : p >= 80 ? "#1f9d63" : p >= 60 ? "#f6a04d" : "#d64545";
-  m.innerHTML = `<div class="row between"><h2 style="margin:0">🏁 Deneme Akademisi</h2>${secSelect()}</div>${pubBtn}
+  // 🗺️ Sınıf haritası: öğrenci geçtiği adım sayısı kadar ilerler
+  const td = new Date().toISOString().slice(0, 10), hot = L.find((a) => a.openDate === td);
+  const people = rows.map((r) => ({ uid: r.st.uid, av: profiles[r.st.uid] || defaultAvatar(r.st.uid), k: r.step, name: r.st.name }));
+  const grp = (k) => people.filter((p) => p.k === k);
+  const where = (k) => k >= L.length ? "🎓 Mezun (13 adımın hepsi)" : k === 0 ? `${stepLabel(L, L[0])} · henüz hiç adım geçmedi` : `${stepLabel(L, L[k])} adımında · ${esc(L[k].title)}`;
+  const winners = hot ? rows.filter((r) => (subOf(hot.id, r.st.uid)?.dbl || 0) > 0).map((r) => esc(r.st.name.split(" ")[0])) : [];
+  const mapCard = `<div class="card" style="margin-top:12px"><div class="row between"><h3 style="margin:0">🗺️ Akademi Yolu · sınıf haritası</h3><a class="btn ghost sm" href="index.html?demo=1" target="_blank">👀 Öğrenci gözüyle (demo)</a></div>
+    <p class="small muted" style="margin:4px 0 10px">Öğrenciler kendi sayfalarında bu haritayı <b>isimsiz, sadece avatarlarla</b> görür (kendisi "SEN" etiketiyle). Durağa dokununca o adımdakiler aşağıda vurgulanır. ${hot ? `Bugün açılan: <b>${esc(hot.title)}</b> <span class="x2">2× XP</span> · bugün geçen: <b>${winners.length ? winners.join(", ") : "henüz kimse"}</b>` : ""}</p>
+    <div class="am-tgrid"><div>${akMapHtml({ L, state: (a) => a.openDate && a.openDate > td ? "date" : a.id === hot?.id ? "open" : "past", people, teacher: true, hot: hot?.id, gifts: false, finalText: "🏁 FİNAL · 30 Aralık" })}</div>
+    <div class="am-names">${Array.from({ length: L.length + 1 }, (_, k) => L.length - k).map((k) => { const g = grp(k); return g.length ? `<div id="amg-${k}" style="padding:6px 0;border-bottom:1px solid #e7e2d3"><b>${where(k)}</b> <span class="badge">${g.length}</span><br>${g.map((p) => `<span style="white-space:nowrap">${avatarHtml(p.av, 20)} ${esc(p.name)}</span>`).join(" · ")}</div>` : ""; }).join("")}</div></div></div>`;
+  m.innerHTML = `<div class="row between"><h2 style="margin:0">🏁 Deneme Akademisi</h2>${secSelect()}</div>${pubBtn}${mapCard}
     <div class="grid" style="margin-top:12px">
       <div class="card"><h3>🎯 ${GOAL}/10 hedefi</h3><div class="pct" style="color:${col(tried ? 100 * hit / tried : null)}">${hit}<small>/${tried || 0}</small></div><p class="small muted">Son mini denemesinde ${GOAL} ve üstü doğru yapan öğrenci (deneme çözenler içinde).</p></div>
       <div class="card"><h3>📊 Sınıfın soru tipleri</h3>${Object.keys(TAGS).map((k) => { const p = pc(cls[k]); return `<div class="ak-tag"><span>${TAGS[k][0]} ${TAGS[k][1]}</span><div class="ak-bar"><i style="width:${p || 0}%;background:${col(p)}"></i></div><b>${p == null ? "—" : p + "%"}</b></div>`; }).join("")}</div>
@@ -150,6 +161,11 @@ function vDeneme(m) {
     <tbody>${rows.map((r) => `<tr><td>${esc(r.st.no)}</td><td style="white-space:nowrap">${esc(r.st.name)}</td>${L.map((a, i) => cell(a, r.ss[i], i, r.ss)).join("")}<td><b>${r.step}</b>/${L.length}</td><td><b style="color:${col(r.lastD == null ? null : r.lastD * 10)}">${r.lastD ?? "—"}</b></td>${Object.keys(TAGS).map((k) => { const p = pc(r.T[k]); return `<td style="color:${col(p)};font-weight:700">${p ?? "·"}</td>`; }).join("")}</tr>`).join("")}</tbody></table>
     <p class="small muted">T = taktik dersi (geçmek için ${L.find((a) => a.mode !== "exam")?.minScore || 80} puan, ${L.find((a) => a.mode !== "exam")?.passNeed || 1} farklı sette) · M = süreli mini deneme. Öğrenciler doğru cevapları göremez; her girişte havuzdan yeni sorular gelir.</p></div>`;
   bindSec(() => vDeneme(m)); bindPub();
+  $$("[data-akstop]").forEach((b) => b.onclick = () => {
+    const k = L.findIndex((a) => a.id === b.dataset.akstop), el = $("#amg-" + k);
+    if (!el) return toast(`${stepLabel(L, L[k])} adımında şu an kimse yok.`);
+    el.scrollIntoView({ behavior: "smooth", block: "center" }); el.style.background = "#fff3c4"; setTimeout(() => (el.style.background = ""), 1600);
+  });
 }
 
 // ---------------------------------------------------------------- Tek ödev detayı

@@ -1,9 +1,9 @@
 // =============================================================
 //  Veri katmanı: Firebase (gerçek) veya DEMO (tarayıcı içi)
 // =============================================================
-import { FIREBASE_CONFIG, TEACHER_EMAILS, STUDENT_DOMAIN, DEMO } from "./config.js?v=65";
-import { DEFAULT_SETTINGS } from "./defaults.js?v=65";
-import { SEED_ASSIGNMENTS, SEED_WORDSETS } from "./seed.js?v=65";
+import { FIREBASE_CONFIG, TEACHER_EMAILS, STUDENT_DOMAIN, DEMO } from "./config.js?v=66";
+import { DEFAULT_SETTINGS } from "./defaults.js?v=66";
+import { SEED_ASSIGNMENTS, SEED_WORDSETS } from "./seed.js?v=66";
 
 const PIN_PREFIX = "ewbh-";            // Firebase en az 6 karakter istiyor
 const TR = { "İ": "i", "I": "i", "ı": "i", "Ç": "c", "ç": "c", "Ğ": "g", "ğ": "g", "Ö": "o", "ö": "o", "Ş": "s", "ş": "s", "Ü": "u", "ü": "u" };
@@ -143,6 +143,7 @@ function demoBackend() {
     async saveWeekly(e) { const d = load(); d.weekly = d.weekly || {}; d.weekly[`${e.grade}${e.section}_${e.uid}`] = e; save(d); },
     async listWeekly(grade, section, week) { return Object.values(load().weekly || {}).filter((e) => e.grade === grade && e.section === section && e.week === week); },
     async listClassPets(grade, section) { return Object.values(load().weekly || {}).filter((e) => e.grade === grade && e.section === section && e.pet); },
+    async listSection(grade, section) { return Object.values(load().weekly || {}).filter((e) => e.grade === grade && e.section === section); },
     async resetDemo() { try { localStorage.removeItem(KEY); } catch {} setSession(null); }
   };
 }
@@ -312,7 +313,8 @@ async function firebaseBackend() {
     async listPractice(grade) { return all(query(collection(db, "practice"), where("grade", "==", grade))); },
     async saveWeekly(e) { await setDoc(doc(db, "weekly", `${e.grade}${e.section}_${e.uid}`), e); },
     async listWeekly(grade, section, week) { return all(query(collection(db, "weekly"), where("grade", "==", grade), where("section", "==", section), where("week", "==", week))); },
-    async listClassPets(grade, section) { return (await all(query(collection(db, "weekly"), where("grade", "==", grade), where("section", "==", section)))).filter((e) => e.pet); }
+    async listClassPets(grade, section) { return (await all(query(collection(db, "weekly"), where("grade", "==", grade), where("section", "==", section)))).filter((e) => e.pet); },
+    async listSection(grade, section) { return all(query(collection(db, "weekly"), where("grade", "==", grade), where("section", "==", section))); }
   };
 }
 
