@@ -1,18 +1,18 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=67";
-import { SITE } from "./config.js?v=67";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=67";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=67";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=67";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=67";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=67";
-import { SEED_WORDSETS } from "./seed.js?v=67";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=67";
-import { computeBadges, computeStats } from "./badges.js?v=67";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=67";
-import { petSVG } from "./petart.js?v=67";
-import { akMapHtml, stepLabel } from "./akmap.js?v=67";
-import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=67";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=67";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=68";
+import { SITE } from "./config.js?v=68";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=68";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=68";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=68";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=68";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=68";
+import { SEED_WORDSETS } from "./seed.js?v=68";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=68";
+import { computeBadges, computeStats } from "./badges.js?v=68";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=68";
+import { petSVG } from "./petart.js?v=68";
+import { akMapHtml, stepLabel } from "./akmap.js?v=68";
+import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=68";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=68";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -98,6 +98,17 @@ function shell() {
   $$(".side [data-v]").forEach((b) => b.onclick = () => { view = b.dataset.v; draw(); });
   draw();
 }
+// Eski sürüm açık kaldıysa kendini yenilesin
+const APP_V = (import.meta.url.match(/v=(\d+)/) || [])[1];
+async function checkFresh() {
+  try {
+    const t = await (await fetch("ogretmen.html?_=" + Date.now(), { cache: "no-store" })).text();
+    const v = (t.match(/teacher\.js\?v=(\d+)/) || [])[1];
+    if (v && APP_V && v !== APP_V) location.reload();
+  } catch {}
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkFresh(); });
+setInterval(checkFresh, 10 * 60000); checkFresh();
 function draw() {
   $$(".side [data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === view));
   const m = $("#main");
