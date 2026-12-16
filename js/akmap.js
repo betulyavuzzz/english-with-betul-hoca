@@ -1,8 +1,8 @@
 // 🗺️ Akademi Yolu: Deneme Akademisi adımları harita üzerinde (öğrenci + öğretmen paneli)
-import { avatarHtml } from "./game.js?v=66";
-import { esc } from "./ui.js?v=66";
+import { avatarHtml } from "./game.js?v=67";
+import { esc } from "./ui.js?v=67";
 
-const IMG = "img/akademi-yolu.webp?v=66";
+const IMG = "img/akademi-yolu.webp?v=67";
 // Haritadaki 16 altın paranın merkezi (1080×1920 görselde), alttan yukarı yol sırasıyla
 const COINS = [[760, 1760], [670, 1580], [345, 1450], [520, 1310], [890, 1185], [705, 1065], [400, 985], [410, 836], [722, 822], [805, 695], [595, 605], [380, 550], [410, 445], [710, 440], [680, 325], [545, 230]]
   .map(([x, y]) => [x / 10.8, y / 19.2]);
@@ -24,9 +24,10 @@ const dm = (d) => (d ? `${d.slice(8)}.${d.slice(5, 7)}` : "");
  * hot: bugün açılan adımın id'si (2× XP) · teacher: isim/liste modu
  */
 export function akMapHtml({ L, state, people = [], meUid = null, hot = null, teacher = false, gifts = true, finalText = "🏁 FİNAL" }) {
-  const S = slotsFor(L.length), at = (k) => (k >= L.length ? CASTLE : COINS[S[k]]);
+  L = L.slice(0, COINS.length);
+  const S = slotsFor(L.length), at = (k) => (k >= L.length ? CASTLE : COINS[S[k]] || CASTLE);
   const groups = {};
-  people.forEach((p) => { const k = Math.min(p.k, L.length); (groups[k] = groups[k] || []).push(p); });
+  people.forEach((p) => { const k = Math.min(p.k || 0, L.length); (groups[k] = groups[k] || []).push(p); });
   const crowd = (k) => {
     const g = (groups[k] || []).slice().sort((x, y) => (y.uid === meUid) - (x.uid === meUid));
     if (!g.length) return "";

@@ -1,18 +1,18 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=66";
-import { SITE } from "./config.js?v=66";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=66";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=66";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=66";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=66";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=66";
-import { SEED_WORDSETS } from "./seed.js?v=66";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=66";
-import { computeBadges, computeStats } from "./badges.js?v=66";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=66";
-import { petSVG } from "./petart.js?v=66";
-import { akMapHtml, stepLabel } from "./akmap.js?v=66";
-import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=66";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=66";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=67";
+import { SITE } from "./config.js?v=67";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=67";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=67";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=67";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=67";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=67";
+import { SEED_WORDSETS } from "./seed.js?v=67";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=67";
+import { computeBadges, computeStats } from "./badges.js?v=67";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=67";
+import { petSVG } from "./petart.js?v=67";
+import { akMapHtml, stepLabel } from "./akmap.js?v=67";
+import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=67";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=67";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -101,7 +101,8 @@ function shell() {
 function draw() {
   $$(".side [data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === view));
   const m = $("#main");
-  ({ trk: vTrack, dn: vDeneme, zoo: vZoo, bd: vBadges, home: vHome, last: vLast, cls: vClass, wd: vWords, kr: vReports, hw: vHw, res: vRes, fb: vFb, gb: vGb, st: vSt, set: vSet })[view](m);
+  try { ({ trk: vTrack, dn: vDeneme, zoo: vZoo, bd: vBadges, home: vHome, last: vLast, cls: vClass, wd: vWords, kr: vReports, hw: vHw, res: vRes, fb: vFb, gb: vGb, st: vSt, set: vSet })[view](m); }
+  catch (e) { console.error(e); m.innerHTML = `<div class="card"><h3>⚠️ Bu sayfa açılırken hata oldu</h3><p class="small">Bu ekranın görüntüsünü Claude'a gönderin:</p><pre style="white-space:pre-wrap;font-size:12px">${esc(view + " · " + (e?.message || e) + "\n" + (e?.stack || "").split("\n").slice(0, 4).join("\n"))}</pre></div>`; }
   window.scrollTo(0, 0);
 }
 const myKeys = () => (me.sections || []).map((k) => ({ g: Number(String(k).match(/^\d+/)?.[0]), s: String(k).replace(/^\d+-?/, "") }));
@@ -146,11 +147,13 @@ function vDeneme(m) {
   const people = rows.map((r) => ({ uid: r.st.uid, av: profiles[r.st.uid] || defaultAvatar(r.st.uid), k: r.step, name: r.st.name }));
   const grp = (k) => people.filter((p) => p.k === k);
   const where = (k) => k >= L.length ? "🎓 Mezun (13 adımın hepsi)" : k === 0 ? `${stepLabel(L, L[0])} · henüz hiç adım geçmedi` : `${stepLabel(L, L[k])} adımında · ${esc(L[k].title)}`;
-  const winners = hot ? rows.filter((r) => (subOf(hot.id, r.st.uid)?.dbl || 0) > 0).map((r) => esc(r.st.name.split(" ")[0])) : [];
-  const mapCard = `<div class="card" style="margin-top:12px"><div class="row between"><h3 style="margin:0">🗺️ Akademi Yolu · sınıf haritası</h3><a class="btn ghost sm" href="index.html?demo=1" target="_blank">👀 Öğrenci gözüyle (demo)</a></div>
+  const winners = hot ? rows.filter((r) => (subOf(hot.id, r.st.uid)?.dbl || 0) > 0).map((r) => esc(String(r.st.name || "").split(" ")[0])) : [];
+  let mapCard = "";
+  try { mapCard = `<div class="card" style="margin-top:12px"><div class="row between"><h3 style="margin:0">🗺️ Akademi Yolu · sınıf haritası</h3><a class="btn ghost sm" href="index.html?demo=1" target="_blank">👀 Öğrenci gözüyle (demo)</a></div>
     <p class="small muted" style="margin:4px 0 10px">Öğrenciler kendi sayfalarında bu haritayı <b>isimsiz, sadece avatarlarla</b> görür (kendisi "SEN" etiketiyle). Durağa dokununca o adımdakiler aşağıda vurgulanır. ${hot ? `Bugün açılan: <b>${esc(hot.title)}</b> <span class="x2">2× XP</span> · bugün geçen: <b>${winners.length ? winners.join(", ") : "henüz kimse"}</b>` : ""}</p>
     <div class="am-tgrid"><div>${akMapHtml({ L, state: (a) => a.openDate && a.openDate > td ? "date" : a.id === hot?.id ? "open" : "past", people, teacher: true, hot: hot?.id, gifts: false, finalText: "🏁 FİNAL · 30 Aralık" })}</div>
-    <div class="am-names">${Array.from({ length: L.length + 1 }, (_, k) => L.length - k).map((k) => { const g = grp(k); return g.length ? `<div id="amg-${k}" style="padding:6px 0;border-bottom:1px solid #e7e2d3"><b>${where(k)}</b> <span class="badge">${g.length}</span><br>${g.map((p) => `<span style="white-space:nowrap">${avatarHtml(p.av, 20)} ${esc(p.name)}</span>`).join(" · ")}</div>` : ""; }).join("")}</div></div></div>`;
+    <div class="am-names">${Array.from({ length: L.length + 1 }, (_, k) => L.length - k).map((k) => { const g = grp(k); return g.length ? `<div id="amg-${k}" style="padding:6px 0;border-bottom:1px solid #e7e2d3"><b>${where(k)}</b> <span class="badge">${g.length}</span><br>${g.map((p) => `<span style="white-space:nowrap">${avatarHtml(p.av, 20)} ${esc(p.name)}</span>`).join(" · ")}</div>` : ""; }).join("")}</div></div></div>`; }
+  catch (e) { console.error(e); mapCard = `<div class="card" style="margin-top:12px"><p class="small">⚠️ Harita çizilemedi: ${esc(e?.message || e)}</p></div>`; }
   m.innerHTML = `<div class="row between"><h2 style="margin:0">🏁 Deneme Akademisi</h2>${secSelect()}</div>${pubBtn}${mapCard}
     <div class="grid" style="margin-top:12px">
       <div class="card"><h3>🎯 ${GOAL}/10 hedefi</h3><div class="pct" style="color:${col(tried ? 100 * hit / tried : null)}">${hit}<small>/${tried || 0}</small></div><p class="small muted">Son mini denemesinde ${GOAL} ve üstü doğru yapan öğrenci (deneme çözenler içinde).</p></div>
