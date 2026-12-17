@@ -871,3 +871,5 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#fff8e1}
 .am-tgrid { display: grid; grid-template-columns: minmax(0, 440px) 1fr; gap: 16px; align-items: start; }
 @media (max-width: 820px) { .am-tgrid { grid-template-columns: 1fr; } }
 .am-tgrid .am-names { max-height: 760px; overflow: auto; }
+/* aşağı çekince sayfa yenilenmesin (ödev yarım kalmasın) */
+html, body { overscroll-behavior-y: none; }

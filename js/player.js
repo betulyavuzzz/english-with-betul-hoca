@@ -1,5 +1,5 @@
 // Etkinlik oynatıcı ve puanlama
-import { esc, shuffle, speak } from "./ui.js?v=71";
+import { esc, shuffle, speak } from "./ui.js?v=72";
 
 export const itemPoints = (it) => (it.type === "write" ? Number(it.points || 3) : Number(it.points || 1));
 
@@ -116,13 +116,28 @@ export function drawSet(a) {
 // ---------------------------------------------------------------
 //  Oynatıcı: root içine ödevi soru soru çizer; bitince onFinish(answers)
 // ---------------------------------------------------------------
-export function play(root, a, { onFinish: finishCb, onExit: exitCb, practice = false }) {
+// ---- Yarım kalan ödev: sayfa yenilenirse kaldığı yerden devam
+const RUN = "ewbh-run-";
+export function loadRun(key) {
+  try { const s = JSON.parse(localStorage.getItem(RUN + key) || "null"); return s && Date.now() - s.at < 12 * 3600000 ? s : null; } catch { return null; }
+}
+export function clearRun(key) { try { localStorage.removeItem(RUN + key); } catch {} }
+export function pendingRuns(prefix) {
+  const out = [];
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k?.startsWith(RUN + prefix)) { const s = loadRun(k.slice(RUN.length)); if (s && s.idx > 0) out.push({ key: k.slice(RUN.length), ...s }); } } } catch {}
+  return out;
+}
+const guard = (e) => { e.preventDefault(); e.returnValue = ""; };
+
+export function play(root, a, { onFinish: finishCb, onExit: exitCb, practice = false, saveKey = null, extra = null }) {
   const answers = new Array(a.items.length).fill(null);
   let idx = 0;
   let checked = false;
   const exam = a.mode === "exam", dn = !!a.series;   // dn: Deneme Akademisi (cevap gösterilmez)
   let deadline = a.timeLimit ? Date.now() + a.timeLimit * 1000 : 0, T = null, ended = false;
-  const stop = () => { ended = true; clearInterval(T); };
+  const save = () => { if (!saveKey || ended) return; try { localStorage.setItem(RUN + saveKey, JSON.stringify({ at: Date.now(), idx, answers, n: a.items.length, deadline, extra, title: a.title, aid: a.id })); } catch {} };
+  addEventListener("beforeunload", guard);
+  const stop = () => { ended = true; clearInterval(T); removeEventListener("beforeunload", guard); if (saveKey) clearRun(saveKey); };
   const onFinish = (ans) => { if (ended) return; stop(); finishCb(ans); };
   const onExit = () => { stop(); exitCb?.(); };
   const fmtT = (ms) => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
@@ -204,6 +219,7 @@ export function play(root, a, { onFinish: finishCb, onExit: exitCb, practice = f
   }
 
   function render() {
+    save();
     const it = a.items[idx];
     const table = it.table ? `<div class="qtable-w"><table class="qtable">${it.table.map((r) => (Array.isArray(r) ? r : String(r).split("|").map((x) => x.trim()))).map((r, k) => `<tr>${r.map((c) => k ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`).join("")}</tr>`).join("")}</table></div>` : "";
     const passage = (it.passage ? `<div class="passage${dn ? " dn" : ""}">${dn ? "" : "📖 "}${esc(it.passage).replace(/___/g, '<span class="blank">______</span>')}</div>` : "") + table;
@@ -325,5 +341,15 @@ export function play(root, a, { onFinish: finishCb, onExit: exitCb, practice = f
       };
     }
   }
-  render();
+  const saved = saveKey ? loadRun(saveKey) : null;
+  if (saved && saved.n === a.items.length && saved.idx > 0 && saved.idx < a.items.length) {
+    root.innerHTML = `<div class="card result"><div class="big">📌</div><h2>Yarım kalan ödevin var!</h2><p><b>${esc(a.title)}</b><br>${saved.idx}/${a.items.length} soruya kadar gelmiştin.</p>
+      <div class="row" style="justify-content:center;gap:8px;margin-top:12px"><button class="btn ghost" id="rsNew">Baştan başla</button><button class="btn gold" id="rsGo">Kaldığım yerden devam →</button></div></div>`;
+    root.querySelector("#rsNew").onclick = () => { clearRun(saveKey); if (a.timeLimit) deadline = Date.now() + a.timeLimit * 1000; render(); };
+    root.querySelector("#rsGo").onclick = () => {
+      saved.answers.forEach((v, i) => (answers[i] = v)); idx = saved.idx;
+      if (saved.deadline) { deadline = saved.deadline; if (deadline <= Date.now()) return onFinish(answers); }
+      render();
+    };
+  } else { if (saved) clearRun(saveKey); render(); }
 }

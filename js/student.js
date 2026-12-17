@@ -1,16 +1,16 @@
-import { api, isDemo, friendlyError } from "./api.js?v=71";
-import { SITE } from "./config.js?v=71";
-import { SKILLS } from "./defaults.js?v=71";
-import { $, $$, esc, toast, fmtDate, pctClass, speak, modal } from "./ui.js?v=71";
-import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS } from "./player.js?v=71";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=71";
-import { computeBadges, computeStats } from "./badges.js?v=71";
-import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=71";
-import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=71";
-import { wordsHome } from "./words.js?v=71";
-import { srsSession } from "./srs.js?v=71";
-import { akMapHtml, tacticCard, stepLabel } from "./akmap.js?v=71";
-import { soloStats, chestState, rollChest, chestKey, HOME_ITEMS, homeInfo, duelState, duelCheck, DUEL_GOLD, LEAGUES } from "./solo.js?v=71";
+import { api, isDemo, friendlyError } from "./api.js?v=72";
+import { SITE } from "./config.js?v=72";
+import { SKILLS } from "./defaults.js?v=72";
+import { $, $$, esc, toast, fmtDate, pctClass, speak, modal } from "./ui.js?v=72";
+import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS, loadRun, pendingRuns, clearRun } from "./player.js?v=72";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=72";
+import { computeBadges, computeStats } from "./badges.js?v=72";
+import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=72";
+import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=72";
+import { wordsHome } from "./words.js?v=72";
+import { srsSession } from "./srs.js?v=72";
+import { akMapHtml, tacticCard, stepLabel } from "./akmap.js?v=72";
+import { soloStats, chestState, rollChest, chestKey, HOME_ITEMS, homeInfo, duelState, duelCheck, DUEL_GOLD, LEAGUES } from "./solo.js?v=72";
 
 const app = $("#app");
 let settings = null;
@@ -105,7 +105,7 @@ async function loadMine() {
   wordsets = ws; practice = pr;
   // Demo: Deneme Akademisi'ni otomatik ekle (gerçek sistemde öğretmen JSON ile yükler)
   if (isDemo && !as.some((a) => a.series)) {
-    try { const da = await (await fetch("data/deneme-akademisi.json?v=71")).json();
+    try { const da = await (await fetch("data/deneme-akademisi.json?v=72")).json();
       for (const a of da) { a.published = true; a.sections = []; a.grade = me.grade; as.push({ ...a, id: await api.saveAssignment(a) }); } } catch {}
   }
   assignments = as.filter((a) => !a.sections?.length || a.sections.includes(me.section));
@@ -395,7 +395,15 @@ function showHome() {
   } catch {}
   $$(".tab").forEach((b) => b.onclick = () => { tab = b.dataset.t; drawTab(); });
   drawTab();
-  setTimeout(() => { if (!document.querySelector(".player") && !document.querySelector(".modal-back")) academyPopup(); }, 700);
+  // 📌 sayfa yenilenip yarım kalan ödev varsa: devam et
+  const run = pendingRuns(me.uid + "-").map((r) => ({ r, a: assignments.find((x) => x.id === r.aid) })).find((x) => x.a);
+  const tabsEl = $$(".tab")[0]?.parentElement;
+  if (run && tabsEl) {
+    tabsEl.insertAdjacentHTML("beforebegin", `<div class="remind" id="runBox" style="margin-bottom:12px">📌 <div><b>Yarım kalan ödevin var:</b> ${esc(run.a.title)} (${run.r.idx}/${run.r.n}). <button class="btn gold sm" id="runGo">Kaldığın yerden devam →</button> <button class="btn ghost sm" id="runX">Sil</button></div></div>`);
+    $("#runGo").onclick = () => start(run.a.id);
+    $("#runX").onclick = () => { clearRun(run.r.key); $("#runBox").remove(); };
+  }
+  setTimeout(() => { if (!run && !document.querySelector(".player") && !document.querySelector(".modal-back")) academyPopup(); }, 700);
 }
 
 function drawTab() {
@@ -912,18 +920,19 @@ function start(id) {
       $("#retry").onclick = () => finish(answers);
     }
   };
-  play(app, a, { onExit: showHome, onFinish: finish });
+  play(app, a, { onExit: showHome, onFinish: finish, saveKey: `${me.uid}-${a.id}` });
 }
 
 function startDeneme(a) {
   app.className = "wrap"; window.scrollTo(0, 0);
-  const lvBefore = xpNow().level, { map, sub: A } = drawSet(a);
+  const lvBefore = xpNow().level, rk = `${me.uid}-${a.id}`, old = loadRun(rk)?.extra?.map;
+  const { map, sub: A } = Array.isArray(old) && old.every((i) => a.items[i]) ? { map: old, sub: { ...a, items: old.map((i) => a.items[i]) } } : drawSet(a);
   const intro = a.mode === "exam"
     ? `<p>Gerçek deneme gibi: <b>${A.items.length} soru</b>${a.timeLimit ? `, <b>${Math.round(a.timeLimit / 60)} dakika</b>` : ""}. Cevaplar sona kadar gösterilmez.</p><p class="small">💡 Hatırla: <b>3 yanlış 1 doğruyu götürür.</b> Hiç fikrin yoksa boş bırak; 2 şıkkı eleyebildiysen işaretle!</p><p class="small">📖 Uzun sorudan korkma: <b>soru kökü → anahtar kelime → kanıt cümlesi</b>. Cevap metinde tek bir cümlede!</p>`
     : `<p>Önce <b>taktik notunu</b> oku, sonra <b>${A.items.filter((x) => x.type !== "note").length} soru</b> çöz. Geçmek için <b>${a.minScore || 80}</b> puan${(a.passNeed || 1) > 1 ? ` (<b>${a.passNeed} farklı sette</b>)` : ""} gerekiyor.</p>`;
   app.innerHTML = `<div class="card result"><div class="big">🎯</div><h2>${esc(a.title)}</h2>${intro}<div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost" id="bk">← Geri</button><button class="btn gold lg" id="go">Başla →</button></div></div>`;
   $("#bk").onclick = showHome;
-  $("#go").onclick = () => play(app, A, { onExit: showHome, onFinish: async (answers) => {
+  $("#go").onclick = () => play(app, A, { saveKey: rk, extra: { map }, onExit: showHome, onFinish: async (answers) => {
     const prev = subs[a.id], r = computeResult(A, Object.fromEntries(answers.map((v, i) => [i, v])));
     const correct = a.items.map(() => null), ans = {};
     map.forEach((orig, k) => { correct[orig] = r.correct[k]; ans[orig] = Array.isArray(answers[k]) ? [...answers[k]] : answers[k]; });

@@ -1,6 +1,6 @@
 // Kişisel geri bildirim mektubu: öğrencinin bugüne kadarki ödevlerinden otomatik taslak
-import { computeXP } from "./game.js?v=71";
-import { streakInfo } from "./fun.js?v=71";
+import { computeXP } from "./game.js?v=72";
+import { streakInfo } from "./fun.js?v=72";
 
 export const LETTER_WEEK = 99;   // geri bildirim kutusunda en üstte durur
 export const LETTER_TITLE = "💌 Betül Hoca'dan sana özel mesaj";
