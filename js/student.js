@@ -1,16 +1,16 @@
-import { api, isDemo, friendlyError } from "./api.js?v=68";
-import { SITE } from "./config.js?v=68";
-import { SKILLS } from "./defaults.js?v=68";
-import { $, $$, esc, toast, fmtDate, pctClass, speak, modal } from "./ui.js?v=68";
-import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS } from "./player.js?v=68";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=68";
-import { computeBadges, computeStats } from "./badges.js?v=68";
-import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=68";
-import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=68";
-import { wordsHome } from "./words.js?v=68";
-import { srsSession } from "./srs.js?v=68";
-import { akMapHtml, tacticCard, stepLabel } from "./akmap.js?v=68";
-import { soloStats, chestState, rollChest, chestKey, HOME_ITEMS, homeInfo, duelState, duelCheck, DUEL_GOLD, LEAGUES } from "./solo.js?v=68";
+import { api, isDemo, friendlyError } from "./api.js?v=69";
+import { SITE } from "./config.js?v=69";
+import { SKILLS } from "./defaults.js?v=69";
+import { $, $$, esc, toast, fmtDate, pctClass, speak, modal } from "./ui.js?v=69";
+import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS } from "./player.js?v=69";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=69";
+import { computeBadges, computeStats } from "./badges.js?v=69";
+import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=69";
+import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=69";
+import { wordsHome } from "./words.js?v=69";
+import { srsSession } from "./srs.js?v=69";
+import { akMapHtml, tacticCard, stepLabel } from "./akmap.js?v=69";
+import { soloStats, chestState, rollChest, chestKey, HOME_ITEMS, homeInfo, duelState, duelCheck, DUEL_GOLD, LEAGUES } from "./solo.js?v=69";
 
 const app = $("#app");
 let settings = null;
@@ -105,7 +105,7 @@ async function loadMine() {
   wordsets = ws; practice = pr;
   // Demo: Deneme Akademisi'ni otomatik ekle (gerçek sistemde öğretmen JSON ile yükler)
   if (isDemo && !as.some((a) => a.series)) {
-    try { const da = await (await fetch("data/deneme-akademisi.json?v=68")).json();
+    try { const da = await (await fetch("data/deneme-akademisi.json?v=69")).json();
       for (const a of da) { a.published = true; a.sections = []; a.grade = me.grade; as.push({ ...a, id: await api.saveAssignment(a) }); } } catch {}
   }
   assignments = as.filter((a) => !a.sections?.length || a.sections.includes(me.section));
@@ -195,12 +195,13 @@ function academyCard() {
   const done = L.filter(passed).length, T = tagStats();
   const rows = L.map((a) => {
     const s = subs[a.id], lk = lockOf(a), ok = passed(a), need = a.passNeed || 1;
-    const info = s ? `En iyi: <b>${s.best ?? s.percent}</b> · ${s.attempts || 1} deneme${need > 1 ? ` · ✅ ${Math.min(s.passes || 0, need)}/${need} geçiş` : ""}` : (a.description ? esc(a.description) : "");
+    const half = !ok && need > 1 && (s?.passes || 0) > 0;
+    const info = s ? `En iyi: <b>${s.best ?? s.percent}</b> · ${s.attempts || 1} deneme${need > 1 ? ` · ✅ ${Math.min(s.passes || 0, need)}/${need} geçiş` : ""}${half ? `<br><b style="color:#d97706">⭐ Yarısı tamam! Yeni setle ${need - (s.passes || 0)} kez daha ${a.minScore || 80}+ al, adım biter.</b>` : !ok && s ? `<br><b style="color:#d64545">Bu adım için ${need > 1 ? `${need} farklı sette` : ""} ${a.minScore || 80}+ almalısın. Tekrar dene!</b>` : ""}` : (a.description ? esc(a.description) : "");
     const btn = lk?.date ? `<span class="ak-lock" title="${esc(lk.why)}">📅</span>` : lk?.why ? `<span class="ak-lock">🔒</span>`
       : lk?.wait ? `<span class="small muted">⏳ ${lk.wait} dk sonra</span>`
       : `<button class="btn ${ok ? "ghost" : "gold"} sm" data-start="${a.id}">${ok ? "🔁 Yeni set" : s ? "🔁 Yeni set çöz" : "Başla →"}</button>`;
     return `<div class="ak-row ${ok ? "ok" : lk?.why ? "lk" : "cur"}"><div class="ak-n">${ok ? "✅" : a.step}</div>
-      <div class="ak-m"><b>${esc(a.title)}</b><br><span class="small muted">${lk?.date ? `📅 ${esc(lk.why)}` : lk?.why ? esc(lk.why) + ` (${a.minScore || 80} puan${need > 1 ? `, ${need} kez` : ""})` : info}</span></div>${btn}
+      <div class="ak-m"><b>${esc(a.title)}</b><br><span class="small muted">${lk?.date ? `📅 ${esc(lk.why)}` : lk?.why ? esc(lk.why) + ` (${a.minScore || 80} puan${need > 1 ? `, ${need} kez` : ""})` + (s ? `<br><b style="color:#1f6fd1">💾 Bu adımda ${s.best ?? s.percent} aldın; önceki adımı bitirince sayılacak.</b>` : "") : info}</span></div>${btn}
       ${s && !lk?.why ? `<button class="btn ghost sm" data-review="${a.id}" title="Son denemem">👀</button>` : ""}</div>`;
   }).join("");
   const tg = Object.keys(TAGS).filter((k) => T[k]).map((k) => { const p = Math.round(100 * T[k][0] / T[k][1]); return `<div class="ak-tag"><span>${TAGS[k][0]} ${TAGS[k][1]}</span><div class="ak-bar"><i style="width:${p}%;background:${p >= 80 ? "#1f9d63" : p >= 60 ? "#f6a04d" : "#d64545"}"></i></div><b>${p}%</b></div>`; }).join("");
@@ -269,8 +270,11 @@ function academyPopup() {
   let body;
   if (!cur) body = `<div class="big">🎓</div><h2>Akademi Mezunusun!</h2><p>İstersen denemeleri yeni sorularla tekrar çöz, 30 Aralık'a hazır ol!</p>`;
   else if (hot && hot.id === cur.id && !lk) body = `<div class="big">🔥</div><h2>Bugün açıldı: ${esc(hot.title)}</h2><p>Bugün geçersen <span class="x2">2× XP + 2× 🪙</span> kazanırsın!</p>`;
-  else if (hot) body = `<div class="big">⏰</div><h2>Bugün ${esc(stepLabel(L, hot))} açıldı!</h2><p>2× XP için önce <b>${esc(cur.title)}</b> adımını geç, sonra bugünkü adıma koş!</p>`;
+  else if (hot) body = `<div class="big">⏰</div><h2>Bugün ${esc(stepLabel(L, hot))} açıldı!</h2><p>2× XP için önce <b>${esc(cur.title)}</b> adımını bitir${subs[cur.id]?.passes ? ` (yarısı tamam: yeni setle <b>${(cur.passNeed || 1) - subs[cur.id].passes} kez daha ${cur.minScore || 80}+</b> al)` : ""}, sonra bugünkü adıma koş!</p>`;
   else if (lk?.date) body = `<div class="big">📅</div><h2>Sıradaki adım ${fmtDate(cur.openDate)}</h2><p>O gün açılır; aynı gün geçene <span class="x2">2× XP</span>!</p>`;
+  else if (subs[cur.id]) { const cs = subs[cur.id], left = (cur.passNeed || 1) - (cs.passes || 0);
+    body = cs.passes ? `<div class="big">⭐</div><h2>Yarısı tamam: ${esc(cur.title)}</h2><p>Bu adım <b>henüz bitmedi!</b> Yeni setle <b>${left} kez daha ${cur.minScore || 80}+</b> al, sonraki adım açılsın.</p>`
+      : `<div class="big">🔁</div><h2>${esc(cur.title)}</h2><p>Bu adımı <b>henüz geçemedin</b>. Yeni sorularla tekrar çöz, <b>${cur.minScore || 80}+</b> al, sonraki adım açılsın!</p>`; }
   else body = `<div class="big">🏁</div><h2>Sıradaki adımın: ${esc(cur.title)}</h2><p>Arkadaşların yolda ilerliyor, haritada yerini gör!</p>`;
   const can = cur && !lk;
   const m = modal(`<div class="dn-pop">${body}<div class="row" style="justify-content:center;gap:8px;margin-top:14px">${can ? `<button class="btn gold" id="ppGo">Hemen başla →</button>` : ""}<button class="btn ${can ? "ghost" : "gold"}" id="ppMap">🗺️ Haritayı gör</button></div></div>`);
@@ -417,7 +421,9 @@ function academyBanner() {
   else { const lk = lockOf(cur);
     if (lk?.date) msg = `Sıradaki adım <b>${esc(cur.title)}</b> · 📅 ${fmtDate(cur.openDate)} günü açılacak.`;
     else if (lk?.wait) msg = `<b>${esc(cur.title)}</b> · ⏳ ${lk.wait} dk sonra yeni set açılır.`;
-    else { msg = `Bugünkü adımın: <b>${esc(cur.title)}</b>${hotStep()?.id === cur.id ? ` <span class="x2">BUGÜN 2× XP</span>` : ""}`; btn = `<button class="btn gold sm" data-start="${cur.id}">Başla →</button> ` + btn; } }
+    else { const cs = subs[cur.id], nd = cur.passNeed || 1, left = nd - (cs?.passes || 0);
+      msg = `Bugünkü adımın: <b>${esc(cur.title)}</b>${hotStep()?.id === cur.id ? ` <span class="x2">BUGÜN 2× XP</span>` : ""}`
+        + (cs ? `<br><b>${cs.passes ? `⭐ Yarısı tamam! Bu adımın bitmesi için yeni setle ${left} kez daha ${cur.minScore || 80}+ almalısın.` : `🔁 Bu adımı henüz geçemedin. Yeni setle tekrar çöz, ${cur.minScore || 80}+ al!`}</b>` : ""); btn = `<button class="btn gold sm" data-start="${cur.id}">Başla →</button> ` + btn; } }
   if (cur) msg += `<br><span class="small">🎁 Bitirince: <b>Mezun 🎓 çerçevesi</b>, hayvanına kep, <b>+100 🪙</b></span>`;
   btn = btn.replace("Akademiye git →", "🗺️ Haritada yerini gör");
   return `<div class="dn-banner"><div class="dn-b-top"><b>🏁 Deneme Akademisi</b><span>${done}/${L.length} adım</span></div><div class="ak-prog"><span style="width:${(done / L.length) * 100}%"></span></div><p>${msg}</p><div class="row" style="gap:8px">${btn}</div></div>`;
