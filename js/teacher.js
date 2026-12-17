@@ -1,18 +1,18 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=69";
-import { SITE } from "./config.js?v=69";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=69";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=69";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=69";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=69";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=69";
-import { SEED_WORDSETS } from "./seed.js?v=69";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=69";
-import { computeBadges, computeStats } from "./badges.js?v=69";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=69";
-import { petSVG } from "./petart.js?v=69";
-import { akMapHtml, stepLabel } from "./akmap.js?v=69";
-import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=69";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=69";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=70";
+import { SITE } from "./config.js?v=70";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=70";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=70";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=70";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=70";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=70";
+import { SEED_WORDSETS } from "./seed.js?v=70";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=70";
+import { computeBadges, computeStats } from "./badges.js?v=70";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=70";
+import { petSVG } from "./petart.js?v=70";
+import { akMapHtml, stepLabel } from "./akmap.js?v=70";
+import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=70";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=70";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -652,8 +652,8 @@ function vTrack(m) {
     <div class="card"><div class="row between"><h3 style="margin:0">Eksik ödevi olanlar: ${missRows.length} · Hepsini yapan: ${full.length}</h3>
       <span class="row" style="gap:6px"><label class="small" style="margin:0"><input type="checkbox" id="trkNo" style="width:auto"> İsimleri gizle (sadece numara)</label><button class="btn gold sm" id="trkCp">📋 Listeyi kopyala</button><button class="btn ghost sm" id="trkWa">📲 WhatsApp</button><button class="btn gold sm" id="trkImg">🖼️ Görsel indir (veliler için)</button></span></div>
       <textarea id="trkTxt" rows="8" style="margin-top:10px;font-size:.88rem" readonly></textarea></div>
-    <div class="card" style="overflow:auto"><table class="tbl"><tr><th>No</th><th>Ad Soyad</th>${as.map((a, i) => `<th class="c" title="${esc(a.title)}">${lab(a, i)}</th>`).join("")}<th class="c">Eksik</th></tr>
-      ${rows.map((r) => `<tr><td>${r.s.no}</td><td style="white-space:nowrap">${esc(r.s.name)}</td>${as.map((a) => !forSec(a, r.s.section) ? `<td class="c muted">·</td>` : done(a, r.s) ? `<td class="c" style="background:#e6f6ee">✅<small style="display:block;font-size:.65rem">${best(subOf(a.id, r.s.uid)) ?? ""}</small></td>` : `<td class="c" style="background:#fde2e2">❌</td>`).join("")}<td class="c"><b style="color:${r.miss.length ? "var(--red)" : "var(--green)"}">${r.miss.length}</b></td></tr>`).join("")}</table>
+    <div class="card"><div style="overflow:auto"><table class="tbl"><tr><th>No</th><th>Ad Soyad</th>${as.map((a, i) => `<th class="c" title="${esc(a.title)}">${lab(a, i)}</th>`).join("")}<th class="c">Eksik</th></tr>
+      ${rows.map((r) => `<tr><td>${r.s.no}</td><td style="white-space:nowrap">${esc(r.s.name)}</td>${as.map((a) => !forSec(a, r.s.section) ? `<td class="c muted">·</td>` : done(a, r.s) ? `<td class="c" style="background:#e6f6ee">✅<small style="display:block;font-size:.65rem">${best(subOf(a.id, r.s.uid)) ?? ""}</small></td>` : `<td class="c" style="background:#fde2e2">❌</td>`).join("")}<td class="c"><b style="color:${r.miss.length ? "var(--red)" : "var(--green)"}">${r.miss.length}</b></td></tr>`).join("")}</table></div>
       <p class="small muted" style="margin-top:8px">${as.map((a, i) => `<b>${lab(a, i)}</b> = ${esc(a.title)}`).join(" · ")}</p></div>`}`;
   bindSec(() => vTrack(m));
   $$("[data-trk]").forEach((b) => b.onclick = () => { trkGroup = b.dataset.trk; vTrack(m); });
