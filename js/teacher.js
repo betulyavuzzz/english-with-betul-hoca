@@ -1,18 +1,18 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=70";
-import { SITE } from "./config.js?v=70";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=70";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=70";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=70";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=70";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=70";
-import { SEED_WORDSETS } from "./seed.js?v=70";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=70";
-import { computeBadges, computeStats } from "./badges.js?v=70";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=70";
-import { petSVG } from "./petart.js?v=70";
-import { akMapHtml, stepLabel } from "./akmap.js?v=70";
-import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=70";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=70";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=71";
+import { SITE } from "./config.js?v=71";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=71";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=71";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=71";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=71";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=71";
+import { SEED_WORDSETS } from "./seed.js?v=71";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=71";
+import { computeBadges, computeStats } from "./badges.js?v=71";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=71";
+import { petSVG } from "./petart.js?v=71";
+import { akMapHtml, stepLabel } from "./akmap.js?v=71";
+import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=71";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=71";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -693,15 +693,25 @@ function trackModal(title, as, rows, lab, done, hide, cv, url) {
 }
 // Veliler için PNG: lacivert + altın, her öğrenci bir satır
 function trackImage(title, as, rows, lab, done, hide) {
-  const W = 1080, rowH = 54, top = 230, n = as.length, nameW = 330, cell = Math.min(90, Math.floor((W - nameW - 200) / n));
-  const H = top + rows.length * rowH + 150, c = document.createElement("canvas"); c.width = W; c.height = H;
-  const g = c.getContext("2d"), F = (w, sz) => `${w} ${sz}px "Nunito", "Segoe UI", system-ui, sans-serif`;
+  const W = 1080, rowH = 54, top = 230, n = as.length, nameW = 330, cell = Math.min(90, Math.floor((W - nameW - 48 - 250) / n));
+  const F = (w, sz) => `${w} ${sz}px "Nunito", "Segoe UI", system-ui, sans-serif`;
+  // adım açıklamaları: satırlara böl (kesilmesin)
+  const mg = document.createElement("canvas").getContext("2d"); mg.font = F(700, 20);
+  const legend = []; let ln = "";
+  as.map((a, i) => `${lab(a, i)}: ${a.title.replace(/^.*?—\s*/, "").replace(/\p{Extended_Pictographic}|\uFE0F/gu, "").replace(/\s+/g, " ").trim()}`).forEach((t) => {
+    const nx = ln ? ln + "  ·  " + t : t;
+    if (mg.measureText(nx).width > W - 96 && ln) { legend.push(ln); ln = t; } else ln = nx;
+  }); if (ln) legend.push(ln);
+  const H = top + rows.length * rowH + 130 + legend.length * 30, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d");
   const rr = (x, y, w, h, r, fill) => { r = Math.min(r, h / 2, w / 2); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fillStyle = fill; g.fill(); };
   g.fillStyle = "#f7f5ef"; g.fillRect(0, 0, W, H);
   const hg = g.createLinearGradient(0, 0, W, 0); hg.addColorStop(0, "#142850"); hg.addColorStop(1, "#27497a");
   g.fillStyle = hg; g.fillRect(0, 0, W, 170);
   g.fillStyle = "#e2c25a"; g.fillRect(0, 170, W, 6);
-  g.fillStyle = "#fff"; g.font = F(900, 46); g.fillText(title.replace(/^\S+\s/, "") + " · Kim nerede?", 48, 78);
+  const ttl = title.replace(/^\S+\s/, "") + " · Kim nerede?"; let ts = 46; g.font = F(900, ts);
+  while (g.measureText(ttl).width > W - 96 && ts > 26) { ts -= 2; g.font = F(900, ts); }
+  g.fillStyle = "#fff"; g.fillText(ttl, 48, 78);
   g.font = F(700, 24); g.fillStyle = "#e2c25a"; g.fillText(`${grade}. sınıf · ${new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })} itibarıyla`, 48, 122);
   const fullN = rows.filter((r) => !r.miss.length).length;
   g.fillStyle = "#fff"; g.font = F(800, 24); g.textAlign = "right"; g.fillText(`✅ Tamamlayan: ${fullN} / ${rows.length}`, W - 48, 122); g.textAlign = "left";
@@ -727,10 +737,11 @@ function trackImage(title, as, rows, lab, done, hide) {
   });
   const fy = top + rows.length * rowH + 40;
   g.fillStyle = "#5b6475"; g.font = F(700, 20);
-  g.fillText(as.map((a, i) => `${lab(a, i)}: ${a.title.replace(/^.*?—\s*/, "").replace(/[^\p{L}\p{N}\s&/'-]/gu, "").trim()}`).join("  ·  ").slice(0, 120), 48, fy);
+  legend.forEach((t, i) => g.fillText(t, 48, fy + i * 30));
+  const fy2 = fy + (legend.length - 1) * 30;
   const due = as.map((a) => a.dueDate).filter(Boolean).sort().pop();
-  g.fillStyle = "#142850"; g.font = F(900, 24); g.fillText(due ? `⏰ Son gün: ${fmtDate(due)}  ·  Eksiği olan öğrencilerimizi destekleyelim! 💛` : "Eksiği olan öğrencilerimizi destekleyelim! 💛", 48, fy + 44);
-  g.fillStyle = "#c9a227"; g.font = F(800, 18); g.textAlign = "right"; g.fillText("Hazırlayan: Betül Dönmez · English with Betül Hoca", W - 48, fy + 84); g.textAlign = "left";
+  g.fillStyle = "#142850"; g.font = F(900, 24); g.fillText(due ? `⏰ Son gün: ${fmtDate(due)}  ·  Eksiği olan öğrencilerimizi destekleyelim! 💛` : "Eksiği olan öğrencilerimizi destekleyelim! 💛", 48, fy2 + 44);
+  g.fillStyle = "#c9a227"; g.font = F(800, 18); g.textAlign = "right"; g.fillText("Hazırlayan: Betül Dönmez · English with Betül Hoca", W - 48, fy2 + 84); g.textAlign = "left";
   return c;
 }
 
