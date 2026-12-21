@@ -1,8 +1,8 @@
 // 🗺️ Akademi Yolu: Deneme Akademisi adımları harita üzerinde (öğrenci + öğretmen paneli)
-import { avatarHtml } from "./game.js?v=74";
-import { esc } from "./ui.js?v=74";
+import { avatarHtml } from "./game.js?v=75";
+import { esc } from "./ui.js?v=75";
 
-const IMG = "img/akademi-yolu.webp?v=74";
+const IMG = "img/akademi-yolu.webp?v=75";
 // Haritadaki 16 altın paranın merkezi (1080×1920 görselde), alttan yukarı yol sırasıyla
 const COINS = [[760, 1760], [670, 1580], [345, 1450], [520, 1310], [890, 1185], [705, 1065], [400, 985], [410, 836], [722, 822], [805, 695], [595, 605], [380, 550], [410, 445], [710, 440], [680, 325], [545, 230]]
   .map(([x, y]) => [x / 10.8, y / 19.2]);

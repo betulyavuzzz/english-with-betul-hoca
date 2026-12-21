@@ -1,18 +1,19 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=74";
-import { SITE } from "./config.js?v=74";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=74";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=74";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=74";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=74";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=74";
-import { SEED_WORDSETS } from "./seed.js?v=74";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=74";
-import { computeBadges, computeStats } from "./badges.js?v=74";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=74";
-import { petSVG } from "./petart.js?v=74";
-import { akMapHtml, stepLabel } from "./akmap.js?v=74";
-import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=74";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=74";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=75";
+import { SITE } from "./config.js?v=75";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=75";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=75";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=75";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=75";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=75";
+import { SEED_WORDSETS } from "./seed.js?v=75";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=75";
+import { computeBadges, computeStats } from "./badges.js?v=75";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=75";
+import { petSVG } from "./petart.js?v=75";
+import { mergeSeriesDupes } from "./dupes.js?v=75";
+import { akMapHtml, stepLabel } from "./akmap.js?v=75";
+import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=75";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=75";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -47,6 +48,7 @@ async function reload() {
     api.listProfiles(grade).catch(() => []), api.listPoints(grade).catch(() => [])
   ]);
   [wordsets, practices] = await Promise.all([api.listWordsets(grade).catch(() => []), api.listPractice(grade).catch(() => [])]);
+  ({ assignments, subs: submissions } = mergeSeriesDupes(assignments, submissions));
   profiles = Object.fromEntries(pr.map((p) => [p.uid, p.avatar])); profFull = Object.fromEntries(pr.map((p) => [p.uid, p]));
   if (!me.admin) {
     const al = new Set(sections());
@@ -632,7 +634,8 @@ function vTrack(m) {
   const G = {
     kamp: ["⛺ Kelime Kampı", pub.filter((a) => /Kelime Kampı/i.test(a.title))],
     open: ["📝 Açık ödevler", pub.filter((a) => !a.series && !a.closed && !(a.dueDate && a.dueDate < today))],
-    dn: ["🏁 Deneme Akademisi (açılmış adımlar)", pub.filter((a) => a.series && !(a.openDate && a.openDate > today))],
+    dn: ["🏁 Deneme Akademisi (açılmış adımlar)", pub.filter((a) => a.series && !a.bonus && !(a.openDate && a.openDate > today))],
+    tk: ["🎯 Akademi takviye adımları", pub.filter((a) => a.series && a.bonus)],
     all: ["📚 Tüm ödevler", pub.filter((a) => !a.series)]
   };
   if (!G[trkGroup]) trkGroup = "kamp";

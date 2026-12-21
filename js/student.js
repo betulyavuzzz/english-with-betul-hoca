@@ -1,16 +1,17 @@
-import { api, isDemo, friendlyError } from "./api.js?v=74";
-import { SITE } from "./config.js?v=74";
-import { SKILLS } from "./defaults.js?v=74";
-import { $, $$, esc, toast, fmtDate, pctClass, speak, modal } from "./ui.js?v=74";
-import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS, loadRun, pendingRuns, clearRun } from "./player.js?v=74";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=74";
-import { computeBadges, computeStats } from "./badges.js?v=74";
-import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=74";
-import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=74";
-import { wordsHome } from "./words.js?v=74";
-import { srsSession } from "./srs.js?v=74";
-import { akMapHtml, tacticCard, stepLabel } from "./akmap.js?v=74";
-import { soloStats, chestState, rollChest, chestKey, HOME_ITEMS, homeInfo, duelState, duelCheck, DUEL_GOLD, LEAGUES } from "./solo.js?v=74";
+import { api, isDemo, friendlyError } from "./api.js?v=75";
+import { SITE } from "./config.js?v=75";
+import { SKILLS } from "./defaults.js?v=75";
+import { $, $$, esc, toast, fmtDate, pctClass, speak, modal } from "./ui.js?v=75";
+import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS, loadRun, pendingRuns, clearRun } from "./player.js?v=75";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=75";
+import { computeBadges, computeStats } from "./badges.js?v=75";
+import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=75";
+import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=75";
+import { wordsHome } from "./words.js?v=75";
+import { srsSession } from "./srs.js?v=75";
+import { mergeSeriesDupes } from "./dupes.js?v=75";
+import { akMapHtml, tacticCard, stepLabel } from "./akmap.js?v=75";
+import { soloStats, chestState, rollChest, chestKey, HOME_ITEMS, homeInfo, duelState, duelCheck, DUEL_GOLD, LEAGUES } from "./solo.js?v=75";
 
 const app = $("#app");
 let settings = null;
@@ -105,11 +106,12 @@ async function loadMine() {
   wordsets = ws; practice = pr;
   // Demo: Deneme Akademisi'ni otomatik ekle (gerçek sistemde öğretmen JSON ile yükler)
   if (isDemo && !as.some((a) => a.series)) {
-    try { const da = await (await fetch("data/deneme-akademisi.json?v=74")).json();
+    try { const da = await (await fetch("data/deneme-akademisi.json?v=75")).json();
       for (const a of da) { a.published = true; a.sections = []; a.grade = me.grade; as.push({ ...a, id: await api.saveAssignment(a) }); } } catch {}
   }
-  assignments = as.filter((a) => !a.sections?.length || a.sections.includes(me.section));
-  subs = Object.fromEntries(ss.map((s) => [s.assignmentId, s]));
+  const md = mergeSeriesDupes(as.filter((a) => !a.sections?.length || a.sections.includes(me.section)), ss);
+  assignments = md.assignments;
+  subs = Object.fromEntries(md.subs.map((s) => [s.assignmentId, s]));
   feedback = fb.sort((a, b) => b.week - a.week);
   points = pts.sort((a, b) => b.at - a.at);
   // Demo önizleme: ?demo=1&elit=1 → öğrenci Grand Master gibi görünür (kaydedilmez)
@@ -959,6 +961,7 @@ function startDeneme(a) {
       percent: r.percent, writingGraded: true, writingPoints: null, best: Math.max(r.percent, prev?.best ?? 0),
       attempts: (prev?.attempts || 0) + 1, passes: (prev?.passes || 0) + (pass ? 1 : 0), submittedAt: Date.now(),
       dbl: (prev?.dbl || 0) + (pass && a.openDate === today() && (prev?.passes || 0) < 2 ? 1 : 0),
+      ...(prev?.mergedFrom?.length ? { mergedFrom: prev.mergedFrom } : {}),
       dyb: [D, Y, B], tagLog: [...(prev?.tagLog || []), tg].slice(-12), hist: [...(prev?.hist || []), r.percent].slice(-30)
     };
     app.innerHTML = `<div class="card result"><div class="big spin">⭐</div><p>Kaydediliyor…</p></div>`;
