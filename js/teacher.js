@@ -1,19 +1,19 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=77";
-import { SITE } from "./config.js?v=77";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=77";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=77";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=77";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=77";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=77";
-import { SEED_WORDSETS } from "./seed.js?v=77";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=77";
-import { computeBadges, computeStats } from "./badges.js?v=77";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=77";
-import { petSVG } from "./petart.js?v=77";
-import { mergeSeriesDupes } from "./dupes.js?v=77";
-import { akMapHtml, stepLabel, sideIcon } from "./akmap.js?v=77";
-import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=77";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=77";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=78";
+import { SITE } from "./config.js?v=78";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=78";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=78";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=78";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=78";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=78";
+import { SEED_WORDSETS } from "./seed.js?v=78";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=78";
+import { computeBadges, computeStats } from "./badges.js?v=78";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=78";
+import { petSVG } from "./petart.js?v=78";
+import { mergeSeriesDupes } from "./dupes.js?v=78";
+import { akMapHtml, stepLabel, sideIcon } from "./akmap.js?v=78";
+import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=78";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=78";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -168,8 +168,9 @@ function vDeneme(m) {
     <div class="am-tgrid"><div>${akMapHtml({ L, state: (a) => a.openDate && a.openDate > td ? "date" : a.id === hot?.id ? "open" : "past", people, teacher: true, hot: hot?.id, gifts: false, side: BN.map((a, i) => ({ id: a.id, icon: sideIcon(a.title), label: `Takviye ${i + 1}`, st: "cur", note: `✓ ${studs.filter((st) => (subOf(a.id, st.uid)?.passes || 0) >= (a.passNeed || 1)).length}` })), finalText: "🏁 FİNAL · 30 Aralık" })}</div>
     <div class="am-names">${Array.from({ length: L.length + 1 }, (_, k) => L.length - k).map((k) => { const g = grp(k); return g.length ? `<div id="amg-${k}" style="padding:6px 0;border-bottom:1px solid #e7e2d3"><b>${where(k)}</b> <span class="badge">${g.length}</span><br>${g.map((p) => `<span style="white-space:nowrap">${avatarHtml(p.av, 20)} ${esc(p.name)}</span>`).join(" · ")}</div>` : ""; }).join("")}</div></div></div>`; }
   catch (e) { console.error(e); mapCard = `<div class="card" style="margin-top:12px"><p class="small">⚠️ Harita çizilemedi: ${esc(e?.message || e)}</p></div>`; }
-  const bnCard = BN.length ? `<div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px">🎯 Takviye adımları <span class="small muted">(sıraya ve haritaya dahil değil)</span></h3>${BN.map((a) => { const ok = studs.filter((st) => (subOf(a.id, st.uid)?.passes || 0) >= (a.passNeed || 1)), tried = studs.filter((st) => subOf(a.id, st.uid)).length;
-      return `<div style="padding:6px 0;border-top:1px solid #eee"><b>${esc(a.title)}</b> · ✅ ${ok.length}/${studs.length} geçti · ${tried} kişi denedi${ok.length ? `<br><span class="small muted">${ok.map((st) => esc(String(st.name || "").split(" ")[0])).join(", ")}</span>` : ""}</div>`; }).join("")}</div>` : "";
+  const bnCard = BN.length ? `<div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px">🎯 Takviye adımları <span class="small muted">(zorunlu · her biri bir mini denemenin kapısı · haritada turuncu rozetler)</span></h3>${BN.map((a) => { const ok = studs.filter((st) => (subOf(a.id, st.uid)?.passes || 0) >= (a.passNeed || 1)), tried = studs.filter((st) => subOf(a.id, st.uid)).length;
+      const ex = L.filter((x) => x.mode === "exam"), g = a.gate ? L.find((x) => x.step === a.gate) : ex[BN.indexOf(a) + 2] || ex[ex.length - 1];
+      return `<div style="padding:6px 0;border-top:1px solid #eee"><b>${esc(a.title)}</b>${g ? ` <span class="badge">${stepLabel(L, g)} öncesi</span>` : ""} · ✅ ${ok.length}/${studs.length} geçti · ${tried} kişi denedi${ok.length ? `<br><span class="small muted">${ok.map((st) => esc(String(st.name || "").split(" ")[0])).join(", ")}</span>` : ""}</div>`; }).join("")}</div>` : "";
   m.innerHTML = `<div class="row between"><h2 style="margin:0">🏁 Deneme Akademisi</h2>${secSelect()}</div>${pubBtn}${mapCard}${bnCard}
     <div class="grid" style="margin-top:12px">
       <div class="card"><h3>🎯 ${GOAL}/10 hedefi</h3><div class="pct" style="color:${col(tried ? 100 * hit / tried : null)}">${hit}<small>/${tried || 0}</small></div><p class="small muted">Son mini denemesinde ${GOAL} ve üstü doğru yapan öğrenci (deneme çözenler içinde).</p></div>
