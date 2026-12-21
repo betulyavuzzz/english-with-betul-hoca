@@ -1,15 +1,15 @@
 // 🗺️ Akademi Yolu: Deneme Akademisi adımları harita üzerinde (öğrenci + öğretmen paneli)
-import { avatarHtml } from "./game.js?v=76";
-import { esc } from "./ui.js?v=76";
+import { avatarHtml } from "./game.js?v=77";
+import { esc } from "./ui.js?v=77";
 
-const IMG = "img/akademi-yolu.webp?v=76";
+const IMG = "img/akademi-yolu.webp?v=77";
 // Haritadaki 16 altın paranın merkezi (1080×1920 görselde), alttan yukarı yol sırasıyla
 const COINS = [[760, 1760], [670, 1580], [345, 1450], [520, 1310], [890, 1185], [705, 1065], [400, 985], [410, 836], [722, 822], [805, 695], [595, 605], [380, 550], [410, 445], [710, 440], [680, 325], [545, 230]]
   .map(([x, y]) => [x / 10.8, y / 19.2]);
 const GIFTS = [4, 8, 12];               // 13 adımda arta kalan paralar: 🎁 ara durak
 const CASTLE = [50.5, 5.6];
 // 🎯 Takviye "yan görev" adaları: yolun dışındaki boş yerler (tekne, yel değirmeni, kristal mağara, karlı ev)
-const SIDE = [[15, 84], [16, 58], [88, 47], [20, 21], [86, 74], [86, 22]];
+const SIDE = [[15, 84], [16, 58], [88, 47], [12, 16], [86, 74], [86, 22]];
 
 export const stepLabel = (L, a) => {   // T0..T6 / M1..M6
   const ex = a.mode === "exam";

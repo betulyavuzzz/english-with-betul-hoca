@@ -1,17 +1,17 @@
-import { api, isDemo, friendlyError } from "./api.js?v=76";
-import { SITE } from "./config.js?v=76";
-import { SKILLS } from "./defaults.js?v=76";
-import { $, $$, esc, toast, fmtDate, pctClass, speak, modal } from "./ui.js?v=76";
-import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS, loadRun, pendingRuns, clearRun } from "./player.js?v=76";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=76";
-import { computeBadges, computeStats } from "./badges.js?v=76";
-import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=76";
-import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=76";
-import { wordsHome } from "./words.js?v=76";
-import { srsSession } from "./srs.js?v=76";
-import { mergeSeriesDupes } from "./dupes.js?v=76";
-import { akMapHtml, tacticCard, stepLabel, sideIcon } from "./akmap.js?v=76";
-import { soloStats, chestState, rollChest, chestKey, HOME_ITEMS, homeInfo, duelState, duelCheck, DUEL_GOLD, LEAGUES } from "./solo.js?v=76";
+import { api, isDemo, friendlyError } from "./api.js?v=77";
+import { SITE } from "./config.js?v=77";
+import { SKILLS } from "./defaults.js?v=77";
+import { $, $$, esc, toast, fmtDate, pctClass, speak, modal } from "./ui.js?v=77";
+import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS, loadRun, pendingRuns, clearRun } from "./player.js?v=77";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=77";
+import { computeBadges, computeStats } from "./badges.js?v=77";
+import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=77";
+import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=77";
+import { wordsHome } from "./words.js?v=77";
+import { srsSession } from "./srs.js?v=77";
+import { mergeSeriesDupes } from "./dupes.js?v=77";
+import { akMapHtml, tacticCard, stepLabel, sideIcon } from "./akmap.js?v=77";
+import { soloStats, chestState, rollChest, chestKey, HOME_ITEMS, homeInfo, duelState, duelCheck, DUEL_GOLD, LEAGUES } from "./solo.js?v=77";
 
 const app = $("#app");
 let settings = null;
@@ -106,7 +106,7 @@ async function loadMine() {
   wordsets = ws; practice = pr;
   // Demo: Deneme Akademisi'ni otomatik ekle (gerçek sistemde öğretmen JSON ile yükler)
   if (isDemo && !as.some((a) => a.series)) {
-    try { const da = await (await fetch("data/deneme-akademisi.json?v=76")).json();
+    try { const da = await (await fetch("data/deneme-akademisi.json?v=77")).json();
       for (const a of da) { a.published = true; a.sections = []; a.grade = me.grade; as.push({ ...a, id: await api.saveAssignment(a) }); } } catch {}
   }
   const md = mergeSeriesDupes(as.filter((a) => !a.sections?.length || a.sections.includes(me.section)), ss);
@@ -176,6 +176,12 @@ setInterval(checkFresh, 10 * 60000);
 const series = () => assignments.filter((a) => a.series && !a.bonus && !expired(a)).sort((x, y) => (x.step || 0) - (y.step || 0));
 // 🎯 Takviye adımları: akademinin içinde ama sıraya/haritaya/mezuniyete dahil değil, hemen açık
 const bonusSteps = () => assignments.filter((a) => a.series && a.bonus && !expired(a)).sort((x, y) => (x.step || 0) - (y.step || 0));
+// Takviye kapıları: 1. takviye 3. mini denemeden önce, 2. takviye 4. mini denemeden önce… (JSON'da gate varsa o)
+function gateOf(b) {
+  if (b.gate) return assignments.find((x) => x.series === b.series && !x.bonus && x.step === b.gate) || null;
+  const i = bonusSteps().indexOf(b), ex = series().filter((x) => x.mode === "exam");
+  return ex[i + 2] || ex[ex.length - 1] || null;
+}
 const passed = (a) => (subs[a.id]?.passes || 0) >= (a.passNeed || 1);
 const cdMin = (a) => Math.min(a.cooldown || 0, 5);
 function lockOf(a) {
@@ -184,6 +190,8 @@ function lockOf(a) {
   // önceki adımların HEPSİ geçilmiş olmalı (eski sürümle sıra dışı çözülenler sayılmaz)
   const prev = a.bonus ? null : assignments.filter((x) => x.series === a.series && !x.bonus && (x.step || 0) < (a.step || 0) && !passed(x)).sort((x, y) => x.step - y.step)[0];
   if (prev) return { why: `Önce "${prev.title}" adımını geç` };
+  if (!a.bonus) { const g = bonusSteps().find((b) => !passed(b) && (gateOf(b)?.step || 1e9) <= (a.step || 0));
+    if (g) return { why: `Önce haritadaki turuncu rozeti geç: "${g.title}"`, gate: g.id }; }
   // bekleme sadece son set 80 altındaysa ve en çok 5 dk; 80+ aldıysa ikinci set hemen açılır
   const s = subs[a.id], lastFail = s && (s.percent ?? 0) < (a.minScore || 80);
   const wait = lastFail ? cdMin(a) * 60000 - (Date.now() - (s?.submittedAt || 0)) : 0;
@@ -208,7 +216,7 @@ function academyCard() {
       : lk?.wait ? `<span class="small muted">⏳ ${lk.wait} dk sonra · notu tekrar oku</span>`
       : `<button class="btn ${ok ? "ghost" : "gold"} sm" data-start="${a.id}">${ok ? "🔁 Yeni set" : s ? "🔁 Yeni set çöz" : "Başla →"}</button>`;
     return `<div class="ak-row ${ok ? "ok" : lk?.why ? "lk" : "cur"}"><div class="ak-n">${ok ? "✅" : a.step}</div>
-      <div class="ak-m"><b>${esc(a.title)}</b><br><span class="small muted">${lk?.date ? `📅 ${esc(lk.why)}` : lk?.why ? esc(lk.why) + ` (${a.minScore || 80} puan${need > 1 ? `, ${need} kez` : ""})` + (s ? `<br><b style="color:#1f6fd1">💾 Bu adımda ${s.best ?? s.percent} aldın; önceki adımı bitirince sayılacak.</b>` : "") : info}</span></div>${btn}
+      <div class="ak-m"><b>${esc(a.title)}</b><br><span class="small muted">${lk?.date ? `📅 ${esc(lk.why)}` : lk?.why ? esc(lk.why) + (lk.gate ? "" : ` (${a.minScore || 80} puan${need > 1 ? `, ${need} kez` : ""})`) + (s ? `<br><b style="color:#1f6fd1">💾 Bu adımda ${s.best ?? s.percent} aldın; önceki adımı bitirince sayılacak.</b>` : "") : info}</span></div>${btn}
       ${s && !lk?.why ? `<button class="btn ghost sm" data-review="${a.id}" title="Son denemem">👀</button>` : ""}</div>`;
   }).join("");
   const tg = Object.keys(TAGS).filter((k) => T[k]).map((k) => { const p = Math.round(100 * T[k][0] / T[k][1]); return `<div class="ak-tag"><span>${TAGS[k][0]} ${TAGS[k][1]}</span><div class="ak-bar"><i style="width:${p}%;background:${p >= 80 ? "#1f9d63" : p >= 60 ? "#f6a04d" : "#d64545"}"></i></div><b>${p}%</b></div>`; }).join("");
@@ -233,7 +241,8 @@ function akMapBlock() {
     : [`👣 Yolda ${P.filter((p) => p.k > 0).length} kişi`, `🥇 En önde: ${Math.max(...P.map((p) => p.k))}. adım`, `🎓 Mezun: ${grads}`];
   const line = mine >= L.length ? "Akademiyi bitirdin, kale senin! 🏰" : solo() ? "Her adım seni kaleye biraz daha yaklaştırıyor! 🏰"
     : ahead ? `Senin önünde <b>${ahead} arkadaşın</b> var. Yetişebilir misin? 🏃` : others.length ? "<b>En öndesin!</b> Yerini koru! 🏆" : "Yolu ilk açan sen ol! 🚀";
-  const side = bonusSteps().map((a, i) => ({ id: a.id, icon: sideIcon(a.title), label: `Takviye ${i + 1}`, st: passed(a) ? "ok" : "cur" }));
+  const side = bonusSteps().map((a, i) => { const g = gateOf(a), next = !passed(a) && g && lockOf(g)?.gate === a.id;
+    return { id: a.id, icon: sideIcon(a.title), label: next ? "SIRADAKİ!" : `Takviye ${i + 1}`, st: passed(a) ? "ok" : next ? "cur next" : "cur", note: passed(a) ? "" : g ? `${stepLabel(series(), g)} öncesi` : "" }; });
   return akMapHtml({ L, state: akState, people: P, meUid: me.uid, hot: hot?.id, finalText: "🏁 FİNAL · 30 Aralık", side })
     + `<div class="am-foot">${hot ? `<div class="remind" style="margin:0">🔥 <div>Bugün açılan: <b>${esc(hot.title)}</b> · bugün geçene <span class="x2">2× XP + 2× 🪙</span></div></div>` : ""}<p style="margin:0">${line}</p><div class="am-chips">${chips.map((c) => `<span>${c}</span>`).join("")}</div></div>`;
 }
@@ -249,7 +258,7 @@ const tacticsL = () => series().filter((a) => a.mode !== "exam");
 function bonusHtml() {
   const B = bonusSteps(); if (!B.length) return "";
   return `<div class="card"><div class="row between"><h3 style="margin:0">🎯 Takviye adımları</h3><span class="badge ok">${B.filter(passed).length}/${B.length}</span></div>
-    <p class="small muted" style="margin:4px 0 8px">Denemede çıkacak ama yolda az çalıştığımız konular. Sıra yok, hepsi açık! Her biri <b>${B[0].minScore || 80}+</b> ile geçilir, +XP ve 🪙 kazandırır.</p>
+    <p class="small muted" style="margin:4px 0 8px">Denemede çıkacak ama yolda az çalıştığımız konular. Her biri bir mini denemenin <b>kapısı</b>: ${B.map((b) => `${esc(sideIcon(b.title))} → ${gateOf(b) ? stepLabel(series(), gateOf(b)) : "final"}`).join(" · ")}. İstersen şimdiden çözebilirsin! <b>${B[0].minScore || 80}+</b> ile geçilir, +XP ve 🪙 kazandırır.</p>
     ${B.map((a) => { const s = subs[a.id], ok = passed(a), lk = lockOf(a);
       return `<div class="ak-row" style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #eee"><div style="flex:1"><b>${esc(a.title)}</b><br><span class="small muted">${s ? `En iyi: <b>${s.best ?? s.percent}</b>${ok ? " · ✅ geçtin" : ` · ${a.minScore || 80}+ almalısın`}` : esc(a.description || "")}</span></div>
       ${lk?.wait ? `<span class="small muted">⏳ ${lk.wait} dk</span>` : `<button class="btn ${ok ? "ghost" : "gold"} sm" data-start="${a.id}">${ok ? "🔁 Tekrar" : s ? "Tekrar dene" : "Başla →"}</button>`}</div>`; }).join("")}</div>`;
@@ -968,7 +977,7 @@ function startDeneme(a) {
     };
     app.innerHTML = `<div class="card result"><div class="big spin">⭐</div><p>Kaydediliyor…</p></div>`;
     try { await api.saveSubmission(sub); subs[a.id] = { ...prev, ...sub }; await refreshStars();
-      if (pass && series().every(passed) && !practice?.grad) { const p = pr0(); p.grad = Date.now(); p.petOwned = [...new Set([...(p.petOwned || []), "h_grad"])]; await savePr(p); sub.grad = true; } }
+      if (pass && series().every(passed) && bonusSteps().every(passed) && !practice?.grad) { const p = pr0(); p.grad = Date.now(); p.petOwned = [...new Set([...(p.petOwned || []), "h_grad"])]; await savePr(p); sub.grad = true; } }
     catch (e) { toast("Kaydedilemedi: " + friendlyError(e), "bad"); return showHome(); }
     denemeResult(a, sub, tg, lvBefore);
   } });

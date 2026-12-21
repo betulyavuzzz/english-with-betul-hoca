@@ -877,7 +877,9 @@ html, body { overscroll-behavior-y: none; }
 .am-side { position: absolute; transform: translate(-50%, -50%); width: 12%; aspect-ratio: 1; border-radius: 50%; border: 3px solid #fff; background: radial-gradient(circle at 35% 30%, #ff8a65, #d84315); box-shadow: 0 0 0 3px #ff7043, 0 4px 12px rgba(0,0,0,.4); display: grid; place-items: center; cursor: pointer; z-index: 3; padding: 0; font: inherit; animation: amBobS 2s ease-in-out infinite; }
 .am-side > span { font-size: clamp(15px, 4.6vw, 22px); line-height: 1; }
 .am-side > em { position: absolute; bottom: -42%; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 9.5px; font-weight: 900; color: #fff; background: #d84315; border: 1.5px solid #fff; border-radius: 8px; padding: 0 6px; white-space: nowrap; }
-.am-side > i { position: absolute; top: -26%; right: -30%; font-style: normal; font-size: 10px; font-weight: 900; background: #1f9d63; color: #fff; border-radius: 9px; padding: 0 5px; border: 1.5px solid #fff; }
+.am-side > i { position: absolute; top: -34%; left: 50%; transform: translateX(-50%); white-space: nowrap; font-style: normal; font-size: 9px; font-weight: 900; background: #1f9d63; color: #fff; border-radius: 9px; padding: 0 5px; border: 1.5px solid #fff; }
 .am-side.ok { background: radial-gradient(circle at 35% 30%, #5fd39a, #1f9d63); box-shadow: 0 0 0 3px #1f9d63, 0 4px 12px rgba(0,0,0,.4); animation: none; }
 .am-side.ok > em { background: #1f9d63; }
 @keyframes amBobS { 50% { transform: translate(-50%, -58%); } }
+.am-side.next { box-shadow: 0 0 0 4px #ffe08a, 0 0 22px 8px #ff7043; animation: amBobS 1s ease-in-out infinite; }
+.am-side > i { background: #142850; }
