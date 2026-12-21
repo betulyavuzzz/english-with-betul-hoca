@@ -1,19 +1,19 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=75";
-import { SITE } from "./config.js?v=75";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=75";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=75";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=75";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=75";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=75";
-import { SEED_WORDSETS } from "./seed.js?v=75";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=75";
-import { computeBadges, computeStats } from "./badges.js?v=75";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=75";
-import { petSVG } from "./petart.js?v=75";
-import { mergeSeriesDupes } from "./dupes.js?v=75";
-import { akMapHtml, stepLabel } from "./akmap.js?v=75";
-import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=75";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=75";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=76";
+import { SITE } from "./config.js?v=76";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=76";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=76";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=76";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=76";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=76";
+import { SEED_WORDSETS } from "./seed.js?v=76";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=76";
+import { computeBadges, computeStats } from "./badges.js?v=76";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=76";
+import { petSVG } from "./petart.js?v=76";
+import { mergeSeriesDupes } from "./dupes.js?v=76";
+import { akMapHtml, stepLabel, sideIcon } from "./akmap.js?v=76";
+import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=76";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=76";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -165,7 +165,7 @@ function vDeneme(m) {
   let mapCard = "";
   try { mapCard = `<div class="card" style="margin-top:12px"><div class="row between"><h3 style="margin:0">🗺️ Akademi Yolu · sınıf haritası</h3><a class="btn ghost sm" href="index.html?demo=1" target="_blank">👀 Öğrenci gözüyle (demo)</a></div>
     <p class="small muted" style="margin:4px 0 10px">Öğrenciler kendi sayfalarında bu haritayı <b>isimsiz, sadece avatarlarla</b> görür (kendisi "SEN" etiketiyle). Durağa dokununca o adımdakiler aşağıda vurgulanır. ${hot ? `Bugün açılan: <b>${esc(hot.title)}</b> <span class="x2">2× XP</span> · bugün geçen: <b>${winners.length ? winners.join(", ") : "henüz kimse"}</b>` : ""}</p>
-    <div class="am-tgrid"><div>${akMapHtml({ L, state: (a) => a.openDate && a.openDate > td ? "date" : a.id === hot?.id ? "open" : "past", people, teacher: true, hot: hot?.id, gifts: false, finalText: "🏁 FİNAL · 30 Aralık" })}</div>
+    <div class="am-tgrid"><div>${akMapHtml({ L, state: (a) => a.openDate && a.openDate > td ? "date" : a.id === hot?.id ? "open" : "past", people, teacher: true, hot: hot?.id, gifts: false, side: BN.map((a, i) => ({ id: a.id, icon: sideIcon(a.title), label: `Takviye ${i + 1}`, st: "cur", note: `✓ ${studs.filter((st) => (subOf(a.id, st.uid)?.passes || 0) >= (a.passNeed || 1)).length}` })), finalText: "🏁 FİNAL · 30 Aralık" })}</div>
     <div class="am-names">${Array.from({ length: L.length + 1 }, (_, k) => L.length - k).map((k) => { const g = grp(k); return g.length ? `<div id="amg-${k}" style="padding:6px 0;border-bottom:1px solid #e7e2d3"><b>${where(k)}</b> <span class="badge">${g.length}</span><br>${g.map((p) => `<span style="white-space:nowrap">${avatarHtml(p.av, 20)} ${esc(p.name)}</span>`).join(" · ")}</div>` : ""; }).join("")}</div></div></div>`; }
   catch (e) { console.error(e); mapCard = `<div class="card" style="margin-top:12px"><p class="small">⚠️ Harita çizilemedi: ${esc(e?.message || e)}</p></div>`; }
   const bnCard = BN.length ? `<div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px">🎯 Takviye adımları <span class="small muted">(sıraya ve haritaya dahil değil)</span></h3>${BN.map((a) => { const ok = studs.filter((st) => (subOf(a.id, st.uid)?.passes || 0) >= (a.passNeed || 1)), tried = studs.filter((st) => subOf(a.id, st.uid)).length;
@@ -180,6 +180,7 @@ function vDeneme(m) {
     <tbody>${rows.map((r) => `<tr><td>${esc(r.st.no)}</td><td style="white-space:nowrap">${esc(r.st.name)}</td>${L.map((a, i) => cell(a, r.ss[i], i, r.ss)).join("")}<td><b>${r.step}</b>/${L.length}</td><td><b style="color:${col(r.lastD == null ? null : r.lastD * 10)}">${r.lastD ?? "—"}</b></td>${Object.keys(TAGS).map((k) => { const p = pc(r.T[k]); return `<td style="color:${col(p)};font-weight:700">${p ?? "·"}</td>`; }).join("")}</tr>`).join("")}</tbody></table>
     <p class="small muted">T = taktik dersi (geçmek için ${L.find((a) => a.mode !== "exam")?.minScore || 80} puan, ${L.find((a) => a.mode !== "exam")?.passNeed || 1} farklı sette) · M = süreli mini deneme. Öğrenciler doğru cevapları göremez; her girişte havuzdan yeni sorular gelir.</p></div>`;
   bindSec(() => vDeneme(m)); bindPub();
+  $$("[data-akside]").forEach((b) => b.onclick = () => { const a = BN.find((x) => x.id === b.dataset.akside); if (!a) return; const ok = studs.filter((st) => (subOf(a.id, st.uid)?.passes || 0) >= (a.passNeed || 1)); toast(`${a.title}: ${ok.length} kişi geçti${ok.length ? " · " + ok.map((st) => String(st.name || "").split(" ")[0]).join(", ") : ""}`); });
   $$("[data-akstop]").forEach((b) => b.onclick = () => {
     const k = L.findIndex((a) => a.id === b.dataset.akstop), el = $("#amg-" + k);
     if (!el) return toast(`${stepLabel(L, L[k])} adımında şu an kimse yok.`);

@@ -1,17 +1,17 @@
-import { api, isDemo, friendlyError } from "./api.js?v=75";
-import { SITE } from "./config.js?v=75";
-import { SKILLS } from "./defaults.js?v=75";
-import { $, $$, esc, toast, fmtDate, pctClass, speak, modal } from "./ui.js?v=75";
-import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS, loadRun, pendingRuns, clearRun } from "./player.js?v=75";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=75";
-import { computeBadges, computeStats } from "./badges.js?v=75";
-import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=75";
-import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=75";
-import { wordsHome } from "./words.js?v=75";
-import { srsSession } from "./srs.js?v=75";
-import { mergeSeriesDupes } from "./dupes.js?v=75";
-import { akMapHtml, tacticCard, stepLabel } from "./akmap.js?v=75";
-import { soloStats, chestState, rollChest, chestKey, HOME_ITEMS, homeInfo, duelState, duelCheck, DUEL_GOLD, LEAGUES } from "./solo.js?v=75";
+import { api, isDemo, friendlyError } from "./api.js?v=76";
+import { SITE } from "./config.js?v=76";
+import { SKILLS } from "./defaults.js?v=76";
+import { $, $$, esc, toast, fmtDate, pctClass, speak, modal } from "./ui.js?v=76";
+import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS, loadRun, pendingRuns, clearRun } from "./player.js?v=76";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=76";
+import { computeBadges, computeStats } from "./badges.js?v=76";
+import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=76";
+import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=76";
+import { wordsHome } from "./words.js?v=76";
+import { srsSession } from "./srs.js?v=76";
+import { mergeSeriesDupes } from "./dupes.js?v=76";
+import { akMapHtml, tacticCard, stepLabel, sideIcon } from "./akmap.js?v=76";
+import { soloStats, chestState, rollChest, chestKey, HOME_ITEMS, homeInfo, duelState, duelCheck, DUEL_GOLD, LEAGUES } from "./solo.js?v=76";
 
 const app = $("#app");
 let settings = null;
@@ -106,7 +106,7 @@ async function loadMine() {
   wordsets = ws; practice = pr;
   // Demo: Deneme Akademisi'ni otomatik ekle (gerçek sistemde öğretmen JSON ile yükler)
   if (isDemo && !as.some((a) => a.series)) {
-    try { const da = await (await fetch("data/deneme-akademisi.json?v=75")).json();
+    try { const da = await (await fetch("data/deneme-akademisi.json?v=76")).json();
       for (const a of da) { a.published = true; a.sections = []; a.grade = me.grade; as.push({ ...a, id: await api.saveAssignment(a) }); } } catch {}
   }
   const md = mergeSeriesDupes(as.filter((a) => !a.sections?.length || a.sections.includes(me.section)), ss);
@@ -233,7 +233,8 @@ function akMapBlock() {
     : [`👣 Yolda ${P.filter((p) => p.k > 0).length} kişi`, `🥇 En önde: ${Math.max(...P.map((p) => p.k))}. adım`, `🎓 Mezun: ${grads}`];
   const line = mine >= L.length ? "Akademiyi bitirdin, kale senin! 🏰" : solo() ? "Her adım seni kaleye biraz daha yaklaştırıyor! 🏰"
     : ahead ? `Senin önünde <b>${ahead} arkadaşın</b> var. Yetişebilir misin? 🏃` : others.length ? "<b>En öndesin!</b> Yerini koru! 🏆" : "Yolu ilk açan sen ol! 🚀";
-  return akMapHtml({ L, state: akState, people: P, meUid: me.uid, hot: hot?.id, finalText: "🏁 FİNAL · 30 Aralık" })
+  const side = bonusSteps().map((a, i) => ({ id: a.id, icon: sideIcon(a.title), label: `Takviye ${i + 1}`, st: passed(a) ? "ok" : "cur" }));
+  return akMapHtml({ L, state: akState, people: P, meUid: me.uid, hot: hot?.id, finalText: "🏁 FİNAL · 30 Aralık", side })
     + `<div class="am-foot">${hot ? `<div class="remind" style="margin:0">🔥 <div>Bugün açılan: <b>${esc(hot.title)}</b> · bugün geçene <span class="x2">2× XP + 2× 🪙</span></div></div>` : ""}<p style="margin:0">${line}</p><div class="am-chips">${chips.map((c) => `<span>${c}</span>`).join("")}</div></div>`;
 }
 function prizesHtml() {
@@ -260,6 +261,7 @@ function cardsHtml() {
     <div class="tcards">${T.map((a, i) => tacticCard(a, i, passed(a)).html).join("")}</div></div>`;
 }
 function bindAcademy() {
+  $$("[data-akside]").forEach((b) => b.onclick = () => { const a = bonusSteps().find((x) => x.id === b.dataset.akside); if (!a) return; const lk = lockOf(a); if (lk?.wait) return toast(`⏳ ${lk.wait} dakika sonra yeni set açılır.`); start(a.id); });
   $$("[data-akstop]").forEach((b) => b.onclick = () => {
     const a = series().find((x) => x.id === b.dataset.akstop); if (!a) return;
     const lk = lockOf(a);
