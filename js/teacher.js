@@ -1,18 +1,18 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=73";
-import { SITE } from "./config.js?v=73";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=73";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=73";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=73";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=73";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=73";
-import { SEED_WORDSETS } from "./seed.js?v=73";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=73";
-import { computeBadges, computeStats } from "./badges.js?v=73";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=73";
-import { petSVG } from "./petart.js?v=73";
-import { akMapHtml, stepLabel } from "./akmap.js?v=73";
-import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=73";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=73";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=74";
+import { SITE } from "./config.js?v=74";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=74";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=74";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=74";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=74";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=74";
+import { SEED_WORDSETS } from "./seed.js?v=74";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=74";
+import { computeBadges, computeStats } from "./badges.js?v=74";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=74";
+import { petSVG } from "./petart.js?v=74";
+import { akMapHtml, stepLabel } from "./akmap.js?v=74";
+import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=74";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=74";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -133,7 +133,8 @@ const visStudents = () => students.filter((s) => !secFilter || s.section === sec
 // ---------------------------------------------------------------- Deneme Akademisi takibi
 function vDeneme(m) {
   const draft = assignments.filter((a) => a.series && !a.published);
-  const L = assignments.filter((a) => a.series && a.published).sort((x, y) => (x.step || 0) - (y.step || 0));
+  const L = assignments.filter((a) => a.series && a.published && !a.bonus).sort((x, y) => (x.step || 0) - (y.step || 0));
+  const BN = assignments.filter((a) => a.series && a.published && a.bonus).sort((x, y) => (x.step || 0) - (y.step || 0));
   const pubBtn = draft.length ? `<div class="remind" style="margin-bottom:12px">📝 <div><b>${draft.length}</b> akademi adımı taslakta. <button class="btn gold sm" id="dnPub">Hepsini yayınla</button></div></div>` : "";
   const bindPub = () => { const b = $("#dnPub"); if (b) b.onclick = async () => { b.disabled = true; for (const a of draft) { a.published = true; await api.saveAssignment(a); } toast("Deneme Akademisi yayında 🎯", "ok"); vDeneme(m); }; };
   if (!L.length) { m.innerHTML = `<h2>🏁 Deneme Akademisi</h2>${pubBtn}<div class="card empty"><p>Henüz akademi adımı yayında değil. <b>Ödevler → ⬇ JSON ile ekle</b> ile <i>deneme-akademisi.json</i> dosyasını yükleyin, sonra burada yayınlayın.</p></div>`; bindPub(); return; }
@@ -165,7 +166,9 @@ function vDeneme(m) {
     <div class="am-tgrid"><div>${akMapHtml({ L, state: (a) => a.openDate && a.openDate > td ? "date" : a.id === hot?.id ? "open" : "past", people, teacher: true, hot: hot?.id, gifts: false, finalText: "🏁 FİNAL · 30 Aralık" })}</div>
     <div class="am-names">${Array.from({ length: L.length + 1 }, (_, k) => L.length - k).map((k) => { const g = grp(k); return g.length ? `<div id="amg-${k}" style="padding:6px 0;border-bottom:1px solid #e7e2d3"><b>${where(k)}</b> <span class="badge">${g.length}</span><br>${g.map((p) => `<span style="white-space:nowrap">${avatarHtml(p.av, 20)} ${esc(p.name)}</span>`).join(" · ")}</div>` : ""; }).join("")}</div></div></div>`; }
   catch (e) { console.error(e); mapCard = `<div class="card" style="margin-top:12px"><p class="small">⚠️ Harita çizilemedi: ${esc(e?.message || e)}</p></div>`; }
-  m.innerHTML = `<div class="row between"><h2 style="margin:0">🏁 Deneme Akademisi</h2>${secSelect()}</div>${pubBtn}${mapCard}
+  const bnCard = BN.length ? `<div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px">🎯 Takviye adımları <span class="small muted">(sıraya ve haritaya dahil değil)</span></h3>${BN.map((a) => { const ok = studs.filter((st) => (subOf(a.id, st.uid)?.passes || 0) >= (a.passNeed || 1)), tried = studs.filter((st) => subOf(a.id, st.uid)).length;
+      return `<div style="padding:6px 0;border-top:1px solid #eee"><b>${esc(a.title)}</b> · ✅ ${ok.length}/${studs.length} geçti · ${tried} kişi denedi${ok.length ? `<br><span class="small muted">${ok.map((st) => esc(String(st.name || "").split(" ")[0])).join(", ")}</span>` : ""}</div>`; }).join("")}</div>` : "";
+  m.innerHTML = `<div class="row between"><h2 style="margin:0">🏁 Deneme Akademisi</h2>${secSelect()}</div>${pubBtn}${mapCard}${bnCard}
     <div class="grid" style="margin-top:12px">
       <div class="card"><h3>🎯 ${GOAL}/10 hedefi</h3><div class="pct" style="color:${col(tried ? 100 * hit / tried : null)}">${hit}<small>/${tried || 0}</small></div><p class="small muted">Son mini denemesinde ${GOAL} ve üstü doğru yapan öğrenci (deneme çözenler içinde).</p></div>
       <div class="card"><h3>📊 Sınıfın soru tipleri</h3>${Object.keys(TAGS).map((k) => { const p = pc(cls[k]); return `<div class="ak-tag"><span>${TAGS[k][0]} ${TAGS[k][1]}</span><div class="ak-bar"><i style="width:${p || 0}%;background:${col(p)}"></i></div><b>${p == null ? "—" : p + "%"}</b></div>`; }).join("")}</div>

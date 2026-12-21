@@ -1,16 +1,16 @@
-import { api, isDemo, friendlyError } from "./api.js?v=73";
-import { SITE } from "./config.js?v=73";
-import { SKILLS } from "./defaults.js?v=73";
-import { $, $$, esc, toast, fmtDate, pctClass, speak, modal } from "./ui.js?v=73";
-import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS, loadRun, pendingRuns, clearRun } from "./player.js?v=73";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=73";
-import { computeBadges, computeStats } from "./badges.js?v=73";
-import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=73";
-import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=73";
-import { wordsHome } from "./words.js?v=73";
-import { srsSession } from "./srs.js?v=73";
-import { akMapHtml, tacticCard, stepLabel } from "./akmap.js?v=73";
-import { soloStats, chestState, rollChest, chestKey, HOME_ITEMS, homeInfo, duelState, duelCheck, DUEL_GOLD, LEAGUES } from "./solo.js?v=73";
+import { api, isDemo, friendlyError } from "./api.js?v=74";
+import { SITE } from "./config.js?v=74";
+import { SKILLS } from "./defaults.js?v=74";
+import { $, $$, esc, toast, fmtDate, pctClass, speak, modal } from "./ui.js?v=74";
+import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS, loadRun, pendingRuns, clearRun } from "./player.js?v=74";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=74";
+import { computeBadges, computeStats } from "./badges.js?v=74";
+import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=74";
+import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=74";
+import { wordsHome } from "./words.js?v=74";
+import { srsSession } from "./srs.js?v=74";
+import { akMapHtml, tacticCard, stepLabel } from "./akmap.js?v=74";
+import { soloStats, chestState, rollChest, chestKey, HOME_ITEMS, homeInfo, duelState, duelCheck, DUEL_GOLD, LEAGUES } from "./solo.js?v=74";
 
 const app = $("#app");
 let settings = null;
@@ -105,7 +105,7 @@ async function loadMine() {
   wordsets = ws; practice = pr;
   // Demo: Deneme Akademisi'ni otomatik ekle (gerçek sistemde öğretmen JSON ile yükler)
   if (isDemo && !as.some((a) => a.series)) {
-    try { const da = await (await fetch("data/deneme-akademisi.json?v=73")).json();
+    try { const da = await (await fetch("data/deneme-akademisi.json?v=74")).json();
       for (const a of da) { a.published = true; a.sections = []; a.grade = me.grade; as.push({ ...a, id: await api.saveAssignment(a) }); } } catch {}
   }
   assignments = as.filter((a) => !a.sections?.length || a.sections.includes(me.section));
@@ -171,14 +171,16 @@ async function checkFresh() {
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkFresh(); });
 setInterval(checkFresh, 10 * 60000);
 // ---- Deneme Akademisi: sıralı kilit, bekleme süresi, geçme şartı
-const series = () => assignments.filter((a) => a.series && !expired(a)).sort((x, y) => (x.step || 0) - (y.step || 0));
+const series = () => assignments.filter((a) => a.series && !a.bonus && !expired(a)).sort((x, y) => (x.step || 0) - (y.step || 0));
+// 🎯 Takviye adımları: akademinin içinde ama sıraya/haritaya/mezuniyete dahil değil, hemen açık
+const bonusSteps = () => assignments.filter((a) => a.series && a.bonus && !expired(a)).sort((x, y) => (x.step || 0) - (y.step || 0));
 const passed = (a) => (subs[a.id]?.passes || 0) >= (a.passNeed || 1);
 const cdMin = (a) => Math.min(a.cooldown || 0, 5);
 function lockOf(a) {
   if (!a.series) return null;
   if (a.openDate && a.openDate > today() && !isDemo) return { date: a.openDate, why: `${fmtDate(a.openDate)} günü açılacak` };
   // önceki adımların HEPSİ geçilmiş olmalı (eski sürümle sıra dışı çözülenler sayılmaz)
-  const prev = assignments.filter((x) => x.series === a.series && (x.step || 0) < (a.step || 0) && !passed(x)).sort((x, y) => x.step - y.step)[0];
+  const prev = a.bonus ? null : assignments.filter((x) => x.series === a.series && !x.bonus && (x.step || 0) < (a.step || 0) && !passed(x)).sort((x, y) => x.step - y.step)[0];
   if (prev) return { why: `Önce "${prev.title}" adımını geç` };
   // bekleme sadece son set 80 altındaysa ve en çok 5 dk; 80+ aldıysa ikinci set hemen açılır
   const s = subs[a.id], lastFail = s && (s.percent ?? 0) < (a.minScore || 80);
@@ -212,7 +214,7 @@ function academyCard() {
     <p class="small muted" style="margin:4px 0 10px">30 Aralık denemesi için hedef: <b>10 soruda ${me.grade === 6 ? 10 : 8} doğru</b>. Her adımı geçmeden sonraki açılmaz. Her girişte <b>yeni sorular</b> gelir, ezber işe yaramaz! 😉 Her gün yeni adım açılır. 80+ ile geçtiğin her set: <b>+15 XP</b> ve <b>+5 🪙</b>!</p>
     ${akMapBlock()}${prizesHtml()}
     <div class="ak-prog"><span style="width:${(done / L.length) * 100}%"></span></div>${rows}
-    ${tg ? `<div class="ak-tags"><b class="small">📊 Soru tiplerinde durumun</b>${tg}</div>` : ""}</div>${cardsHtml()}`;
+    ${tg ? `<div class="ak-tags"><b class="small">📊 Soru tiplerinde durumun</b>${tg}</div>` : ""}</div>${bonusHtml()}${cardsHtml()}`;
 }
 // ---- 🗺️ Akademi Yolu · ⏰ 2× XP · 🎁 ödüller · 🃏 taktik kartları
 const hotStep = () => series().find((a) => a.openDate === today() && !passed(a));
@@ -241,6 +243,14 @@ function prizesHtml() {
     <div class="pz ${g ? "got" : ""}"><span>🏁</span>Mezun rozeti</div></div></div>`;
 }
 const tacticsL = () => series().filter((a) => a.mode !== "exam");
+function bonusHtml() {
+  const B = bonusSteps(); if (!B.length) return "";
+  return `<div class="card"><div class="row between"><h3 style="margin:0">🎯 Takviye adımları</h3><span class="badge ok">${B.filter(passed).length}/${B.length}</span></div>
+    <p class="small muted" style="margin:4px 0 8px">Denemede çıkacak ama yolda az çalıştığımız konular. Sıra yok, hepsi açık! Her biri <b>${B[0].minScore || 80}+</b> ile geçilir, +XP ve 🪙 kazandırır.</p>
+    ${B.map((a) => { const s = subs[a.id], ok = passed(a), lk = lockOf(a);
+      return `<div class="ak-row" style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #eee"><div style="flex:1"><b>${esc(a.title)}</b><br><span class="small muted">${s ? `En iyi: <b>${s.best ?? s.percent}</b>${ok ? " · ✅ geçtin" : ` · ${a.minScore || 80}+ almalısın`}` : esc(a.description || "")}</span></div>
+      ${lk?.wait ? `<span class="small muted">⏳ ${lk.wait} dk</span>` : `<button class="btn ${ok ? "ghost" : "gold"} sm" data-start="${a.id}">${ok ? "🔁 Tekrar" : s ? "Tekrar dene" : "Başla →"}</button>`}</div>`; }).join("")}</div>`;
+}
 function cardsHtml() {
   const T = tacticsL(); if (!T.length) return "";
   return `<div class="card"><div class="row between"><h3 style="margin:0">🃏 Taktik kartlarım</h3><span class="badge ok">${T.filter(passed).length}/${T.length}</span></div>
