@@ -883,3 +883,13 @@ html, body { overscroll-behavior-y: none; }
 @keyframes amBobS { 50% { transform: translate(-50%, -58%); } }
 .am-side.next { box-shadow: 0 0 0 4px #ffe08a, 0 0 22px 8px #ff7043; animation: amBobS 1s ease-in-out infinite; }
 .am-side > i { background: #142850; }
+/* ✨ parlak kartlar ve 🌟 nadir çıkartmalar */
+.stk .shd{font-style:normal;font-size:9px;letter-spacing:1px;color:#c9a227;margin-top:2px}
+.stk.shiny{position:relative;overflow:hidden;background:linear-gradient(135deg,#fff6cc,#ffe08a 45%,#fff3c4);border:2px solid #e0a800;box-shadow:0 3px 0 #c99700,0 0 12px rgba(255,200,0,.55)}
+.stk.shiny::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.8) 48%,transparent 62%);animation:tcShine 2.6s ease-in-out infinite}
+.stk.shiny::before{content:"✨";position:absolute;top:2px;right:4px;font-size:12px}
+.stk.rare{position:relative;overflow:hidden;color:#fff;border:2px solid transparent;background:linear-gradient(#2b1d5c,#2b1d5c) padding-box,conic-gradient(#ff6ec7,#7afcff,#feff9c,#ff6ec7) border-box;animation:rareBob 2.4s ease-in-out infinite}
+.stk.rare small{color:#e6dcff}.stk.rare b{color:#fff}
+.stk.rare span{filter:drop-shadow(0 0 6px rgba(255,255,255,.7))}
+.stk.rare-off{background:#ece9f6;border:2px dashed #b9aee0;color:#8c80b8}
+@keyframes rareBob{50%{transform:translateY(-3px) rotate(1deg)}}

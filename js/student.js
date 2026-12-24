@@ -1,17 +1,17 @@
-import { api, isDemo, friendlyError } from "./api.js?v=84";
-import { SITE } from "./config.js?v=84";
-import { SKILLS } from "./defaults.js?v=84";
-import { $, $$, esc, toast, fmtDate, pctClass, speak, modal } from "./ui.js?v=84";
-import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS, loadRun, pendingRuns, clearRun } from "./player.js?v=84";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=84";
-import { computeBadges, computeStats } from "./badges.js?v=84";
-import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=84";
-import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=84";
-import { wordsHome } from "./words.js?v=84";
-import { srsSession } from "./srs.js?v=84";
-import { mergeSeriesDupes } from "./dupes.js?v=84";
-import { akMapHtml, tacticCard, stepLabel, sideIcon } from "./akmap.js?v=84";
-import { soloStats, chestState, rollChest, chestKey, HOME_ITEMS, homeInfo, duelState, duelCheck, DUEL_GOLD, LEAGUES } from "./solo.js?v=84";
+import { api, isDemo, friendlyError } from "./api.js?v=85";
+import { SITE } from "./config.js?v=85";
+import { SKILLS } from "./defaults.js?v=85";
+import { $, $$, esc, toast, fmtDate, pctClass, speak, modal } from "./ui.js?v=85";
+import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS, loadRun, pendingRuns, clearRun } from "./player.js?v=85";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=85";
+import { computeBadges, computeStats } from "./badges.js?v=85";
+import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, shineMark, shineN, isShiny, SHINE_DAYS, rareOwned, RARE, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=85";
+import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=85";
+import { wordsHome } from "./words.js?v=85";
+import { srsSession } from "./srs.js?v=85";
+import { mergeSeriesDupes } from "./dupes.js?v=85";
+import { akMapHtml, tacticCard, stepLabel, sideIcon } from "./akmap.js?v=85";
+import { soloStats, chestState, rollChest, chestKey, HOME_ITEMS, homeInfo, duelState, duelCheck, DUEL_GOLD, LEAGUES } from "./solo.js?v=85";
 
 const app = $("#app");
 let settings = null;
@@ -106,7 +106,7 @@ async function loadMine() {
   wordsets = ws; practice = pr;
   // Demo: Deneme Akademisi'ni otomatik ekle (gerçek sistemde öğretmen JSON ile yükler)
   if (isDemo && !as.some((a) => a.series)) {
-    try { const da = await (await fetch("data/deneme-akademisi.json?v=84")).json();
+    try { const da = await (await fetch("data/deneme-akademisi.json?v=85")).json();
       for (const a of da) { a.published = true; a.sections = []; a.grade = me.grade; as.push({ ...a, id: await api.saveAssignment(a) }); } } catch {}
   }
   const md = mergeSeriesDupes(as.filter((a) => !a.sections?.length || a.sections.includes(me.section)), ss);
@@ -736,9 +736,11 @@ function claimQuests() {
   if (!newly.length && !(qs.every((q) => q.done) && !w.bonus)) return;
   w.done = [...w.done, ...newly.map((q) => q.id)];
   let g = newly.length * QUEST_GOLD;
+  let rare = null;
   if (qs.every((q) => q.done) && !w.bonus) { w.bonus = true; g += QUEST_BONUS; }
   p.quests = { ...(p.quests || {}), [wk]: w };
-  savePr(p).then((ok) => { if (ok) { toast(`🎯 Görev tamamlandı! +${g} 🪙`, "ok"); confetti(); } });
+  if (w.bonus && newly.length) { const r = rareOwned(p, me.uid); rare = r[r.length - 1] || null; }
+  savePr(p).then((ok) => { if (ok) { toast(rare ? `🌟 NADİR ÇIKARTMA: ${rare.e} ${rare.en}! · +${g + 5} 🪙 (Albüm'e bak)` : `🎯 Görev tamamlandı! +${g} 🪙`, "ok"); confetti(); } });
 }
 function petView() {
   const P = petInfo({ subs, practice });
@@ -781,9 +783,16 @@ function albumView() {
   const sets = wordsets.filter((w) => w.words?.length);
   if (!sets.length) return `<div class="card empty"><p>Henüz kelime seti yok.</p></div>`;
   const tot = sets.reduce((x, w) => x + w.words.length, 0), got = sets.reduce((x, w) => x + w.words.filter((y) => have.has(wordKey(y.en))).length, 0);
-  return `<div class="card"><h3 style="margin:0">📒 Kelime albümüm · ${got}/${tot}</h3><p class="small muted" style="margin:4px 0 0">Kelime oyunlarında doğru bildiğin her kelime albüme çıkartma olarak yapışır (+1 🪙). Bir seti tamamlarsan <b>+10 🪙</b>!</p></div>` +
-    sets.map((w) => { const n = w.words.filter((y) => have.has(wordKey(y.en))).length; return `<div class="card"><div class="row between"><h3 style="margin:0">${esc(w.title)}</h3><b class="${n === w.words.length ? "" : "muted"}">${n === w.words.length ? "🏆 " : ""}${n}/${w.words.length}</b></div>
-      <div class="stickers">${w.words.map((y) => have.has(wordKey(y.en)) ? `<div class="stk on" title="${esc(y.tr)}"><span>${y.e || "⭐"}</span><b>${esc(y.en)}</b><small>${esc(y.tr)}</small></div>` : `<div class="stk"><span>❔</span><b>?</b><small>&nbsp;</small></div>`).join("")}</div></div>`; }).join("");
+  const shn = sets.reduce((x, w) => x + w.words.filter((y) => isShiny(practice, wordKey(y.en))).length, 0);
+  const rare = rareOwned(practice, me.uid), rs = new Set(rare.map((r) => r.id));
+  const dots = (k) => `<i class="shd">${"●".repeat(shineN(practice, k))}${"○".repeat(SHINE_DAYS - shineN(practice, k))}</i>`;
+  return `<div class="card"><h3 style="margin:0">📒 Kelime albümüm · ${got}/${tot} · ✨ ${shn}</h3><p class="small muted" style="margin:4px 0 0">Kelime oyunlarında doğru bildiğin kelime albüme çıkartma olarak yapışır (+1 🪙), set bitince <b>+10 🪙</b>.
+    <br>✨ <b>Parlak kart:</b> albümdeki bir kelimeyi <b>farklı günlerde ${SHINE_DAYS} kez daha</b> doğru bil, kartın altın olsun (+2 🪙; bütün set parlarsa +10 🪙). Noktalar ilerlemeni gösterir.</p></div>
+    <div class="card"><div class="row between"><h3 style="margin:0">🌟 Nadir çıkartmalar</h3><b>${rare.length}/${RARE.length}</b></div><p class="small muted" style="margin:4px 0 0">Haftanın 3 görevini de bitirdiğin her hafta 1 nadir çıkartma kazanırsın (+5 🪙).</p>
+      <div class="stickers">${RARE.map((r) => rs.has(r.id) ? `<div class="stk on rare" title="${esc(r.tr)}"><span>${r.e}</span><b>${esc(r.en)}</b><small>${esc(r.tr)}</small></div>` : `<div class="stk rare-off"><span>🔒</span><b>?</b><small>nadir</small></div>`).join("")}</div></div>` +
+    sets.map((w) => { const n = w.words.filter((y) => have.has(wordKey(y.en))).length, sh = w.words.filter((y) => isShiny(practice, wordKey(y.en))).length;
+      return `<div class="card"><div class="row between"><h3 style="margin:0">${esc(w.title)}</h3><b class="${n === w.words.length ? "" : "muted"}">${sh === w.words.length ? "✨🏆 " : n === w.words.length ? "🏆 " : ""}${n}/${w.words.length}${sh ? ` · ✨${sh}` : ""}</b></div>
+      <div class="stickers">${w.words.map((y) => { const k = wordKey(y.en); return have.has(k) ? `<div class="stk on ${isShiny(practice, k) ? "shiny" : ""}" title="${esc(y.tr)}"><span>${y.e || "⭐"}</span><b>${esc(y.en)}</b><small>${esc(y.tr)}</small>${isShiny(practice, k) ? "" : dots(k)}</div>` : `<div class="stk"><span>❔</span><b>?</b><small>&nbsp;</small></div>`; }).join("")}</div></div>`; }).join("");
 }
 async function loadGarden() {
   let list = [];
@@ -1090,7 +1099,7 @@ function drawSrsCard() {
     const p = pr0();
     app.className = "wrap"; window.scrollTo(0, 0);
     srsSession(app, { words: pick, all: allWords(), srs: p.srs || {},
-      onAnswer: (w, ok) => { srsApply(p, w.en, ok); if (ok) { const have = new Set(p.album || []); const k = wordKey(w.en); if (!have.has(k)) { p.album = [...have, k]; p.albumLog = { ...(p.albumLog || {}), [dayKey()]: ((p.albumLog || {})[dayKey()] || 0) + 1 }; } } },
+      onAnswer: (w, ok) => { srsApply(p, w.en, ok); if (ok) { shineMark(p, [w.en], dayKey()); const have = new Set(p.album || []); const k = wordKey(w.en); if (!have.has(k)) { p.album = [...have, k]; p.albumLog = { ...(p.albumLog || {}), [dayKey()]: ((p.albumLog || {})[dayKey()] || 0) + 1 }; } } },
       onExit: () => { savePr(p).then(() => { showHome(); }); },
       onDone: async ({ right, asked }) => {
         const first = !(p.srsLog || {})[dayKey()];
@@ -1141,6 +1150,7 @@ async function onPlayed({ setId, mode, score, total, moves, pairs, ms, learned =
   if (mode === "memory" && score < MEMORY_MIN_STARS) { ok = false; msg = `XP için en az ${MEMORY_MIN_STARS} yıldız gerekiyor; daha az hamlede bitirmeye çalış! 🧠`; }
   let newWords = 0;
   if (ok && learned.length) {
+    shineMark(p, learned, k);
     const have = new Set(p.album || []); const add = learned.map(wordKey).filter((w) => w && !have.has(w));
     if (add.length) { newWords = add.length; p.album = [...have, ...add]; p.albumLog = { ...(p.albumLog || {}), [k]: ((p.albumLog || {})[k] || 0) + add.length }; }
   }

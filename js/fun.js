@@ -1,6 +1,6 @@
 // Oyun dünyası: altın, günlük seri, haftalık görevler, evcil hayvan, kelime albümü
-import { dayKey, weekStart, weekKey } from "./game.js?v=84";
-import { chestGold, duelGold, homeInfo } from "./solo.js?v=84";
+import { dayKey, weekStart, weekKey } from "./game.js?v=85";
+import { chestGold, duelGold, homeInfo } from "./solo.js?v=85";
 
 const DAY = 86400000;
 const keyToDate = (k) => new Date(k + "T12:00:00");
@@ -25,10 +25,37 @@ export function streakInfo(practice) {
 // ---- Kelime albümü
 export const albumSet = (practice) => new Set(practice?.album || []);
 export const wordKey = (en) => String(en || "").trim().toLowerCase();
+// ✨ Parlak kart: albümdeki kelime, sonradan FARKLI günlerde 3 kez daha doğru bilinirse
+export const SHINE_DAYS = 3;
+export function shineMark(p, words, day) {
+  const have = new Set(p.album || []), s = { ...(p.shine || {}) };
+  words.map(wordKey).forEach((k) => { if (!k || !have.has(k)) return; const d = s[k] || []; if (d.length < SHINE_DAYS && !d.includes(day)) s[k] = [...d, day]; });
+  p.shine = s;
+}
+export const shineN = (practice, k) => Math.min(practice?.shine?.[k]?.length || 0, SHINE_DAYS);
+export const isShiny = (practice, k) => shineN(practice, k) >= SHINE_DAYS;
+// 🌟 Nadir çıkartmalar: haftanın 3 görevini de bitiren her hafta 1 tane (öğrenciye özel sırayla)
+export const RARE = [
+  { id: "unicorn", e: "🦄", en: "unicorn", tr: "tek boynuzlu at" }, { id: "dragon", e: "🐉", en: "dragon", tr: "ejderha" },
+  { id: "rocket", e: "🚀", en: "rocket", tr: "roket" }, { id: "rainbow", e: "🌈", en: "rainbow", tr: "gökkuşağı" },
+  { id: "crown", e: "👑", en: "crown", tr: "taç" }, { id: "diamond", e: "💎", en: "diamond", tr: "elmas" },
+  { id: "phoenix", e: "🔥", en: "phoenix", tr: "anka kuşu" }, { id: "comet", e: "☄️", en: "comet", tr: "kuyruklu yıldız" },
+  { id: "treasure", e: "🪙", en: "treasure", tr: "hazine" }, { id: "wizard", e: "🧙", en: "wizard", tr: "büyücü" },
+  { id: "volcano", e: "🌋", en: "volcano", tr: "yanardağ" }, { id: "galaxy", e: "🌌", en: "galaxy", tr: "galaksi" }
+];
+export function rareOwned(practice, uid) {
+  const weeks = Object.values(practice?.quests || {}).filter((w) => w.bonus).length;
+  let h = 0; for (const c of String(uid || "x")) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const order = RARE.slice().sort((a, b) => ((h ^ a.id.length * 2654435761) % 97 + a.id.charCodeAt(0)) - ((h ^ b.id.length * 2654435761) % 97 + b.id.charCodeAt(0)));
+  return order.slice(0, Math.min(weeks, RARE.length));
+}
 export function albumGold(practice, wordsets) {
   const have = albumSet(practice);
-  const full = wordsets.filter((w) => w.words?.length && w.words.every((x) => have.has(wordKey(x.en)))).length;
-  return have.size + full * 10;                   // her kelime 1, tamamlanan her set +10
+  const sets = wordsets.filter((w) => w.words?.length);
+  const full = sets.filter((w) => w.words.every((x) => have.has(wordKey(x.en)))).length;
+  const shiny = [...have].filter((k) => isShiny(practice, k)).length;
+  const fullShiny = sets.filter((w) => w.words.every((x) => isShiny(practice, wordKey(x.en)))).length;
+  return have.size + full * 10 + shiny * 2 + fullShiny * 10 + rareOwned(practice, practice?.uid).length * 5;  // kelime 1 · set +10 · parlak +2 · parlak set +10 · nadir +5
 }
 
 // ---- Haftalık görevler
