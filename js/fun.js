@@ -1,6 +1,6 @@
 // Oyun dünyası: altın, günlük seri, haftalık görevler, evcil hayvan, kelime albümü
-import { dayKey, weekStart, weekKey } from "./game.js?v=85";
-import { chestGold, duelGold, homeInfo } from "./solo.js?v=85";
+import { dayKey, weekStart, weekKey } from "./game.js?v=86";
+import { chestGold, duelGold, homeInfo } from "./solo.js?v=86";
 
 const DAY = 86400000;
 const keyToDate = (k) => new Date(k + "T12:00:00");
@@ -65,7 +65,8 @@ const POOL = [
   { id: "fix5", e: "🔁", t: "Tekrar kutusundan 5 soru düzelt", target: 5, prog: (c) => sumSince(c.practice?.fixedLog, c.from) + (c.boxLeft === 0 ? 5 : 0) },
   { id: "day3", e: "📅", t: "3 farklı gün siteye gir", target: 3, prog: (c) => (c.practice?.days || []).filter((k) => keyToDate(k) >= c.from).length },
   { id: "hi90", e: "🎯", t: "Bir ödevden 90 ve üstü al", target: 1, prog: (c) => Object.values(c.subs).filter((s) => s.submittedAt >= c.fromMs && (s.best ?? s.percent) >= 90).length },
-  { id: "word10", e: "📒", t: "Albümüne 10 yeni kelime ekle", target: 10, prog: (c) => sumSince(c.practice?.albumLog, c.from) }
+  { id: "word10", e: "📒", t: "Albümüne 10 yeni kelime ekle", target: 10, prog: (c) => sumSince(c.practice?.albumLog, c.from) },
+  { id: "dz2", e: "🎨", t: "Karakter Atölyesi'nde 2 oyun bitir", target: 2, prog: (c) => sumSince(c.practice?.dzLog, c.from) }
 ];
 export const QUEST_GOLD = 5, QUEST_BONUS = 15;
 export function weeklyQuests(ctx) {

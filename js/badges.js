@@ -1,5 +1,5 @@
 // Rozetler ve avatar kilit istatistikleri — öğrenci sayfası ve öğretmen paneli aynı hesabı kullanır
-import { computeXP } from "./game.js?v=85";
+import { computeXP } from "./game.js?v=86";
 
 // ctx: { assignments, subs: {aid: sub}, points, feedback, practice, profile, isStar }
 const today = () => new Date().toISOString().slice(0, 10);
@@ -60,6 +60,7 @@ export function computeBadges(ctx) {
     { e: "🏖️", n: "Holiday Hero", d: "4 tatil ödevinin hepsini yap", on: holidayDone(ctx) >= 4, c: "#4facfe" },
     { e: "🥊", n: "Hoca Avcısı", d: "Betül Hoca'yı bir kelime oyununda geç", on: (ctx.practice?.duelWins || 0) >= 1, c: "#d64545" },
     { e: "🏡", n: "Ev Sahibi", d: "Hayvanının evine 5 eşya al", on: (ctx.practice?.home || []).length >= 5, c: "#43aa8b" },
+    { e: "👗", n: "Moda Tasarımcısı", d: "Karakter Atölyesi'nde 5 oyunu başarıyla bitir", on: (ctx.practice?.dz || 0) >= 5, c: "#e75480" },
     { e: "🕵️", n: "Soru Kökü Dedektifi", d: "Deneme Akademisi'nde ilk adımı geç", on: academyDone(ctx) >= 1, c: "#142850" },
     { e: "🎯", n: "8/10 Kulübü", d: "Bir mini denemede 10'da 8 yap", on: exam80(ctx) >= 1, c: "#c9a227" },
     { e: "🏁", n: "Akademi Mezunu", d: "Deneme Akademisi'nin 13 adımını da geç", on: academyDone(ctx) >= 13, c: "#1f9d63" },
