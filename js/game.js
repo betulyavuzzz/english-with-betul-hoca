@@ -1,5 +1,5 @@
 // Oyunlaştırma: avatar, XP, seviye, rozetler
-import { esc } from "./ui.js?v=80";
+import { esc } from "./ui.js?v=81";
 
 export const AV_BASES = ["🦊", "🐼", "🐯", "🦁", "🐸", "🐨", "🐰", "🐻", "🐵", "🦄", "🐧", "🐙", "🐶", "🐱", "🐲", "🦉", "🐬", "🦖", "🤖", "👽", "🐹", "🐣", "🐮", "🦝", "🐭"];
 export const AV_BGS = [
@@ -189,7 +189,7 @@ export const ACADEMY_XP = 15; // Deneme Akademisi: 80+ ile geçilen her set (ad�
 export function computeXP({ subs = [], points = [], feedback = [], practice = null }) {
   let xp = 0;
   xp += Math.min(practice?.xpGames || 0, 60) * 2; // kelime oyunları: sadece başarılı oyunlar, oyun başına 2 XP (en fazla 120)
-  subs.forEach((s) => { xp += 10 + Math.round((s.best ?? s.percent ?? 0) / 5) + Math.min(s.passes || 0, 2) * ACADEMY_XP + Math.min(s.dbl || 0, 2) * ACADEMY_XP - Math.min(s.late || 0, 2) * 8; });
+  subs.forEach((s) => { xp += 10 + Math.round((s.best ?? s.percent ?? 0) / 5) + Math.min(s.passes || 0, 2) * ACADEMY_XP + Math.min(s.dbl || 0, 2) * ACADEMY_XP - Math.min(s.late || 0, 2) * 8 + (s.xpCarry || 0); });
   xp += (practice?.fixed?.length || 0) * BOX_XP; // tekrar kutusu: düzeltilen her soru bir kez
   points.forEach((p) => { xp += (p.delta || 0) * 5; });
   feedback.forEach((f) => { xp += (f.stars || 0) * 3; });

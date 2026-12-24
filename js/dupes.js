@@ -1,6 +1,9 @@
 // Aynı seri + adımın birden fazla kopyası (eski, yarım kalan JSON yüklemeleri) → tek adım.
 // Kopyalardaki öğrenci ilerlemesi birleştirilir; hiçbir şey silinmez.
 // mergedFrom: bu kaydın içine zaten katılmış kopya id'leri (iki kez sayılmasın diye).
+// Kopyalarda kazanılan XP ve altın kaybolmasın: birleşen kayda "taşınan" fark eklenir
+const fx = (s) => 10 + Math.round((s.best ?? s.percent ?? 0) / 5) + Math.min(s.passes || 0, 2) * 15 + Math.min(s.dbl || 0, 2) * 15 - Math.min(s.late || 0, 2) * 8;
+const fg = (s) => Math.min(s.passes || 0, 2) * 5 + Math.min(s.dbl || 0, 2) * 5 - Math.min(s.late || 0, 2) * 3;
 export function mergeSeriesDupes(assignments, subsList) {
   const groups = {};
   assignments.forEach((a) => { if (a.series && a.step != null) (groups[a.series + "#" + a.step] = groups[a.series + "#" + a.step] || []).push(a); });
@@ -27,6 +30,10 @@ export function mergeSeriesDupes(assignments, subsList) {
       if ((d.submittedAt || 0) > (m.submittedAt || 0)) { m.percent = d.percent; m.submittedAt = d.submittedAt; }
     }
     if (absorbed.size) m.mergedFrom = [...absorbed];
+    if (docs.length > 1) {
+      m.xpCarry = Math.max(0, docs.reduce((t, d) => t + fx(d), 0) - fx(m));
+      m.goldCarry = Math.max(0, docs.reduce((t, d) => t + fg(d), 0) - fg(m));
+    }
     out.push(m);
   }
   return { assignments: assignments.filter((a) => !drop.has(a.id)), subs: out };
