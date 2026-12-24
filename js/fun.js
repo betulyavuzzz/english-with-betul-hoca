@@ -1,6 +1,6 @@
 // Oyun dünyası: altın, günlük seri, haftalık görevler, evcil hayvan, kelime albümü
-import { dayKey, weekStart, weekKey } from "./game.js?v=81";
-import { chestGold, duelGold, homeInfo } from "./solo.js?v=81";
+import { dayKey, weekStart, weekKey } from "./game.js?v=82";
+import { chestGold, duelGold, homeInfo } from "./solo.js?v=82";
 
 const DAY = 86400000;
 const keyToDate = (k) => new Date(k + "T12:00:00");

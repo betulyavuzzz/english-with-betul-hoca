@@ -6,7 +6,10 @@ const fx = (s) => 10 + Math.round((s.best ?? s.percent ?? 0) / 5) + Math.min(s.p
 const fg = (s) => Math.min(s.passes || 0, 2) * 5 + Math.min(s.dbl || 0, 2) * 5 - Math.min(s.late || 0, 2) * 3;
 export function mergeSeriesDupes(assignments, subsList) {
   const groups = {};
-  assignments.forEach((a) => { if (a.series && a.step != null) (groups[a.series + "#" + a.step] = groups[a.series + "#" + a.step] || []).push(a); });
+  // Aynı başlıklı akademi adımları (seri adı ya da adım numarası farklı kaydedilmiş olsa bile) tek adımdır
+  const norm = (t) => String(t || "").toLocaleLowerCase("tr").replace(/[^\p{L}\p{N}]+/gu, "");
+  const keyOf = (a) => a.title ? `t:${a.grade}|${a.bonus ? "b" : ""}|${norm(a.title)}` : `s:${a.series}#${a.step}`;
+  assignments.forEach((a) => { if (a.series && (a.title || a.step != null)) { const k = keyOf(a); (groups[k] = groups[k] || []).push(a); } });
   const drop = new Map();
   const cnt = (a) => subsList.filter((s) => s.assignmentId === a.id).length;
   for (const g of Object.values(groups)) if (g.length > 1) {
