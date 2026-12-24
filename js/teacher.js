@@ -1,19 +1,19 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=82";
-import { SITE } from "./config.js?v=82";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=82";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=82";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=82";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=82";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=82";
-import { SEED_WORDSETS } from "./seed.js?v=82";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=82";
-import { computeBadges, computeStats } from "./badges.js?v=82";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=82";
-import { petSVG } from "./petart.js?v=82";
-import { mergeSeriesDupes } from "./dupes.js?v=82";
-import { akMapHtml, stepLabel, sideIcon } from "./akmap.js?v=82";
-import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=82";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=82";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=83";
+import { SITE } from "./config.js?v=83";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=83";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=83";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=83";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=83";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=83";
+import { SEED_WORDSETS } from "./seed.js?v=83";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=83";
+import { computeBadges, computeStats } from "./badges.js?v=83";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=83";
+import { petSVG } from "./petart.js?v=83";
+import { mergeSeriesDupes } from "./dupes.js?v=83";
+import { akMapHtml, stepLabel, sideIcon } from "./akmap.js?v=83";
+import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=83";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=83";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -176,7 +176,7 @@ function vDeneme(m) {
       <div class="card"><h3>🎯 ${GOAL}/10 hedefi</h3><div class="pct" style="color:${col(tried ? 100 * hit / tried : null)}">${hit}<small>/${tried || 0}</small></div><p class="small muted">Son mini denemesinde ${GOAL} ve üstü doğru yapan öğrenci (deneme çözenler içinde).</p></div>
       <div class="card"><h3>📊 Sınıfın soru tipleri</h3>${Object.keys(TAGS).map((k) => { const p = pc(cls[k]); return `<div class="ak-tag"><span>${TAGS[k][0]} ${TAGS[k][1]}</span><div class="ak-bar"><i style="width:${p || 0}%;background:${col(p)}"></i></div><b>${p == null ? "—" : p + "%"}</b></div>`; }).join("")}</div>
     </div>
-    <div class="card" style="overflow:auto"><h3>Öğrenci × adım</h3><p class="small muted" style="margin-top:-6px">Hücre: en iyi puan · küçük sayı deneme sayısı. 🟩 adım geçildi · 🟨 80+ aldı ama tekrar gerekiyor · 🟥 henüz 80 altı. Sıra kilidi yok: açılmış her adım yapılabilir; açılışından 2 günden sonra geçilen adım yarım XP verir. Üzerine gelince ayrıntı.</p>
+    <div class="card" style="overflow:auto"><h3>Öğrenci × adım</h3><p class="small muted" style="margin-top:-6px">Hücre: en iyi puan · küçük sayı deneme sayısı. 🟩 adım geçildi · 🟨 80+ aldı ama tekrar gerekiyor · 🟥 henüz 80 altı. Adımlar sırayla açılır (önceki geçilince sonraki); tarihi gelmiş adımlar aynı gün art arda yapılabilir. Açılışından 2 günden sonra geçilen adım yarım XP verir. Üzerine gelince ayrıntı.</p>
     <table class="tbl dn-t"><thead><tr><th>No</th><th>Öğrenci</th>${L.map((a) => `<th title="${esc(a.title)}${a.openDate ? " · açılış " + fmtDate(a.openDate) : ""}">${a.mode === "exam" ? "M" + (a.step - 7) : "T" + (a.step - 1)}${a.openDate ? `<br><small style="font-weight:400">${a.openDate.slice(8)}.${a.openDate.slice(5, 7)}</small>` : ""}</th>`).join("")}<th>Adım</th><th>Son D</th>${Object.keys(TAGS).map((k) => `<th title="${TAGS[k][1]}">${TAGS[k][0]}</th>`).join("")}</tr></thead>
     <tbody>${rows.map((r) => `<tr><td>${esc(r.st.no)}</td><td style="white-space:nowrap">${esc(r.st.name)}</td>${L.map((a, i) => cell(a, r.ss[i], i, r.ss)).join("")}<td><b>${r.step}</b>/${L.length}</td><td><b style="color:${col(r.lastD == null ? null : r.lastD * 10)}">${r.lastD ?? "—"}</b></td>${Object.keys(TAGS).map((k) => { const p = pc(r.T[k]); return `<td style="color:${col(p)};font-weight:700">${p ?? "·"}</td>`; }).join("")}</tr>`).join("")}</tbody></table>
     <p class="small muted">T = taktik dersi (geçmek için ${L.find((a) => a.mode !== "exam")?.minScore || 80} puan, ${L.find((a) => a.mode !== "exam")?.passNeed || 1} farklı sette) · M = süreli mini deneme. Öğrenciler doğru cevapları göremez; her girişte havuzdan yeni sorular gelir.</p></div>`;
