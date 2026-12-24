@@ -1,6 +1,6 @@
 // 🎨 Karakter Atölyesi — 3. Ünite (Physical appearance · Clothes · Routines)
 // Kağıt bebek: karakter kur, İngilizce tarif oku/dinle, sınıf podyumu.
-import { esc, toast, speak } from "./ui.js?v=86";
+import { esc, toast, speak } from "./ui.js?v=87";
 
 // ---------- Veri
 export const SKINS = ["#ffe0c7", "#f6cba6", "#e0a77c", "#b97a52", "#7c4a2d"];
@@ -43,6 +43,7 @@ function setWear(c, en, col) {
 
 // ---------- Çizim (özgün, basit katmanlı SVG)
 export function charSVG(c, size = 180) {
+  if (c.hero) return heroSVG(c, size);
   const sk = SKINS[c.skin ?? 1], hc = HAIR[c.hc] || HAIR.dark, ec = EYES[c.eye] || EYES.brown, w = c.wear || {};
   const col = (k) => COLORS[w[k]] || "#999";
   const tw = c.bd === "slim" ? 54 : 70, x0 = 100 - tw / 2, x1 = 100 + tw / 2;      // gövde
@@ -127,7 +128,28 @@ export function charSVG(c, size = 180) {
 
 // ---------- İngilizce tarif
 const art = (w) => (/^[aeiou]/i.test(w) ? "an " : "a ");
+
+// ---------- 🦸 Süper kahraman (anime görsel katmanları, kostüm rengi değişir)
+const HBASE = { f: 330, m: 218 };
+export const HCOL = { red: 0, orange: 30, yellow: 52, green: 130, blue: 218, purple: 275, pink: 330, black: -1, silver: -2 };
+export const POWERS = [["flying", "fly"], ["super speed", "run very fast"], ["super strength", "lift a car"], ["invisibility", "become invisible"], ["ice power", "make ice"], ["fire power", "make fire"], ["talking to animals", "talk to animals"]];
+export const HNAMES = ["Star Girl", "Moon Girl", "Pink Flash", "Ice Queen", "Thunder Boy", "Iron Kid", "Blue Hawk", "Captain Speed", "Super Ada", "Super Can", "Night Star", "Fire Fox"];
+const hFilter = (g, col) => {
+  const t = HCOL[col] ?? HBASE[g];
+  if (t === -1) return `<feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope=".38"/><feFuncG type="linear" slope=".38"/><feFuncB type="linear" slope=".42"/></feComponentTransfer>`;
+  if (t === -2) return `<feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope="1.1" intercept=".12"/><feFuncG type="linear" slope="1.1" intercept=".12"/><feFuncB type="linear" slope="1.1" intercept=".16"/></feComponentTransfer>`;
+  return `<feColorMatrix type="hueRotate" values="${t - HBASE[g]}"/>${t === 52 || t === 30 ? `<feColorMatrix type="saturate" values="1.35"/>` : ""}`;
+};
+export function heroSVG(c, size = 180) {
+  const g = c.g === "m" ? "m" : "f", col = HCOL[c.suit] != null ? c.suit : g === "f" ? "pink" : "blue", id = `hf${g}${col}`;
+  return `<svg viewBox="0 0 200 300" width="${size}" height="${size * 1.5}" class="dz-svg"><defs><filter id="${id}" color-interpolation-filters="sRGB">${hFilter(g, col)}</filter></defs><image href="img/hero-${g}.webp?v=1" x="0" y="0" width="200" height="300"/><image href="img/hero-${g}-suit.webp?v=1" x="0" y="0" width="200" height="300" filter="url(#${id})"/></svg>`;
+}
+function heroDescribe(c) {
+  const m = c.g === "m", P = m ? "He" : "She", col = c.suit || (m ? "blue" : "pink"), pw = POWERS.find((x) => x[0] === c.power) || POWERS[0];
+  return `${c.name ? `This is ${c.name}. ` : ""}${P} is a superhero. ${P} has got ${m ? "short brown hair and blue eyes" : "long brown hair and brown eyes"}. ${P} is wearing ${art(col)}${col} suit, ${art(col)}${col} mask, ${art(col)}${col} cape${m ? " and gold armour" : " and a crown"}. ${m ? "His" : "Her"} superpower is ${pw[0]}. ${P} can ${pw[1]}!`;
+}
 export function describe(c, keys = null) {
+  if (c.hero) return heroDescribe(c);
   const P = c.g === "m" ? "He" : "She", S = [];
   const want = (k) => !keys || keys.includes(k);
   if (want("ht") || want("bd")) S.push(`${P} is ${[want("ht") ? c.ht : null, want("bd") ? c.bd : null].filter(Boolean).join(" and ")}.`);
@@ -147,7 +169,7 @@ export function describe(c, keys = null) {
   }
   return S.join(" ");
 }
-export const wordsOf = (c) => [c.ht, c.bd, c.hs, c.hc, c.face, ...itemsIn(c), c.gl ? "glasses" : null, c.fr ? "freckles" : null, c.br ? "beard" : null].filter(Boolean);
+export const wordsOf = (c) => c.hero ? ["superhero", "suit", "mask", "cape", c.suit].filter(Boolean) : [c.ht, c.bd, c.hs, c.hc, c.face, ...itemsIn(c), c.gl ? "glasses" : null, c.fr ? "freckles" : null, c.br ? "beard" : null].filter(Boolean);
 
 // ---------- Rastgele hedef karakter
 const OUTFITS = [["t-shirt", "jeans", "trainers"], ["dress", "shoes"], ["shirt", "trousers", "shoes"], ["jumper", "skirt", "boots"], ["blouse", "shorts", "trainers"], ["jacket", "t-shirt", "jeans", "boots"], ["coat", "jumper", "trousers", "boots"]];
@@ -205,13 +227,14 @@ export function openAtelier(root, ctx) {
       <p style="margin:6px 0 0">Karakterini tasarla, giydir, İngilizce tarif et! <b>3. Ünite:</b> görünüş · kıyafetler · günlük rutin.</p></div>
       <div class="dz-menu">
         <button class="dz-m" data-go="studio"><span>✏️</span><b>Atölye</b><small>Kendi karakterini yap, kaydet (en fazla 3)</small></button>
+        <button class="dz-m dz-hm" data-go="hero"><span>🦸</span><b>Süper Kahraman</b><small>Kahramanını seç, kostüm rengi + süper güç · YENİ!</small></button>
         <button class="dz-m" data-go="dress"><span>🎯</span><b>Tarife göre giydir</b><small>Oku/dinle, karakteri kur · 5 tur</small></button>
         <button class="dz-m" data-go="who"><span>🔍</span><b>Kim bu?</b><small>Tarife uyan karakteri bul · 6 tur</small></button>
         <button class="dz-m" data-go="routine"><span>⏰</span><b>Günlük rutin</b><small>Saat + rutin + doğru kıyafet · 6 tur</small></button>
         <button class="dz-m" data-go="show"><span>🌟</span><b>Sınıf podyumu</b><small>Arkadaşlarının karakterleri, ⭐ ver</small></button>
       </div><p class="small muted center">Her oyunda %60 ve üstü yaparsan +2 XP (günlük oyun sınırı içinde) · 👗 Moda Tasarımcısı rozeti seni bekliyor!</p></div>`;
     root.querySelector("#dzX").onclick = ctx.onExit;
-    root.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => { tab = b.dataset.go; ({ studio, dress: () => startGame("dress"), who: () => startGame("who"), routine: () => startGame("routine"), show })[tab](); });
+    root.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => { tab = b.dataset.go; ({ studio, hero: heroStudio, dress: () => startGame("dress"), who: () => startGame("who"), routine: () => startGame("routine"), show })[tab](); });
   }
 
   // --- Atölye
@@ -234,6 +257,38 @@ export function openAtelier(root, ctx) {
         p.chars = list.filter(Boolean).slice(0, 3); await ctx.save(p); toast("💾 Karakterin kaydedildi! Sınıf podyumunda görünecek.", "ok");
       };
       bindEditor(() => cur, (v) => (cur = v), true, r);
+    };
+    r();
+  }
+
+  // --- Süper kahraman stüdyosu
+  let hc = (P().chars || []).find((x) => x.hero) || { hero: 1, g: "f", suit: "pink", power: "flying", name: "Star Girl" };
+  function heroStudio() {
+    const chars = P().chars || [];
+    const r = () => {
+      root.innerHTML = `<div class="dz"><div class="row between"><button class="btn ghost sm" id="dzB">← Geri</button><b>🦸 Süper Kahraman</b><span></span></div>
+        <div class="dz-stage dz-hstage">${heroSVG(hc, 170)}<div class="dz-desc"><p>${esc(heroDescribe(hc))}</p><button class="btn ghost sm" id="dzSay">🔊 Dinle</button></div></div>
+        <div class="dz-ed">
+          <div class="dz-row"><span>hero</span><div><button class="dz-chip ${hc.g === "f" ? "on" : ""}" data-hg="f">👧 girl</button><button class="dz-chip ${hc.g === "m" ? "on" : ""}" data-hg="m">👦 boy</button></div></div>
+          <div class="dz-row"><span>suit colour</span><div>${Object.keys(HCOL).map((n) => `<button class="dz-sw ${hc.suit === n ? "on" : ""}" title="${n}" data-hs="${n}" style="background:${n === "silver" ? "#c9ced6" : COLORS[n] || "#ccc"}"></button>`).join("")}</div></div>
+          <p class="small muted" style="margin:0 0 6px">Renk: <b>${hc.suit}</b> suit · mask · cape</p>
+          <div class="dz-row"><span>superpower</span><div>${POWERS.map(([p]) => `<button class="dz-chip ${hc.power === p ? "on" : ""}" data-hp="${p}">${p}</button>`).join("")}</div></div>
+        </div>
+        <div class="card" style="margin-top:10px"><b>💾 Kaydet</b> <span class="small muted">(sınıf podyumunda görünür)</span>
+          <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><select id="dzName">${HNAMES.map((x) => `<option ${hc.name === x ? "selected" : ""}>${x}</option>`).join("")}</select>
+          <select id="dzSlot">${[0, 1, 2].map((i) => `<option value="${i}" ${slotIdx === i ? "selected" : ""}>${i + 1}. karakter${chars[i] ? ` (${esc(chars[i].role || "")} ${esc(chars[i].name || "")})` : " (boş)"}</option>`).join("")}</select>
+          <button class="btn gold sm" id="dzSave">Kaydet</button></div></div></div>`;
+      root.querySelector("#dzB").onclick = home;
+      root.querySelector("#dzSay").onclick = () => say(heroDescribe(hc));
+      root.querySelector("#dzName").onchange = (e) => { hc = { ...hc, name: e.target.value }; r(); };
+      root.querySelectorAll("[data-hg]").forEach((b) => b.onclick = () => { const g = b.dataset.hg; hc = { ...hc, g, suit: hc.suit || (g === "f" ? "pink" : "blue") }; r(); });
+      root.querySelectorAll("[data-hs]").forEach((b) => b.onclick = () => { hc = { ...hc, suit: b.dataset.hs }; say(`${b.dataset.hs} suit`); r(); });
+      root.querySelectorAll("[data-hp]").forEach((b) => b.onclick = () => { hc = { ...hc, power: b.dataset.hp }; say(b.dataset.hp); r(); });
+      root.querySelector("#dzSave").onclick = async () => {
+        const p = { ...P() }; const list = [...(p.chars || [])]; slotIdx = Number(root.querySelector("#dzSlot").value);
+        list[slotIdx] = { hero: 1, g: hc.g, suit: hc.suit, power: hc.power, name: root.querySelector("#dzName").value, role: "Superhero" };
+        p.chars = list.filter(Boolean).slice(0, 3); await ctx.save(p); toast("🦸 Kahramanın kaydedildi! Sınıf podyumunda görünecek.", "ok");
+      };
     };
     r();
   }

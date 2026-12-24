@@ -927,3 +927,5 @@ html, body { overscroll-behavior-y: none; }
 .dz-gc{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;background:#fff;border:1.5px solid #e5e5ea;border-radius:16px;padding:8px;text-align:center}
 .dz-gc.top{border-color:#f4c430;box-shadow:0 0 0 2px #ffe08a}.dz-gc small{color:#8e8e93;font-size:11px}
 .dz-rk{position:absolute;top:4px;left:6px;font-style:normal;font-size:22px}
+.dz-hm{grid-column:1/-1;background:linear-gradient(135deg,#ffe3f1,#dfe9ff);border-color:#c9b8ff}
+.dz-hstage{background:radial-gradient(circle at 30% 30%,#fff6d6,#e6ecff 60%,#f3e6ff);border-radius:18px;padding:8px}
