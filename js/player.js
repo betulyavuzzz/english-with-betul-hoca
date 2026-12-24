@@ -1,5 +1,5 @@
 // Etkinlik oynatıcı ve puanlama
-import { esc, shuffle, speak } from "./ui.js?v=79";
+import { esc, shuffle, speak } from "./ui.js?v=80";
 
 export const itemPoints = (it) => (it.type === "write" ? Number(it.points || 3) : Number(it.points || 1));
 
@@ -119,7 +119,7 @@ export function drawSet(a) {
 // ---- Yarım kalan ödev: sayfa yenilenirse kaldığı yerden devam
 const RUN = "ewbh-run-";
 export function loadRun(key) {
-  try { const s = JSON.parse(localStorage.getItem(RUN + key) || "null"); return s && Date.now() - s.at < 12 * 3600000 ? s : null; } catch { return null; }
+  try { const s = JSON.parse(localStorage.getItem(RUN + key) || "null"); return s && Date.now() - s.at < 3 * 86400000 ? s : null; } catch { return null; }
 }
 export function clearRun(key) { try { localStorage.removeItem(RUN + key); } catch {} }
 export function pendingRuns(prefix) {

@@ -1,5 +1,5 @@
 // Oyunlaştırma: avatar, XP, seviye, rozetler
-import { esc } from "./ui.js?v=79";
+import { esc } from "./ui.js?v=80";
 
 export const AV_BASES = ["🦊", "🐼", "🐯", "🦁", "🐸", "🐨", "🐰", "🐻", "🐵", "🦄", "🐧", "🐙", "🐶", "🐱", "🐲", "🦉", "🐬", "🦖", "🤖", "👽", "🐹", "🐣", "🐮", "🦝", "🐭"];
 export const AV_BGS = [
@@ -189,7 +189,7 @@ export const ACADEMY_XP = 15; // Deneme Akademisi: 80+ ile geçilen her set (ad�
 export function computeXP({ subs = [], points = [], feedback = [], practice = null }) {
   let xp = 0;
   xp += Math.min(practice?.xpGames || 0, 60) * 2; // kelime oyunları: sadece başarılı oyunlar, oyun başına 2 XP (en fazla 120)
-  subs.forEach((s) => { xp += 10 + Math.round((s.best ?? s.percent ?? 0) / 5) + Math.min(s.passes || 0, 2) * ACADEMY_XP + Math.min(s.dbl || 0, 2) * ACADEMY_XP; });
+  subs.forEach((s) => { xp += 10 + Math.round((s.best ?? s.percent ?? 0) / 5) + Math.min(s.passes || 0, 2) * ACADEMY_XP + Math.min(s.dbl || 0, 2) * ACADEMY_XP - Math.min(s.late || 0, 2) * 8; });
   xp += (practice?.fixed?.length || 0) * BOX_XP; // tekrar kutusu: düzeltilen her soru bir kez
   points.forEach((p) => { xp += (p.delta || 0) * 5; });
   feedback.forEach((f) => { xp += (f.stars || 0) * 3; });
@@ -213,7 +213,7 @@ export const dayKey = (d = new Date()) => { const x = new Date(d); return `${x.g
 // Bu haftaki XP (Haftanın yıldızları için)
 export function weeklyXP({ subs = [], points = [], practice = null }, from = weekStart()) {
   const t = from.getTime(); let xp = 0;
-  subs.forEach((s) => { if ((s.submittedAt || 0) >= t) xp += 10 + Math.round((s.best ?? s.percent ?? 0) / 5) + Math.min(s.passes || 0, 2) * ACADEMY_XP + Math.min(s.dbl || 0, 2) * ACADEMY_XP; });
+  subs.forEach((s) => { if ((s.submittedAt || 0) >= t) xp += 10 + Math.round((s.best ?? s.percent ?? 0) / 5) + Math.min(s.passes || 0, 2) * ACADEMY_XP + Math.min(s.dbl || 0, 2) * ACADEMY_XP - Math.min(s.late || 0, 2) * 8; });
   points.forEach((p) => { if ((p.at || 0) >= t) xp += (p.delta || 0) * 5; });
   Object.entries(practice?.fixedLog || {}).forEach(([k, n]) => { if (new Date(k + "T12:00:00").getTime() >= t) xp += n * BOX_XP; });
   Object.entries(practice?.xpLog || {}).forEach(([k, n]) => { if (new Date(k + "T12:00:00").getTime() >= t) xp += Math.min(n, GAME_DAILY_XP_LIMIT) * 2; });
