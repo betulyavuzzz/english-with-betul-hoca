@@ -1,8 +1,8 @@
 // 🗺️ Akademi Yolu: Deneme Akademisi adımları harita üzerinde (öğrenci + öğretmen paneli)
-import { avatarHtml } from "./game.js?v=83";
-import { esc } from "./ui.js?v=83";
+import { avatarHtml } from "./game.js?v=84";
+import { esc } from "./ui.js?v=84";
 
-const IMG = "img/akademi-yolu.webp?v=83";
+const IMG = "img/akademi-yolu.webp?v=84";
 // Haritadaki 16 altın paranın merkezi (1080×1920 görselde), alttan yukarı yol sırasıyla
 const COINS = [[760, 1760], [670, 1580], [345, 1450], [520, 1310], [890, 1185], [705, 1065], [400, 985], [410, 836], [722, 822], [805, 695], [595, 605], [380, 550], [410, 445], [710, 440], [680, 325], [545, 230]]
   .map(([x, y]) => [x / 10.8, y / 19.2]);
@@ -40,7 +40,7 @@ export function akMapHtml({ L, state, people = [], meUid = null, hot = null, tea
   };
   const stops = L.map((a, i) => {
     const [x, y] = COINS[S[i]], st = state(a), lab = stepLabel(L, a);
-    const tag = st === "date" ? `<i class="am-date">📅 ${dm(a.openDate)}</i>` : a.id === hot && st !== "ok" ? `<i class="am-hot">2× XP</i>` : "";
+    const tag = st === "date" ? `<i class="am-date">📅 ${dm(a.openDate)}</i>` : a.id === hot && st !== "ok" ? `<i class="am-hot">2× XP</i>` : / half/.test(st) ? `<i class="am-hot" style="background:#f6a04d;box-shadow:0 0 8px #f6a04d">½ · 1 set daha!</i>` : "";
     return `<button class="am-stop ${st}" data-akstop="${a.id}" style="left:${x}%;top:${y}%" aria-label="${esc(a.title)}"><span>${st === "ok" ? "✓" : st === "lk" || st === "date" ? "🔒" : lab}</span><em>${lab}</em>${tag}</button>`;
   }).join("");
   const gift = gifts && L.length <= COINS.length - GIFTS.length ? GIFTS.map((i) => `<button class="am-gift" data-akgift style="left:${COINS[i][0]}%;top:${COINS[i][1]}%">🎁</button>`).join("") : "";
