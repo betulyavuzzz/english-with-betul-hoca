@@ -1,18 +1,18 @@
-import { api, isDemo, friendlyError } from "./api.js?v=87";
-import { SITE } from "./config.js?v=87";
-import { SKILLS } from "./defaults.js?v=87";
-import { $, $$, esc, toast, fmtDate, pctClass, speak, modal } from "./ui.js?v=87";
-import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS, loadRun, pendingRuns, clearRun } from "./player.js?v=87";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=87";
-import { computeBadges, computeStats } from "./badges.js?v=87";
-import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, shineMark, shineN, isShiny, SHINE_DAYS, rareOwned, RARE, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=87";
-import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=87";
-import { wordsHome } from "./words.js?v=87";
-import { srsSession } from "./srs.js?v=87";
-import { mergeSeriesDupes } from "./dupes.js?v=87";
-import { openAtelier } from "./dressup.js?v=87";
-import { akMapHtml, tacticCard, stepLabel, sideIcon } from "./akmap.js?v=87";
-import { soloStats, chestState, rollChest, chestKey, HOME_ITEMS, homeInfo, duelState, duelCheck, DUEL_GOLD, LEAGUES } from "./solo.js?v=87";
+import { api, isDemo, friendlyError } from "./api.js?v=88";
+import { SITE } from "./config.js?v=88";
+import { SKILLS } from "./defaults.js?v=88";
+import { $, $$, esc, toast, fmtDate, pctClass, speak, modal } from "./ui.js?v=88";
+import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS, loadRun, pendingRuns, clearRun } from "./player.js?v=88";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=88";
+import { computeBadges, computeStats } from "./badges.js?v=88";
+import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, shineMark, shineN, isShiny, SHINE_DAYS, rareOwned, RARE, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=88";
+import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=88";
+import { wordsHome } from "./words.js?v=88";
+import { srsSession } from "./srs.js?v=88";
+import { mergeSeriesDupes } from "./dupes.js?v=88";
+import { openAtelier } from "./dressup.js?v=88";
+import { akMapHtml, tacticCard, stepLabel, sideIcon } from "./akmap.js?v=88";
+import { soloStats, chestState, rollChest, chestKey, HOME_ITEMS, homeInfo, duelState, duelCheck, DUEL_GOLD, LEAGUES } from "./solo.js?v=88";
 
 const app = $("#app");
 let settings = null;
@@ -107,7 +107,7 @@ async function loadMine() {
   wordsets = ws; practice = pr;
   // Demo: Deneme Akademisi'ni otomatik ekle (gerçek sistemde öğretmen JSON ile yükler)
   if (isDemo && !as.some((a) => a.series)) {
-    try { const da = await (await fetch("data/deneme-akademisi.json?v=87")).json();
+    try { const da = await (await fetch("data/deneme-akademisi.json?v=88")).json();
       for (const a of da) { a.published = true; a.sections = []; a.grade = me.grade; as.push({ ...a, id: await api.saveAssignment(a) }); } } catch {}
   }
   const md = mergeSeriesDupes(as.filter((a) => !a.sections?.length || a.sections.includes(me.section)), ss);
@@ -1133,10 +1133,10 @@ async function drawWordMasters() {
 // 🎨 Karakter Atölyesi (3. Ünite oyunu)
 function drawDz() {
   const box = $("#dzBox"); if (!box) return;
-  box.innerHTML = `<div class="card dz-promo"><div style="font-size:40px">🎨</div><div style="flex:1"><b>Karakter Atölyesi</b> <span class="badge">YENİ</span><br><span class="small">Kendi karakterini tasarla, giydir, İngilizce tarif et! Görünüş · kıyafet · günlük rutin.</span></div><button class="btn gold sm" id="dzGo">Aç →</button></div>`;
+  box.innerHTML = `<div class="card dz-promo"><div style="font-size:40px">🎨</div><div style="flex:1"><b>Karakter Atölyesi</b> <span class="badge">YENİ</span><br><span class="small">3. Ünitenin tüm kelimelerini öğren, karakterini giydir, İngilizce anlat! Kıyafet · vücut · görünüş · rutin.</span></div><button class="btn gold sm" id="dzGo">Aç →</button></div>`;
   $("#dzGo").onclick = () => {
     app.className = "wrap"; window.scrollTo(0, 0);
-    openAtelier(app, { practice: practice || pr0(), meUid: me.uid, week: weekKey(),
+    openAtelier(app, { get practice() { return practice || pr0(); }, meUid: me.uid, week: weekKey(),
       albumHas: (en) => albumSet(practice).has(wordKey(en)),
       save: async (p) => { p.updatedAt = Date.now(); practice = p; try { await api.savePractice(p); await refreshStars(); } catch (e) { toast("Kaydedilemedi: " + friendlyError(e), "bad"); } },
       onPlayed: (r) => onPlayed({ setId: "atolye", ...r }),
@@ -1163,8 +1163,8 @@ async function onPlayed({ setId, mode, score, total, moves, pairs, ms, learned =
     if (score / total < QUIZ_MIN_CORRECT) { ok = false; msg = `XP için en az ${Math.ceil(total * QUIZ_MIN_CORRECT)} doğru yazman gerekiyor. Kartlarla çalışıp tekrar dene! 🐝`; }
     else if (ms / total < 2500) { ok = false; msg = "Çok hızlı geçtin! Dikkatlice yazarsan XP kazanırsın. ✍️"; }
   }
-  if (["dress", "who", "routine"].includes(mode)) {
-    if (score / total < 0.6) { ok = false; msg = `XP için en az ${Math.ceil(total * 0.6)} doğru gerekiyor. Tarifi dikkatle oku, tekrar dene! 🎨`; }
+  if (["dress", "who", "routine", "learn", "touch", "build"].includes(mode)) {
+    if (score / total < 0.6) { ok = false; msg = `XP için en az ${Math.ceil(total * 0.6)} doğru gerekiyor. Yanlışlarına bak, tekrar dene! 🎨`; }
     else { p.dz = (p.dz || 0) + 1; p.dzLog = { ...(p.dzLog || {}), [k]: ((p.dzLog || {})[k] || 0) + 1 }; }
   }
   if (learned.length && (mode === "spell" || mode === "quiz") && ok) wordWeekAdd(p, learned);

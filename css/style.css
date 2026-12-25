@@ -929,3 +929,53 @@ html, body { overscroll-behavior-y: none; }
 .dz-rk{position:absolute;top:4px;left:6px;font-style:normal;font-size:22px}
 .dz-hm{grid-column:1/-1;background:linear-gradient(135deg,#ffe3f1,#dfe9ff);border-color:#c9b8ff}
 .dz-hstage{background:radial-gradient(circle at 30% 30%,#fff6d6,#e6ecff 60%,#f3e6ff);border-radius:18px;padding:8px}
+/* 👗 askılı gardırop */
+.dz-cv{display:block}.dz-hero-row{gap:0}
+.dz-shop{background:#fbe0d5;border-radius:22px;overflow:hidden;box-shadow:0 6px 22px #c98f7a33}
+.dz-shop.sup{background:linear-gradient(180deg,#d9e6ff,#efe0ff)}
+.dz-strip{display:flex;background:#ffd23f;color:#3a2a10;font-size:11px;font-weight:800;letter-spacing:.06em;white-space:nowrap;overflow:hidden;padding:5px 0}
+.dz-shop.sup .dz-strip{background:#5b4be0;color:#fff}
+.dz-strip span{flex:none;animation:dzstrip 60s linear infinite}
+@keyframes dzstrip{to{transform:translateX(-100%)}}
+.dz-stage2{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 10px 0}
+.dz-stage2 .dz-desc{max-width:none;flex:1;min-width:0;background:#ffffffd9;border-radius:16px;padding:10px 12px;font-size:13.5px;line-height:1.42;text-align:left;color:#2b2320}
+.dz-stage2 .dz-desc p{color:inherit;max-height:210px;overflow:auto}
+.dz-ch{position:relative;flex:none}.dz-ch .dz-cv{transform-origin:50% 100%;animation:dzbreath 3.4s ease-in-out infinite}
+@keyframes dzbreath{50%{transform:scale(.992,1.014)}}
+.dz-say{position:absolute;left:50%;top:0;transform:translateX(-50%) scale(.6);background:#fff;border-radius:999px;padding:5px 13px;font-weight:800;font-size:14px;color:#3a2a10;white-space:nowrap;box-shadow:0 4px 14px #0002;opacity:0;pointer-events:none;z-index:3}
+.dz-say.on{animation:dzsay 1.9s ease-out}
+@keyframes dzsay{0%{opacity:0;transform:translateX(-50%) translateY(16px) scale(.6)}14%,80%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(-8px)}}
+.dz-shop .dz-tabs{padding:8px 10px 4px;scrollbar-width:none}.dz-shop .dz-tabs .ftab{flex:none}
+.dz-shop .dz-ed{margin:4px 10px 10px}
+.dz-rack{position:relative;padding-top:12px}
+.dz-bar{position:absolute;left:14px;right:14px;top:17px;height:7px;border-radius:9px;background:linear-gradient(#d9c2ad,#8d6c50);box-shadow:0 2px 4px #0002}
+.dz-rail{position:relative;display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0 calc(50% - 42px);touch-action:pan-x;user-select:none;-webkit-user-select:none}
+.dz-rail::-webkit-scrollbar{display:none}
+.dz-hg{flex:none;width:84px;height:172px;border:0;background:none;padding:0;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
+.dz-sw3{display:flex;flex-direction:column;align-items:center;transform-origin:50% 6px;will-change:transform}
+.dz-hook{width:56px;height:32px;display:block;flex:none}
+.dz-cl{display:flex;justify-content:center;margin-top:-9px;filter:drop-shadow(0 5px 5px #5b2b1a2b)}
+.dz-hg.worn .dz-cl{opacity:.22}.dz-hg.worn::after{content:"✓";position:absolute;left:50%;top:78px;transform:translateX(-50%);width:26px;height:26px;line-height:26px;border-radius:50%;background:#1f9d63;color:#fff;font-weight:800;font-size:15px}
+.dz-hg.lk .dz-cl{opacity:.6}.dz-hg.lk::after{content:"🔒";position:absolute;left:50%;top:74px;transform:translateX(-50%);width:28px;height:28px;line-height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0002;font-size:14px}
+.dz-hg:focus-visible{outline:3px solid #0a84ff;border-radius:14px}
+.dz-tag{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px 8px}.dz-tag b{font-size:20px;letter-spacing:-.01em;display:block;line-height:1.1}.dz-tag small{color:#7b5a4b}.dz-tag .btn{min-width:96px}
+.dz-cols{background:#ffffffc9;padding:9px 14px 11px;min-height:66px;font-size:13px}.dz-cols>div{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.dz-fly{position:fixed;z-index:9999;pointer-events:none;transform-origin:0 0;filter:drop-shadow(0 10px 10px #0003)}
+.dz-hv{border:2px solid #e5e5ea;border-radius:14px;background:#fff;padding:0;height:66px;width:62px;overflow:hidden;cursor:pointer;display:flex;justify-content:center;align-items:flex-start}.dz-hv.on{border-color:#0a84ff;background:#eaf3ff}
+@media(prefers-reduced-motion:reduce){.dz-strip span,.dz-ch .dz-cv{animation:none}}
+/* 📚 öğrenme bölümü */
+.dz-m{position:relative}.dz-n{position:absolute;right:10px;top:10px;width:24px;height:24px;border-radius:50%;background:#0a84ff;color:#fff;font:700 13px/24px inherit;font-style:normal;text-align:center}
+.dz-prog{margin-top:8px;font-size:14px}.dz-pb{height:9px;border-radius:9px;background:#0000001a;overflow:hidden;margin-top:6px;width:100%}.dz-pb i{display:block;height:100%;background:linear-gradient(90deg,#34c759,#30b0c7);border-radius:9px;min-width:3px}
+.dz-card{text-align:center}.dz-card h2{font-size:30px;margin:8px 0 0}.dz-tr{font-size:17px;color:#6e6e73;margin:2px 0 8px}.dz-ex{font-size:16px}
+.dz-pic{display:flex;justify-content:center;align-items:flex-end;gap:6px;min-height:150px}.dz-dim{opacity:.28}.dz-em{font-size:76px;line-height:1.2;text-align:center}
+.dz-ear{width:110px;height:110px;border-radius:50%;border:0;background:#0a84ff;color:#fff;font-size:50px;cursor:pointer;box-shadow:0 8px 20px #0a84ff44}
+.dz-gl{border:0;background:none;padding:0;font:inherit;color:inherit;border-bottom:2px dotted #0a84ff;cursor:pointer;line-height:1.25}
+.dz-tip{position:fixed;z-index:9999;background:#1c1c1e;color:#fff;border-radius:12px;padding:8px 12px;font-size:15px;box-shadow:0 8px 24px #0004;max-width:calc(100vw - 16px)}
+.dz-touch .dz-cv{cursor:pointer;animation:none}
+.dz-line{min-height:54px;border:2px dashed #c7c7cc;border-radius:16px;padding:9px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;background:#fff}.dz-line.ok{border:2px solid #34c759;background:#eafaf1}.dz-line.bad{border:2px solid #ff3b30;background:#fdecec}
+.dz-bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:44px}.dz-bank .dz-chip,.dz-line .dz-chip{font-size:16px;padding:8px 14px}
+.dz-wk{display:flex;gap:4px;justify-content:center}.dz-wk span{width:38px;border-radius:10px;background:#f2f2f7;color:#8e8e93;font-size:11px;padding:4px 0;text-align:center}.dz-wk i{display:block;font-style:normal;font-weight:800;font-size:15px}.dz-wk .on{background:#34c759;color:#fff}
+.dz-rl{display:grid;gap:6px}.dz-res>div.ok,.dz-res>div.bad{background:none}
+.dz-miss{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.dz-miss button{border:1.5px solid #e5e5ea;background:#fff;border-radius:12px;padding:7px 11px;font:inherit;font-size:14px;cursor:pointer}.dz-miss span{color:#6e6e73}
+.dz-opts .dz-m{width:100%}
+.dz-face{overflow:hidden;border-radius:18px;background:#f2f2f7;display:flex;justify-content:center;align-items:flex-start}.dz-face .dz-cv{flex:none;margin-top:-26%}
