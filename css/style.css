@@ -949,7 +949,7 @@ html, body { overscroll-behavior-y: none; }
 .dz-shop .dz-ed{margin:4px 10px 10px}
 .dz-rack{position:relative;padding-top:12px}
 .dz-bar{position:absolute;left:14px;right:14px;top:17px;height:7px;border-radius:9px;background:linear-gradient(#d9c2ad,#8d6c50);box-shadow:0 2px 4px #0002}
-.dz-rail{position:relative;display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0 calc(50% - 42px);touch-action:pan-x;user-select:none;-webkit-user-select:none}
+.dz-rail{position:relative;display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0 calc(50% - 42px);touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none}
 .dz-rail::-webkit-scrollbar{display:none}
 .dz-hg{flex:none;width:84px;height:172px;border:0;background:none;padding:0;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
 .dz-sw3{display:flex;flex-direction:column;align-items:center;transform-origin:50% 6px;will-change:transform}
@@ -979,3 +979,6 @@ html, body { overscroll-behavior-y: none; }
 .dz-miss{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.dz-miss button{border:1.5px solid #e5e5ea;background:#fff;border-radius:12px;padding:7px 11px;font:inherit;font-size:14px;cursor:pointer}.dz-miss span{color:#6e6e73}
 .dz-opts .dz-m{width:100%}
 .dz-face{overflow:hidden;border-radius:18px;background:#f2f2f7;display:flex;justify-content:center;align-items:flex-start}.dz-face .dz-cv{flex:none;margin-top:-26%}
+#toast{pointer-events:none}
+body:has(.dz) #toast{top:76px;bottom:auto}
+body:has(.dz) #toast:not(.show){transform:translate(-50%,-220px)}

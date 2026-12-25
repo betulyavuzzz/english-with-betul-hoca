@@ -1,9 +1,9 @@
 // 🎨 Karakter Atölyesi — 3. Ünite (Physical appearance · Clothes · Routines)
 // Kağıt bebek: karakter kur, İngilizce tarif oku/dinle, sınıf podyumu.
-import { esc, toast, speak } from "./ui.js?v=88";
+import { esc, toast, speak, canSpeak } from "./ui.js?v=89";
 
-import { SKINS, COLORS, HAIR, EYES, dollHTML, repaint, thumb, boxOf, hairN, hasV2, FRAME, toArt, loadArt } from "./doll.js?v=88";
-import { PACKS, WORDS, W, PARTS, GLOSS, rich, ACTS, FREQ, week } from "./unit3.js?v=88";
+import { SKINS, COLORS, HAIR, EYES, dollHTML, repaint, thumb, boxOf, hairN, hasV2, FRAME, toArt, loadArt } from "./doll.js?v=89";
+import { PACKS, WORDS, W, PARTS, GLOSS, rich, ACTS, FREQ, week } from "./unit3.js?v=89";
 // ---------- Veri
 const BASIC = ["red", "blue", "green", "yellow", "black", "white", "pink", "purple", "orange", "brown", "grey"];
 export const OPT = {
@@ -36,13 +36,19 @@ export const blank = (g = "f") => ({ g, skin: 1, ht: "medium height", bd: "slim"
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const itemsIn = (c) => Object.keys(c.wear || {}).filter((k) => IT[k]);
 const defOf = (en, va) => (va === 2 ? (en === "belt" ? "silver" : "pink") : DEF[en]);
+// birlikte takılamayanlar (üst üste biner ya da görünmez olur)
+const CLASHW = [["headscarf", "necklace"], ["headscarf", "bow"], ["headscarf", "earrings"], ["gloves", "ring"], ["super gloves", "ring"], ["super gloves", "watch"], ["bag", "umbrella"]];
+const EYEWEAR = ["sunglasses", "mask"];
+// giyilen parça başka bir şeyin altında mı kalıyor
+const hiddenBy = (w, en) => (["t-shirt", "shirt", "blouse", "jumper", "shorts", "skirt"].includes(en) ? ["coat", "raincoat"].find((k) => w[k]) : en === "socks" ? ["boots", "super boots", "costume"].find((k) => w[k]) || ((w.jeans || w.trousers || w.uniform || w.pyjamas) && (w.shoes || w.trainers) ? "trousers" : undefined) : undefined);
 function setWear(c, en, col, va) {
   const it = IT[en]; const w = { ...(c.wear || {}) };
   if (w[en] && !col) { delete w[en]; return { ...c, wear: w }; }
   // aynı yuvadaki öteki parçayı çıkar; elbise/forma/pijama üst-alt ile çakışır
   Object.keys(w).forEach((k) => { const s = IT[k]?.slot; if (s === it.slot || (it.slot === "full" && (s === "top" || s === "bottom")) || ((it.slot === "top" || it.slot === "bottom") && s === "full")) delete w[k]; });
+  CLASHW.forEach(([a, b]) => { if (en === a) delete w[b]; if (en === b) delete w[a]; });
   w[en] = col || w[en] || DEF[en]; const v = { ...(c.va || {}) }; if (va) v[en] = va;
-  return { ...c, wear: w, va: v };
+  return { ...c, wear: w, va: v, ...(EYEWEAR.includes(en) ? { gl: 0 } : {}) };
 }
 
 // ---------- Çizim: js/doll.js · eski kayıtlı kahramanları yeni düzene çevir
@@ -94,6 +100,8 @@ export function randomChar() {
   const o = pick(OUTFITS.filter((x) => g === "f" || !x.some((k) => ["dress", "skirt", "blouse"].includes(k))));
   o.forEach((k) => (c = setWear(c, k, pick(BASIC))));
   [...EXTRAS].sort(() => Math.random() - 0.5).slice(0, 1 + Math.floor(Math.random() * 2)).filter((k) => g === "f" || !["earrings", "handbag", "necklace"].includes(k)).forEach((k) => (c = setWear(c, k, pick(BASIC))));
+  // oyunlarda yalnız görünen parçalar sorulsun
+  Object.keys(c.wear).forEach((k) => { if (hiddenBy(c.wear, k)) delete c.wear[k]; });
   if (c.wear.sunglasses || c.wear.mask) c.gl = 0;
   return c;
 }
@@ -113,7 +121,7 @@ export function openAtelier(root, ctx) {
   let tab = "home", cur = { ...((ctx.practice?.chars || []).find((x) => !x.hero) || blank()) }, edTab = "look", selSlotItem = null, game = null;
   const P = () => ctx.practice || {}; loadArt();
   const unlocked = (it) => it.free || ctx.albumHas(it.en);
-  const say = (t) => speak(t, { rate: 0.85 });
+  const say = (t) => { if (canSpeak()) speak(t, { rate: 0.85 }); };
 
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const TABS = [["look", "🙂 Görünüş"], ["hair", "💇 Saç"], ["clothes", "👕 Kıyafet"], ["acc", "💍 Aksesuar"], ["hero", "🦸 Süper"]];
@@ -136,7 +144,7 @@ export function openAtelier(root, ctx) {
       body.innerHTML = `<div class="dz-ed">${h}</div>`;
       body.querySelectorAll("[data-set]").forEach((b) => b.onclick = () => { const k = b.dataset.set, v = ["skin", "hv"].includes(k) ? Number(b.dataset.v) : b.dataset.v; put({ ...get(), [k]: v, ...(["hl", "hs", "g"].includes(k) ? { hv: undefined } : {}), ...(k === "g" ? (v === "f" ? { hl: "long", hs: "wavy", ...(hero ? { name: "Star Girl", eye: "brown" } : {}) } : { hl: "short", hs: "straight", ...(hero ? { name: "Captain Speed", eye: "blue" } : {}) }) : {}) }); const n = get(); if (n.hv === undefined) { const { hv, ...rest } = n; put(rest); }
         const t = { hl: `${v} hair`, hs: `${v} hair`, hc: `${v} hair`, eye: `${v} eyes`, es: `${v} eyes`, face: `${art(v)}${v} face`, g: v === "f" ? "a girl" : "a boy" }[k] || (k === "skin" || k === "hv" ? "" : v); if (t) { say(t); word(t); } show(true); chips(); });
-      body.querySelectorAll("[data-tog]").forEach((b) => b.onclick = () => { const k = b.dataset.tog; put({ ...get(), [k]: get()[k] ? 0 : 1 }); const t = { gl: "glasses", fr: "freckles", br: "a beard" }[k]; say(t); if (get()[k]) word(t); show(true); chips(); });
+      body.querySelectorAll("[data-tog]").forEach((b) => b.onclick = () => { const k = b.dataset.tog; const n1 = { ...get(), [k]: get()[k] ? 0 : 1 }; if (k === "gl" && n1.gl) { n1.wear = { ...n1.wear }; EYEWEAR.forEach((x) => delete n1.wear[x]); } put(n1); const t = { gl: "glasses", fr: "freckles", br: "a beard" }[k]; say(t); if (get()[k]) word(t); show(true); chips(); });
     }
     function rack() {
       const set = ITEMS.filter(inTab).flatMap((i) => (hasV2(i.en) && (edTab === "hero") ? (i.en === "belt" ? [[i, 2]] : [[i, 1], [i, 2]]) : [[i, 1]])); const isOn = (en, va) => !!get().wear?.[en] && (!hasV2(en) || (get().va?.[en] || 1) === Number(va)); const free2 = edTab === "hero";
@@ -154,7 +162,7 @@ export function openAtelier(root, ctx) {
         if (isOn(it.en, va)) { put(setWear(get(), it.en)); selSlotItem = null; st.v += 8; kick(); show(true); return sync(); }
         const cv = h.querySelector(".dz-th"), ch = root.querySelector("#dzCh .dz-cv"), col = cv.dataset.c, a = cv.getBoundingClientRect(), t = phrase(it.en, col);
         put(setWear(get(), it.en, col, va)); selSlotItem = it.en; say(t); sync(); st.v += 6; kick();
-        const land = () => { word(t); show(true); };
+        const land = () => { word(t); show(true); const h2 = hiddenBy(get().wear || {}, it.en); if (h2) toast(`👀 ${it.en}, ${h2} altında kaldı. Görmek için onu çıkar.`); };
         if (still || !ch || !a.width) return land();
         const r = ch.getBoundingClientRect(), q = r.height / FRAME.vh, c = get(), sy = c.ht === "tall" ? 1 : c.ht === "short" ? 0.82 : 0.91, b = boxOf(it.en, va);
         const w = b.w * q * sy, x = r.left + r.width / 2 + (b.x - FRAME.cx) * q * sy, y = r.bottom - FRAME.pad * q + (b.y - FRAME.fy) * q * sy;
@@ -284,18 +292,18 @@ export function openAtelier(root, ctx) {
     const ask = () => {
       if (!q) q = [...shuf(set).map((w) => [w, "pic"]), ...shuf(set).map((w, n) => [w, n % 2 ? "ear" : "gap"])];
       if (!q.length) return done();
-      let [w, kind] = q[0]; const gap = new RegExp(`\\b${w.en}\\b`, "i"); if (kind === "gap" && !gap.test(w.ex)) kind = "ear";
+      let [w, kind] = q[0]; const gap = new RegExp(`\\b${w.en}\\b`, "i"); if (kind === "gap" && !gap.test(w.ex)) kind = "ear"; if (kind === "ear" && !canSpeak()) kind = "pic";
       const opts = shuf([w, ...wrongs(w)]), tr = kind === "ear";
-      root.innerHTML = `<div class="dz">${head(`${q.length} soru kaldı`)}<div class="card dz-card">${kind === "pic" ? `${picture(w, 130)}<p><b>${w.k === "c" ? CUE[w.v.split("=")[0]] : "Bunun İngilizcesi hangisi?"}</b></p>` : kind === "ear" ? `<button class="dz-ear" id="dzE" aria-label="Dinle">🔊</button><p><b>Dinle. Türkçesi hangisi?</b></p>` : `<p class="dz-ex" style="font-size:19px">${esc(w.ex).replace(gap, "<u>&nbsp;&nbsp;?&nbsp;&nbsp;</u>")}</p><p class="small muted">Boşluğa gelecek kelime: <b>${esc(w.tr)}</b></p>`}</div>
+      root.innerHTML = `<div class="dz">${head(`${q.length} soru kaldı`)}<div class="card dz-card">${kind === "pic" ? `${picture(w, 130)}<p><b>${w.k === "c" ? CUE[w.v.split("=")[0]] : "Bunun İngilizcesi hangisi?"}</b></p>` : kind === "ear" ? `<button class="dz-ear" id="dzE" aria-label="Dinle">🔊</button><p><b>Dinle. Türkçesi hangisi?</b></p><p id="dzW2"><button class="btn ghost sm" id="dzShow">🔇 Duyamıyorum, kelimeyi göster</button></p>` : `<p class="dz-ex" style="font-size:19px">${esc(w.ex).replace(gap, "<u>&nbsp;&nbsp;?&nbsp;&nbsp;</u>")}</p><p class="small muted">Boşluğa gelecek kelime: <b>${esc(w.tr)}</b></p>`}</div>
         <div class="dz-opts">${opts.map((o) => `<button class="btn ghost" data-o="${esc(o.en)}">${esc(tr ? o.tr : o.en)}</button>`).join("")}</div><div class="center" id="dzF"></div></div>`;
-      if (tr) say(w.en); root.querySelector("#dzB").onclick = learnMenu; const e = root.querySelector("#dzE"); if (e) e.onclick = () => say(w.en);
+      if (tr) say(w.en); root.querySelector("#dzB").onclick = learnMenu; const e = root.querySelector("#dzE"); if (e) { e.onclick = () => say(w.en); root.querySelector("#dzShow").onclick = () => { root.querySelector("#dzW2").innerHTML = `<b style="font-size:24px">${esc(w.en)}</b>`; }; }
       root.querySelectorAll("[data-o]").forEach((b) => b.onclick = () => {
         const ok = b.dataset.o === w.en; first[w.en] = (first[w.en] ?? true) && ok; q.shift(); if (!ok) q.splice(Math.min(2, q.length), 0, [w, kind]);
         root.querySelectorAll("[data-o]").forEach((x) => { x.disabled = true; if (x.dataset.o === w.en) x.className = "btn gold"; else if (x === b) x.className = "btn bad"; });
         say(w.en); root.querySelector("#dzF").innerHTML = `<p style="margin:8px 0">${ok ? "✅ Doğru!" : "❌ Olsun, birazdan yine soracağım."} <b>${esc(w.en)}</b> = ${esc(w.tr)}</p><button class="btn gold" id="dzN">Devam →</button>`; root.querySelector("#dzN").onclick = ask;
       });
     };
-    const done = () => { game = { mode: "learn", n: 5, score: set.filter((w) => first[w.en]).length, t0, used: new Set(set.filter((w) => first[w.en]).map((w) => w.en)), miss: new Set(set.filter((w) => !first[w.en]).map((w) => w.en)), again: () => learn(pack) }; finish(); };
+    let over = 0; const done = () => { if (over++) return; game = { mode: "learn", n: 5, score: set.filter((w) => first[w.en]).length, t0, used: new Set(set.filter((w) => first[w.en]).map((w) => w.en)), miss: new Set(set.filter((w) => !first[w.en]).map((w) => w.en)), again: () => learn(pack) }; finish(); };
     card();
   }
 
@@ -369,7 +377,7 @@ export function openAtelier(root, ctx) {
   function playRound() {
     const g = game, R = g.round, T = { dress: "🎯 Tarife göre giydir", who: "🔍 Kim bu?", routine: "⏰ Günlük rutin", touch: "👆 Dokun", build: "✍️ Cümle kur" }[g.mode];
     const head = `<div class="row between"><button class="btn ghost sm" id="dzB">✕ Çık</button><b>${T}</b><span class="badge">${g.i + 1}/${g.n} · ✅ ${g.score}</span></div>`;
-    const next = () => { g.i++; if (g.i >= g.n) return finish(); g.round = makeRound(g.mode, g.i, g); g.checked = null; playRound(); window.scrollTo(0, 0); };
+    const next = () => { if (game !== g) return; g.i++; if (g.i >= g.n) return finish(); g.round = makeRound(g.mode, g.i, g); g.checked = null; playRound(); window.scrollTo(0, 0); };
     const nb = `<div class="center"><button class="btn gold" id="dzN">${g.i + 1 < g.n ? "Sonraki →" : "Bitir"}</button></div>`;
     const good = (ws) => { g.score++; ws.forEach((w) => g.used.add(w)); }, bad = (ws) => ws.forEach((w) => g.miss.add(w));
     if (g.mode === "touch") {
@@ -408,13 +416,13 @@ export function openAtelier(root, ctx) {
       if (g.checked == null) root.querySelectorAll("[data-pk]").forEach((b) => b.onclick = () => { g.checked = Number(b.dataset.pk); const ws = wordsOf(R.cs[R.k]); if (g.checked === R.k) { good(ws); toast("✅ Doğru!", "ok"); } else toast("❌ Olmadı, yeşil olana bak.", "bad"); playRound(); });
       else root.querySelector("#dzN").onclick = next;
     } else if (g.mode === "dress" || R.kind === "scene") {
-      const isScene = R.kind === "scene", done = !!g.checked, hide = R.ear && !done;
+      const isScene = R.kind === "scene", done = !!g.checked, hide = R.ear && !done && canSpeak() && !R.show;
       const res = done ? `<div class="card dz-res dz-rl">${g.checked.map(([lab, ok, mine]) => `<div class="${ok ? "ok" : "bad"}">${ok ? "✅" : "❌"} <b>${rich(esc(lab))}</b>${!ok && mine ? ` <span class="small muted">(seninki: ${esc(mine)})</span>` : ""}</div>`).join("")}</div>` : "";
-      const txt = isScene ? R.s.t : R.text, target = `${isScene ? `<div style="font-size:30px">${R.s.e}</div><p><b>${rich(esc(txt))}</b><br><span class="small muted">Karakterini bu duruma uygun giydir!</span></p>` : hide ? `<p style="font-size:34px;margin:0">🎧</p><p class="small muted">Yazı gizli. Dinle ve duyduğun özellikleri uygula. İstediğin kadar dinleyebilirsin.</p>` : `<p>${rich(esc(txt))}</p>`}<button class="btn ghost sm" id="dzSay">🔊 Dinle</button>`;
+      const txt = isScene ? R.s.t : R.text, target = `${isScene ? `<div style="font-size:30px">${R.s.e}</div><p><b>${rich(esc(txt))}</b><br><span class="small muted">Karakterini bu duruma uygun giydir!</span></p>` : hide ? `<p style="font-size:34px;margin:0">🎧</p><p class="small muted">Yazı gizli. Dinle ve duyduğun özellikleri uygula. İstediğin kadar dinleyebilirsin.</p><button class="btn ghost sm" id="dzShow">🔇 Duyamıyorum, yazıyı göster</button> ` : `<p>${rich(esc(txt))}</p>`}<button class="btn ghost sm" id="dzSay">🔊 Dinle</button>`;
       root.innerHTML = `<div class="dz">${head}${done
         ? `<div class="card dz-target">${target}</div><div class="dz-stage">${charSVG(R.mine, 130)}${isScene ? "" : `<div>${charSVG(R.t, 130)}<p class="small muted center">doğrusu</p></div>`}</div>${res}${nb}`
         : `<div class="dz-shop"><div class="dz-stage2">${stageHTML(R.mine, 150)}<div class="dz-desc dz-target">${target}</div></div><div id="dzW"></div></div><div class="center"><button class="btn gold" id="dzC">✔ Kontrol et</button></div>`}</div>`;
-      root.querySelector("#dzSay").onclick = () => say(txt); if (hide) say(txt);
+      root.querySelector("#dzSay").onclick = () => say(txt); if (hide) { if (!R.said) { R.said = 1; say(txt); } root.querySelector("#dzShow").onclick = () => { R.show = 1; playRound(); }; }
       if (done) root.querySelector("#dzN").onclick = next;
       else {
         wardrobe(root.querySelector("#dzW"), { get: () => R.mine, put: (v) => (R.mine = v), free: false });
@@ -439,7 +447,7 @@ export function openAtelier(root, ctx) {
     root.querySelector("#dzB").onclick = () => { game = null; home(); };
   }
   async function finish() {
-    const g = game; game = null; g.miss.forEach((w) => g.used.delete(w));
+    const g = game; if (!g) return; game = null; root.querySelectorAll("#dzN").forEach((b) => (b.disabled = true)); g.miss.forEach((w) => g.used.delete(w));
     const res = await ctx.onPlayed({ mode: g.mode, score: g.score, total: g.n, ms: Date.now() - g.t0, learned: [...g.used] });
     // kelime düzeyi: doğru +1 (günde en çok bir kez), yanlış 0 → Öğren'de öne gelir
     const day = Math.floor(Date.now() / 864e5), p = { ...P() }, D = { ...(p.dzW || {}) }; let up = 0;
