@@ -1,9 +1,9 @@
 // 🎨 Karakter Atölyesi — 3. Ünite (Physical appearance · Clothes · Routines)
 // Kağıt bebek: karakter kur, İngilizce tarif oku/dinle, sınıf podyumu.
-import { esc, toast, speak, canSpeak } from "./ui.js?v=90";
+import { esc, toast, speak, canSpeak } from "./ui.js?v=91";
 
-import { SKINS, COLORS, HAIR, EYES, dollHTML, repaint, thumb, boxOf, hairN, hasV2, FRAME, toArt, loadArt } from "./doll.js?v=90";
-import { PACKS, WORDS, W, PARTS, GLOSS, rich, ACTS, FREQ, week } from "./unit3.js?v=90";
+import { SKINS, COLORS, HAIR, EYES, dollHTML, repaint, thumb, boxOf, hairN, hasV2, transform, hold, SUITS, suitOf, FRAME, toArt, loadArt } from "./doll.js?v=91";
+import { PACKS, WORDS, W, PARTS, GLOSS, rich, ACTS, FREQ, week } from "./unit3.js?v=91";
 // ---------- Veri
 const BASIC = ["red", "blue", "green", "yellow", "black", "white", "pink", "purple", "orange", "brown", "grey"];
 export const OPT = {
@@ -35,7 +35,7 @@ export const NAMES = ["Ada", "Ela", "Zeynep", "Elif", "Defne", "Mira", "Nil", "D
 export const blank = (g = "f") => ({ g, skin: 1, ht: "medium height", bd: "slim", face: "oval", es: "big", hl: g === "f" ? "long" : "short", hs: "straight", hc: "dark", eye: "brown", gl: 0, fr: 0, br: 0, wear: { "t-shirt": "blue", jeans: "blue", trainers: "white" } });
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const itemsIn = (c) => Object.keys(c.wear || {}).filter((k) => IT[k]);
-const defOf = (en, va) => (va === 2 ? (en === "belt" ? "silver" : "pink") : DEF[en]);
+const defOf = (en, va) => (en === "costume" && va > 2 ? suitOf(va)[2] : va === 2 ? (en === "belt" ? "silver" : "pink") : DEF[en]);
 // birlikte takılamayanlar (üst üste biner ya da görünmez olur)
 const CLASHW = [["headscarf", "necklace"], ["headscarf", "bow"], ["headscarf", "earrings"], ["gloves", "ring"], ["super gloves", "ring"], ["super gloves", "watch"], ["bag", "umbrella"]];
 const EYEWEAR = ["sunglasses", "mask"];
@@ -62,6 +62,8 @@ const art = (w) => (/^[aeiou]/i.test(w) ? "an " : "a ");
 export const POWERS = [["flying", "fly", "☁️"], ["super speed", "run very fast", "💨"], ["super strength", "lift a car", "💥"], ["invisibility", "become invisible", "✨"], ["ice power", "make ice", "❄️"], ["fire power", "make fire", "🔥"], ["talking to animals", "talk to animals", "🐾"]];
 export const HNAMES = ["Star Girl", "Moon Girl", "Pink Flash", "Ice Queen", "Thunder Boy", "Iron Kid", "Blue Hawk", "Captain Speed", "Super Ada", "Super Can", "Night Star", "Fire Fox"];
 const EMS = { star: "⭐", bolt: "⚡", heart: "💗", moon: "🌙" };
+// kostüm modelinin adı: "a blue star costume" · rengi değişmeyenler: "a rainbow costume"
+const phraseOf = (c, k) => { const m = k === "costume" && suitOf(c.va?.costume); return m ? art(m[3] ? m[0] : c.wear[k]) + (m[3] ? "" : c.wear[k] + " ") + m[0] + " costume" : phrase(k, c.wear[k]); };
 const phrase = (en, col) => (IT[en].pl ? "" : art(col)) + `${col} ${en}`;
 function heroDescribe(c) {
   const m = c.g === "m", pw = POWERS.find((x) => x[0] === c.power) || POWERS[0];
@@ -83,7 +85,7 @@ export function describe(c, keys = null) {
   if (want("gl") && c.gl) S.push(`${P} wears glasses.`);
   const its = itemsIn(c).filter((k) => want("w:" + k));
   if (its.length) {
-    const ph = its.map((k) => phrase(k, c.wear[k]));
+    const ph = its.map((k) => phraseOf(c, k));
     S.push(`${P} is wearing ${ph.length > 1 ? ph.slice(0, -1).join(", ") + " and " + ph[ph.length - 1] : ph[0]}.`);
   }
   return S.join(" ");
@@ -124,14 +126,16 @@ export function openAtelier(root, ctx) {
   const say = (t) => { if (canSpeak()) speak(t, { rate: 0.85 }); };
 
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const TABS = [["look", "🙂 Görünüş"], ["hair", "💇 Saç"], ["clothes", "👕 Kıyafet"], ["acc", "💍 Aksesuar"], ["hero", "🦸 Süper"]];
+  const TABS = [["look", "🙂 Görünüş"], ["hair", "💇 Saç"], ["clothes", "👕 Kıyafet"], ["acc", "💍 Aksesuar"], ["suits", "🦸 Kostüm"], ["hero", "🎭 Pelerin, maske"]];
   const stageHTML = (c, size) => `<div class="dz-ch" id="dzCh">${charSVG(c, size)}<div class="dz-say" id="dzWord"></div></div>`;
   // Karakter + askılı gardırop. get/put: karakter durumu · changed: tarif vb. güncelle
   function wardrobe(host, { get, put, free, hero, changed = () => {} }) {
-    const tabs = hero ? [["power", "⚡ Güç"], ...TABS].sort((a, b) => (a[0] === "hero" ? -1 : b[0] === "hero" ? 1 : 0)) : TABS;
+    const tabs = hero ? [["power", "⚡ Güç"], ...TABS].sort((a, b) => ({ suits: 0, hero: 1, power: 2 }[a[0]] ?? 3) - ({ suits: 0, hero: 1, power: 2 }[b[0]] ?? 3)) : TABS;
     const word = (t) => { const w = root.querySelector("#dzWord"); if (!w) return; w.textContent = t; w.classList.remove("on"); void w.offsetWidth; w.classList.add("on"); };
     const show = (pop) => { const cv = root.querySelector("#dzCh .dz-cv"); if (!cv) return; cv.dataset.dz = encodeURIComponent(JSON.stringify(norm(get()))); repaint(cv); if (pop && !still) cv.animate([{ transform: "scale(1)" }, { transform: "scale(1.07,.94)" }, { transform: "scale(.96,1.05)" }, { transform: "scale(1)" }], { duration: 420, easing: "ease-out" }); changed(); };
-    const inTab = (i) => (edTab === "hero" ? i.hero || i.en === "belt" : !i.hero && (edTab === "clothes") === ["top", "outer", "full", "bottom", "feet", "socks"].includes(i.slot));
+    // her girişte askı başka yerden başlar: herkes ilk gördüğü modeli seçmesin
+    const SUIT_ORDER = SUITS.map((_, i) => [Math.random(), i + 3]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+    const inTab = (i) => (edTab === "suits" ? i.en === "costume" : edTab === "hero" ? (i.hero && i.en !== "costume") || i.en === "belt" : !i.hero && (edTab === "clothes") === ["top", "outer", "full", "bottom", "feet", "socks"].includes(i.slot));
     const row = (lab, key, opts, f = (x) => x) => `<div class="dz-row"><span>${lab}</span><div>${opts.map((o) => `<button class="dz-chip ${get()[key] === o ? "on" : ""}" data-set="${key}" data-v="${o}">${f(o)}</button>`).join("")}</div></div>`;
     function chips() {
       const c = get(); let h = "";
@@ -147,22 +151,22 @@ export function openAtelier(root, ctx) {
       body.querySelectorAll("[data-tog]").forEach((b) => b.onclick = () => { const k = b.dataset.tog; const n1 = { ...get(), [k]: get()[k] ? 0 : 1 }; if (k === "gl" && n1.gl) { n1.wear = { ...n1.wear }; EYEWEAR.forEach((x) => delete n1.wear[x]); } put(n1); const t = { gl: "glasses", fr: "freckles", br: "a beard" }[k]; say(t); if (get()[k]) word(t); show(true); chips(); });
     }
     function rack() {
-      const set = ITEMS.filter(inTab).flatMap((i) => (hasV2(i.en) && (edTab === "hero") ? (i.en === "belt" ? [[i, 2]] : [[i, 1], [i, 2]]) : [[i, 1]])); const isOn = (en, va) => !!get().wear?.[en] && (!hasV2(en) || (get().va?.[en] || 1) === Number(va)); const free2 = edTab === "hero";
+      const set = ITEMS.filter(inTab).flatMap((i) => (hasV2(i.en) && (edTab === "hero" || edTab === "suits") ? (i.en === "belt" ? [[i, 2]] : i.en === "costume" ? SUIT_ORDER.map((v) => [i, v]) : [[i, 1], [i, 2]]) : [[i, 1]])); const isOn = (en, va) => !!get().wear?.[en] && (!hasV2(en) || (get().va?.[en] || 1) === Number(va)); const free2 = edTab === "hero" || edTab === "suits";
       body.innerHTML = `<div class="dz-rack"><div class="dz-bar"></div><div class="dz-rail" id="dzRail">${set.map(([i, va]) => { const lk = free && !free2 && !unlocked(i), on = isOn(i.en, va) && get().wear[i.en]; return `<button class="dz-hg ${on ? "worn" : ""} ${lk ? "lk" : ""}" data-it="${i.en}" data-va="${va}" aria-label="${i.en}"><span class="dz-sw3"><svg class="dz-hook" viewBox="0 0 60 34" aria-hidden="true"><path d="M30 20V12c0-3 6-3 6-8a6 6 0 0 0-12 0" fill="none" stroke="#5b4636" stroke-width="3" stroke-linecap="round"/><path d="M30 19 54 31H6z" fill="none" stroke="#b98a5a" stroke-width="4" stroke-linejoin="round"/></svg><span class="dz-cl">${thumb(i.en, on || defOf(i.en, va), 88, va)}</span></span></button>`; }).join("")}</div>
         <div class="dz-tag"><div><b id="dzTn"></b><small id="dzTt"></small></div><button class="btn sm gold" id="dzTb"></button></div></div><div class="dz-cols" id="dzCols"></div>`;
       const rail = body.querySelector("#dzRail"), hs = [...rail.querySelectorAll(".dz-hg")]; let mid = null;
-      const cols = () => { const c = get(), k = selSlotItem && c.wear?.[selSlotItem] ? selSlotItem : null; body.querySelector("#dzCols").innerHTML = k ? `<span>colour: <b>${c.wear[k]}</b></span><div>${[...BASIC, ...(IT[k].hero ? ["gold", "silver"] : [])].map((n) => `<button class="dz-sw ${c.wear[k] === n ? "on" : ""}" aria-label="${n}" data-col="${n}" style="background:${COLORS[n]}"></button>`).join("")}</div>` : `<span class="muted small">👆 Askıyı kaydır, beğendiğine dokun: karakterin giysin! Sonra rengini seç.${free && hs.some((h) => h.classList.contains("lk")) ? " 🔒 Kilitliler, kelimesini 📚 Öğren'de doğru bilince açılır." : ""}</span>`;
-        body.querySelectorAll("[data-col]").forEach((b) => b.onclick = () => { put(setWear(get(), k, b.dataset.col)); const t = phrase(k, b.dataset.col); say(t); word(t); const h = hs.find((x) => x.dataset.it === k && isOn(k, x.dataset.va))?.querySelector(".dz-th"); if (h) { h.dataset.c = b.dataset.col; repaint(h); } show(true); cols(); }); };
-      const tag = () => { const it = mid && IT[mid.dataset.it]; if (!it) return; const on = isOn(it.en, mid.dataset.va), lk = mid.classList.contains("lk"); body.querySelector("#dzTn").textContent = it.en; body.querySelector("#dzTt").textContent = it.tr; const b = body.querySelector("#dzTb"); b.textContent = lk ? "🔒 Kilitli" : on ? "Çıkar" : "Giydir"; b.onclick = () => tap(mid); };
+      const cols = () => { const c = get(), k = selSlotItem && c.wear?.[selSlotItem] ? selSlotItem : null; body.querySelector("#dzCols").innerHTML = k ? k === "costume" && suitOf(c.va?.costume)?.[3] ? `<span class="muted small">🎨 Bu modelin renkleri hazır. Rengini değiştirebildiğin modeller de var!</span>` : `<span>colour: <b>${c.wear[k]}</b></span><div>${[...BASIC, ...(IT[k].hero ? ["gold", "silver"] : [])].map((n) => `<button class="dz-sw ${c.wear[k] === n ? "on" : ""}" aria-label="${n}" data-col="${n}" style="background:${COLORS[n]}"></button>`).join("")}</div>` : `<span class="muted small">👆 Askıyı kaydır, beğendiğine dokun: karakterin giysin! Sonra rengini seç.${free && hs.some((h) => h.classList.contains("lk")) ? " 🔒 Kilitliler, kelimesini 📚 Öğren'de doğru bilince açılır." : ""}</span>`;
+        body.querySelectorAll("[data-col]").forEach((b) => b.onclick = () => { put(setWear(get(), k, b.dataset.col)); const t = phraseOf(get(), k); say(t); word(t); const h = hs.find((x) => x.dataset.it === k && isOn(k, x.dataset.va))?.querySelector(".dz-th"); if (h) { h.dataset.c = b.dataset.col; repaint(h); } show(true); cols(); }); };
+      const tag = () => { const it = mid && IT[mid.dataset.it]; if (!it) return; const on = isOn(it.en, mid.dataset.va), lk = mid.classList.contains("lk"); const sm = it.en === "costume" && suitOf(Number(mid.dataset.va)); body.querySelector("#dzTn").textContent = sm ? `${sm[0]} costume` : it.en; body.querySelector("#dzTt").textContent = sm ? `${sm[1]} kostümü` : it.tr; const b = body.querySelector("#dzTb"); b.textContent = lk ? "🔒 Kilitli" : on ? "Çıkar" : "Giydir"; b.onclick = () => tap(mid); };
       const sync = () => { hs.forEach((h) => h.classList.toggle("worn", isOn(h.dataset.it, h.dataset.va))); tag(); cols(); };
       function tap(h) {
         const it = IT[h.dataset.it], st = S.get(h), va = Number(h.dataset.va);
         if (Math.abs(rail.scrollLeft + rail.clientWidth / 2 - (h.offsetLeft + h.offsetWidth / 2)) > 24) rail.scrollTo({ left: h.offsetLeft + h.offsetWidth / 2 - rail.clientWidth / 2, behavior: still ? "auto" : "smooth" });
         if (h.classList.contains("lk")) { st.v += 9; kick(); return toast(`🔒 "${it.en}" (${it.tr}) kelimesini önce öğren: 📚 Öğren bölümünde doğru bilince açılır!`); }
         if (isOn(it.en, va)) { put(setWear(get(), it.en)); selSlotItem = null; st.v += 8; kick(); show(true); return sync(); }
-        const cv = h.querySelector(".dz-th"), ch = root.querySelector("#dzCh .dz-cv"), col = cv.dataset.c, a = cv.getBoundingClientRect(), t = phrase(it.en, col);
-        put(setWear(get(), it.en, col, va)); selSlotItem = it.en; say(t); sync(); st.v += 6; kick();
-        const land = () => { word(t); show(true); const h2 = hiddenBy(get().wear || {}, it.en); if (h2) toast(`👀 ${it.en}, ${h2} altında kaldı. Görmek için onu çıkar.`); };
+        const cv = h.querySelector(".dz-th"), ch = root.querySelector("#dzCh .dz-cv"), col = cv.dataset.c, a = cv.getBoundingClientRect(), n1 = setWear(get(), it.en, col, va), t = phraseOf(n1, it.en);
+        put(n1); selSlotItem = it.en; say(t); sync(); st.v += 6; kick();
+        const land = () => { word(t); if (it.en === "costume" && !still) { transform(root.querySelector("#dzCh .dz-cv")); show(false); } else show(true); const h2 = hiddenBy(get().wear || {}, it.en); if (h2) toast(`👀 ${it.en}, ${h2} altında kaldı. Görmek için onu çıkar.`); };
         if (still || !ch || !a.width) return land();
         const r = ch.getBoundingClientRect(), q = r.height / FRAME.vh, c = get(), sy = c.ht === "tall" ? 1 : c.ht === "short" ? 0.82 : 0.91, b = boxOf(it.en, va);
         const w = b.w * q * sy, x = r.left + r.width / 2 + (b.x - FRAME.cx) * q * sy, y = r.bottom - FRAME.pad * q + (b.y - FRAME.fy) * q * sy;
@@ -175,10 +179,10 @@ export function openAtelier(root, ctx) {
       const S = new Map(hs.map((h) => [h, { a: 0, v: 0, t: 0 }])); let last = rail.scrollLeft, run = 0;
       const step = () => {
         if (!rail.isConnected) return (run = 0);
-        const sl = rail.scrollLeft, vel = Math.max(-40, Math.min(40, sl - last)), cx = sl + rail.clientWidth / 2; last = sl; let busy = Math.abs(vel) > 0.1, best = 1e9;
+        const sl = rail.scrollLeft, vel = Math.max(-40, Math.min(40, sl - last)), cx = sl + rail.clientWidth / 2; last = sl; if (Math.abs(vel) > 0.5) hold(); let busy = Math.abs(vel) > 0.1, best = 1e9;
         hs.forEach((h) => {
           const s = S.get(h), d = h.offsetLeft + h.offsetWidth / 2 - cx; if (Math.abs(d) < best) { best = Math.abs(d); if (mid !== h) s.n = 1; } 
-          if (Math.abs(d) > rail.clientWidth) return;
+          if (Math.abs(d) > rail.clientWidth / 2 + 90) { if (!h._off) { h._off = 1; h.firstChild.style.visibility = "hidden"; } return; } if (h._off) { h._off = 0; h.firstChild.style.visibility = ""; }
           const e = Math.max(-1, Math.min(1, d / 78)), goal = Math.sign(e) * Math.pow(Math.abs(e), 1.4) * 58; s.t += (goal - s.t) * 0.18;
           s.v += -s.a * 0.045 - s.v * 0.045 + vel * 0.045; s.a = Math.max(-24, Math.min(24, s.a + s.v));
           if (Math.abs(s.v) > 0.02 || Math.abs(s.a) > 0.05 || Math.abs(goal - s.t) > 0.2) busy = true;
@@ -230,12 +234,13 @@ export function openAtelier(root, ctx) {
   const studio = () => atelier(false), heroStudio = () => atelier(true);
   function atelier(hero) {
     const get = () => (hero ? hc : cur), put = (v) => (hero ? (hc = v) : (cur = v)), chars = P().chars || [];
-    edTab = hero ? "hero" : "clothes"; selSlotItem = null; const own = chars.findIndex((x) => !!x.hero === hero); slotIdx = own >= 0 ? own : Math.min(chars.length, 2);
+    edTab = hero ? "suits" : "clothes"; selSlotItem = null; const own = chars.findIndex((x) => !!x.hero === hero); slotIdx = own >= 0 ? own : Math.min(chars.length, 2);
     const strip = (hero ? "BE A SUPERHERO / CHOOSE YOUR POWER ★ " : "LOOK / LISTEN / DRESS UP ● MY STYLE ● ").repeat(6);
+    const descBox = `<div class="dz-desc"><p id="dzTxt"></p><button class="btn sm" id="dzSay">🔊 Dinle</button></div>`;
     root.innerHTML = `<div class="dz"><div class="row between"><button class="btn ghost sm" id="dzB">← Geri</button><b>${hero ? "🦸 Süper Kahraman" : "✏️ Atölye"}</b><button class="btn ghost sm" id="dzR">↺ Sıfırla</button></div>
       <div class="dz-shop ${hero ? "sup" : ""}"><div class="dz-strip" aria-hidden="true"><span>${strip}</span><span>${strip}</span></div>
-        <div class="dz-stage2">${stageHTML(get(), 176)}<div class="dz-desc"><p id="dzTxt"></p><button class="btn sm" id="dzSay">🔊 Dinle</button></div></div>
-        <div id="dzW"></div></div>
+        <div class="dz-stage2">${stageHTML(get(), hero ? 224 : 176)}${hero ? "" : descBox}</div>
+        <div id="dzW"></div>${hero ? `<div class="dz-stage2 dz-under">${descBox}</div>` : ""}</div>
       <div class="card"><b>💾 Kaydet</b> <span class="small muted">(sınıf podyumunda görünür)</span>
         <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${hero ? "" : `<select id="dzRole" aria-label="Meslek">${ROLES.map((x) => `<option ${cur.role === x ? "selected" : ""}>${x}</option>`).join("")}</select>`}<select id="dzName" aria-label="İsim">${(hero ? HNAMES : NAMES).map((x) => `<option ${get().name === x ? "selected" : ""}>${x}</option>`).join("")}</select>
         <select id="dzSlot" aria-label="Kayıt yeri">${[0, 1, 2].map((i) => `<option value="${i}" ${slotIdx === i ? "selected" : ""}>${i + 1}. karakter${chars[i] ? ` (${esc(chars[i].role || "")} ${esc(chars[i].name || "")})` : " (boş)"}</option>`).join("")}</select>
