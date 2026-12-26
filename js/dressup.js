@@ -1,9 +1,9 @@
 // 🎨 Karakter Atölyesi — 3. Ünite (Physical appearance · Clothes · Routines)
 // Kağıt bebek: karakter kur, İngilizce tarif oku/dinle, sınıf podyumu.
-import { esc, toast, speak, canSpeak } from "./ui.js?v=91";
+import { esc, toast, speak, canSpeak } from "./ui.js?v=92";
 
-import { SKINS, COLORS, HAIR, EYES, dollHTML, repaint, thumb, boxOf, hairN, hasV2, transform, hold, SUITS, suitOf, FRAME, toArt, loadArt } from "./doll.js?v=91";
-import { PACKS, WORDS, W, PARTS, GLOSS, rich, ACTS, FREQ, week } from "./unit3.js?v=91";
+import { SKINS, COLORS, HAIR, EYES, dollHTML, repaint, thumb, boxOf, hairN, hasV2, transform, hold, SUITS, suitOf, FRAME, toArt, loadArt } from "./doll.js?v=92";
+import { PACKS, WORDS, W, PARTS, GLOSS, rich, ACTS, FREQ, week } from "./unit3.js?v=92";
 // ---------- Veri
 const BASIC = ["red", "blue", "green", "yellow", "black", "white", "pink", "purple", "orange", "brown", "grey"];
 export const OPT = {
@@ -41,6 +41,15 @@ const CLASHW = [["headscarf", "necklace"], ["headscarf", "bow"], ["headscarf", "
 const EYEWEAR = ["sunglasses", "mask"];
 // giyilen parça başka bir şeyin altında mı kalıyor
 const hiddenBy = (w, en) => (["t-shirt", "shirt", "blouse", "jumper", "shorts", "skirt"].includes(en) ? ["coat", "raincoat"].find((k) => w[k]) : en === "socks" ? ["boots", "super boots", "costume"].find((k) => w[k]) || ((w.jeans || w.trousers || w.uniform || w.pyjamas) && (w.shoes || w.trainers) ? "trousers" : undefined) : undefined);
+// kostümün başlığı ya da kanadı başka bir parça yüzünden görünmüyorsa çocuğa söyle
+function suitNote(c, en) {
+  const w = c.wear || {}, S = w.costume && suitOf(c.va?.costume); if (!S) return "";
+  const hd = ["hat", "cap", "headscarf", "crown", "bow"].find((k) => w[k]), bk = ["cape", "backpack"].find((k) => w[k]), what = { cape: "pelerini", wing: "kanatları", tail: "kuyruğu", pack: "sırt çantası" }[S[5]];
+  if (hd && (en === "costume" || en === hd)) return `👀 ${hd} takılı, bu yüzden ${S[0]} costume başlığı görünmüyor. ${hd} çıkarsan geri gelir.`;
+  if (bk && what && (en === "costume" || en === bk)) return `👀 ${bk} takılı, bu yüzden ${S[0]} costume ${what} görünmüyor. ${bk} çıkarsan geri gelir.`;
+  if (w.earrings && !hd && S[4] === "hood" && (en === "costume" || en === "earrings")) return "👀 earrings, kostümün kapüşonu altında kaldı.";
+  return "";
+}
 function setWear(c, en, col, va) {
   const it = IT[en]; const w = { ...(c.wear || {}) };
   if (w[en] && !col) { delete w[en]; return { ...c, wear: w }; }
@@ -166,7 +175,8 @@ export function openAtelier(root, ctx) {
         if (isOn(it.en, va)) { put(setWear(get(), it.en)); selSlotItem = null; st.v += 8; kick(); show(true); return sync(); }
         const cv = h.querySelector(".dz-th"), ch = root.querySelector("#dzCh .dz-cv"), col = cv.dataset.c, a = cv.getBoundingClientRect(), n1 = setWear(get(), it.en, col, va), t = phraseOf(n1, it.en);
         put(n1); selSlotItem = it.en; say(t); sync(); st.v += 6; kick();
-        const land = () => { word(t); if (it.en === "costume" && !still) { transform(root.querySelector("#dzCh .dz-cv")); show(false); } else show(true); const h2 = hiddenBy(get().wear || {}, it.en); if (h2) toast(`👀 ${it.en}, ${h2} altında kaldı. Görmek için onu çıkar.`); };
+        const land = () => { word(t); if (it.en === "costume" && !still) { transform(root.querySelector("#dzCh .dz-cv")); show(false); } else show(true); const h2 = hiddenBy(get().wear || {}, it.en); if (h2) return toast(`👀 ${it.en}, ${h2} altında kaldı. Görmek için onu çıkar.`);
+          const n = suitNote(get(), it.en); if (n) toast(n); };
         if (still || !ch || !a.width) return land();
         const r = ch.getBoundingClientRect(), q = r.height / FRAME.vh, c = get(), sy = c.ht === "tall" ? 1 : c.ht === "short" ? 0.82 : 0.91, b = boxOf(it.en, va);
         const w = b.w * q * sy, x = r.left + r.width / 2 + (b.x - FRAME.cx) * q * sy, y = r.bottom - FRAME.pad * q + (b.y - FRAME.fy) * q * sy;
