@@ -982,3 +982,8 @@ html, body { overscroll-behavior-y: none; }
 #toast{pointer-events:none}
 body:has(.dz) #toast{top:76px;bottom:auto}
 body:has(.dz) #toast:not(.show){transform:translate(-50%,-220px)}
+/* öğretmen: atölye takibi */
+.dzt-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}.dzt-k .card{margin:0}.dzt-k b{display:block;font-size:28px;line-height:1.1}.dzt-k span{font-size:13px;color:#6e6e73}
+.dzt tr[data-dz]{cursor:pointer}.dzt tr[data-dz]:hover{background:#f2f6ff}.dzt-c{display:flex;gap:2px;align-items:flex-end}
+.dzt-d{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;text-align:center}.dzt-d>div{background:#f2f2f7;border-radius:16px;padding:10px}.dzt-d .dz-cv{margin:0 auto}.dzt-d p{text-align:left}
+.dz-miss button:disabled{color:inherit;opacity:1;cursor:default}

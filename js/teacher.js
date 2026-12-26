@@ -1,19 +1,20 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=89";
-import { SITE } from "./config.js?v=89";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=89";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=89";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=89";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=89";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=89";
-import { SEED_WORDSETS } from "./seed.js?v=89";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=89";
-import { computeBadges, computeStats } from "./badges.js?v=89";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=89";
-import { petSVG } from "./petart.js?v=89";
-import { mergeSeriesDupes } from "./dupes.js?v=89";
-import { akMapHtml, stepLabel, sideIcon } from "./akmap.js?v=89";
-import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=89";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=89";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=90";
+import { SITE } from "./config.js?v=90";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=90";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=90";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=90";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=90";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=90";
+import { SEED_WORDSETS } from "./seed.js?v=90";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=90";
+import { computeBadges, computeStats } from "./badges.js?v=90";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=90";
+import { petSVG } from "./petart.js?v=90";
+import { mergeSeriesDupes } from "./dupes.js?v=90";
+import { dzView } from "./dzteacher.js?v=90";
+import { akMapHtml, stepLabel, sideIcon } from "./akmap.js?v=90";
+import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=90";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=90";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -90,7 +91,7 @@ function login(notTeacher) {
 }
 
 // ---------------------------------------------------------------- İskelet
-const NAV = [["home", "🏠", "Genel bakış"], ["last", "🎯", "Son ödev"], ["trk", "📋", "Ödev takibi"], ["dn", "🏁", "Deneme Akademisi"], ["cls", "📱", "Sınıf modu"], ["wd", "🃏", "Kelimeler"], ["hw", "📝", "Ödevler"], ["res", "📊", "Sonuçlar"], ["fb", "💬", "Geri bildirim"], ["gb", "📒", "Not defteri"], ["kr", "📄", "Karneler"], ["bd", "🏅", "Rozetler"], ["zoo", "🏞️", "Sınıf bahçesi"], ["st", "👥", "Öğrenciler"], ["set", "⚙️", "Ayarlar"]];
+const NAV = [["home", "🏠", "Genel bakış"], ["last", "🎯", "Son ödev"], ["trk", "📋", "Ödev takibi"], ["dn", "🏁", "Deneme Akademisi"], ["cls", "📱", "Sınıf modu"], ["wd", "🃏", "Kelimeler"], ["dz", "🎨", "Karakter Atölyesi"], ["hw", "📝", "Ödevler"], ["res", "📊", "Sonuçlar"], ["fb", "💬", "Geri bildirim"], ["gb", "📒", "Not defteri"], ["kr", "📄", "Karneler"], ["bd", "🏅", "Rozetler"], ["zoo", "🏞️", "Sınıf bahçesi"], ["st", "👥", "Öğrenciler"], ["set", "⚙️", "Ayarlar"]];
 function shell() {
   app.innerHTML = `<div class="tlayout"><nav class="side">
       <div class="gsel"><select id="gs">${(me.admin ? [5, 6, 7, 8] : myGrades()).map((g) => `<option value="${g}" ${g === grade ? "selected" : ""}>${g}. sınıflar${settings.activeGrades.includes(g) ? "" : g === 6 ? " (özel ders)" : " (kapalı)"}</option>`).join("")}</select></div>
@@ -114,7 +115,7 @@ setInterval(checkFresh, 10 * 60000); checkFresh();
 function draw() {
   $$(".side [data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === view));
   const m = $("#main");
-  try { ({ trk: vTrack, dn: vDeneme, zoo: vZoo, bd: vBadges, home: vHome, last: vLast, cls: vClass, wd: vWords, kr: vReports, hw: vHw, res: vRes, fb: vFb, gb: vGb, st: vSt, set: vSet })[view](m); }
+  try { ({ trk: vTrack, dn: vDeneme, zoo: vZoo, bd: vBadges, home: vHome, last: vLast, cls: vClass, wd: vWords, dz: vDz, kr: vReports, hw: vHw, res: vRes, fb: vFb, gb: vGb, st: vSt, set: vSet })[view](m); }
   catch (e) { console.error(e); m.innerHTML = `<div class="card"><h3>⚠️ Bu sayfa açılırken hata oldu</h3><p class="small">Bu ekranın görüntüsünü Claude'a gönderin:</p><pre style="white-space:pre-wrap;font-size:12px">${esc(view + " · " + (e?.message || e) + "\n" + (e?.stack || "").split("\n").slice(0, 4).join("\n"))}</pre></div>`; }
   window.scrollTo(0, 0);
 }
@@ -1191,6 +1192,9 @@ function bindWordInsights(m) {
     await api.saveAssignment({ grade, unit: Math.max(1, ...wordsets.map((w) => w.unit || 1)), week: 0, attempts: 3, dueDate: "", sections: secFilter ? [secFilter] : defaultSecs(), title, description: "Sınıfın en çok zorlandığı kelimelerden otomatik hazırlandı. Her kelime iki kez geliyor: önce tanı, sonra yaz!", items, published: false });
     await reload(); toast("Taslak ödev oluşturuldu. Ödevler sayfasından kontrol edip yayınlayın.", "ok");
   };
+}
+function vDz(m) {
+  dzView(m, { studs: visStudents(), practices, secSelect, bindSec, grade, avatar: (st) => avatarHtml(profiles[st.uid] || defaultAvatar(st.uid), 34), redraw: () => vDz(m) });
 }
 function vWords(m) {
   m.innerHTML = `<div class="row between"><h2>🃏 ${grade}. sınıf kelime setleri</h2><div class="row">${SEED_WORDSETS.some((w) => w.grade === grade && !wordsets.some((x) => x.title === w.title)) ? `<button class="btn gold sm" id="wseed">⭐ Hazır setleri yükle</button>` : ""}<button class="btn gold" id="wnew">+ Yeni set</button></div></div>
