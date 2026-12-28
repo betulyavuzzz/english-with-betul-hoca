@@ -1,5 +1,6 @@
 // Etkinlik oynatıcı ve puanlama
-import { esc, shuffle, speak } from "./ui.js?v=92";
+import { esc, shuffle, speak } from "./ui.js?v=93";
+import { hintWords } from "./hint.js?v=93";
 
 export const itemPoints = (it) => (it.type === "write" ? Number(it.points || 3) : Number(it.points || 1));
 
@@ -39,19 +40,22 @@ export function autoWritePoints(a, answers, keep = {}) {
   return wp;
 }
 
-export function computeResult(a, answers, writingPoints = null) {
+// 💡 her ipucu, doğru yapılan sorunun puanından bu kadarını düşürür (soru yine doğru sayılır)
+export const HINT_CUT = 0.2, HINT_MAX = 2;
+export function computeResult(a, answers, writingPoints = null, hints = null) {
+  const cut = Object.fromEntries((hints || []).map((h) => [h.i, Math.min(HINT_MAX, h.n) * HINT_CUT])); let lost = 0;
   let auto = 0, autoTotal = 0, writeTotal = 0;
   const correct = a.items.map((it, i) => {
     if (it.type === "note") return null;
     if (it.type === "write") { writeTotal += itemPoints(it); return null; }
     const s = scoreItem(it, answers[i]) * itemPoints(it);
-    auto += s; autoTotal += itemPoints(it); return Math.round((s / itemPoints(it)) * 100) / 100;
+    const c = s * (cut[i] || 0); lost += c; auto += s - c; autoTotal += itemPoints(it); return Math.round((s / itemPoints(it)) * 100) / 100;
   });
   const wp = writingPoints ? Object.values(writingPoints).reduce((x, y) => x + Number(y || 0), 0) : 0;
   const writingGraded = writeTotal === 0 || (writingPoints && a.items.every((it, i) => it.type !== "write" || writingPoints[i] != null));
   const total = autoTotal + writeTotal;
   const percent = writingGraded ? Math.round(((auto + wp) / (total || 1)) * 100) : Math.round((auto / (autoTotal || 1)) * 100);
-  return { correct, auto: Math.round(auto * 100) / 100, autoTotal, writeTotal, percent, writingGraded };
+  return { correct, hintLost: Math.round((lost / (total || 1)) * 100), auto: Math.round(auto * 100) / 100, autoTotal, writeTotal, percent, writingGraded };
 }
 
 // Soru metni (öğretmen incelemesi ve önizleme için)
@@ -127,18 +131,21 @@ export function pendingRuns(prefix) {
   try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k?.startsWith(RUN + prefix)) { const s = loadRun(k.slice(RUN.length)); if (s && s.idx > 0) out.push({ key: k.slice(RUN.length), ...s }); } } } catch {}
   return out;
 }
+export const fmtAway = (s) => (s < 60 ? `${s} sn` : s < 3600 ? `${Math.floor(s / 60)} dk${s % 60 ? ` ${s % 60} sn` : ""}` : `${Math.floor(s / 3600)} sa ${Math.floor((s % 3600) / 60)} dk`);
 const guard = (e) => { e.preventDefault(); e.returnValue = ""; };
 
-export function play(root, a, { onFinish: finishCb, onExit: exitCb, practice = false, saveKey = null, extra = null }) {
+export function play(root, a, { onFinish: finishCb, onExit: exitCb, practice = false, saveKey = null, extra = null, watch = false, swap = null, hintSets = null }) {
   const answers = new Array(a.items.length).fill(null);
-  let idx = 0;
-  let checked = false;
+  let ord = a.items.map((_, i) => i), pos = 0, idx = 0;   // ord: soruların sırası (sekmeden çıkınca soru sona alınabilir)
+  let checked = false, running = false;
+  // 👀 sayfadan çıkma kaydı ve 💡 ipuçları (yalnız öğretmen ve öğrencinin kendisi görür)
+  let fx = { n: 0, sec: 0, q: {}, late: {}, out: 0 }, hints = {};
   const exam = a.mode === "exam", dn = !!a.series;   // dn: Deneme Akademisi (cevap gösterilmez)
   let deadline = a.timeLimit ? Date.now() + a.timeLimit * 1000 : 0, T = null, ended = false;
-  const save = () => { if (!saveKey || ended) return; try { localStorage.setItem(RUN + saveKey, JSON.stringify({ at: Date.now(), idx, answers, n: a.items.length, deadline, extra, title: a.title, aid: a.id })); } catch {} };
+  const save = () => { if (!saveKey || ended) return; try { localStorage.setItem(RUN + saveKey, JSON.stringify({ at: Date.now(), idx: pos, ord, fx, hints, answers, n: a.items.length, deadline, extra, title: a.title, aid: a.id })); } catch {} };
   addEventListener("beforeunload", guard);
-  const stop = () => { ended = true; clearInterval(T); removeEventListener("beforeunload", guard); if (saveKey) clearRun(saveKey); };
-  const onFinish = (ans) => { if (ended) return; stop(); finishCb(ans); };
+  const stop = () => { ended = true; unwatch(); clearInterval(T); removeEventListener("beforeunload", guard); if (saveKey) clearRun(saveKey); };
+  const onFinish = (ans) => { if (ended) return; stop(); finishCb(ans, meta()); };
   const onExit = () => { stop(); exitCb?.(); };
   const fmtT = (ms) => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
   if (deadline) T = setInterval(() => {
@@ -146,40 +153,93 @@ export function play(root, a, { onFinish: finishCb, onExit: exitCb, practice = f
     if (el) { el.textContent = "⏱ " + fmtT(left); el.classList.toggle("warn", left < 60000); }
     if (left <= 0) { alert("⏰ Süre bitti! Cevapların kaydediliyor."); onFinish(answers); }
   }, 500);
+  const meta = () => ({ focus: watch ? { n: fx.n, sec: Math.round(fx.sec), q: Object.entries(fx.q).map(([i, n]) => ({ i: Number(i), n })) } : null, hints: Object.entries(hints).map(([i, h]) => ({ i: Number(i), n: h.w.length + h.x.length, w: h.w })) });
+
+  // ---- 👀 Sayfadan çıkma: başka sekme/uygulama (telefon ve bilgisayar), yan pencere (bilgisayar)
+  let hid = 0, blurAt = 0;
+  const live = () => running && !ended && !checked && a.items[idx] && a.items[idx].type !== "note";
+  const onVis = () => {
+    if (document.visibilityState === "hidden") { blurAt = 0; hid = live() ? Date.now() : 0; if (hid) { fx.out = hid; save(); } return; }
+    const s = hid ? (Date.now() - hid) / 1000 : 0; hid = 0; blurAt = 0; if (fx.out) { fx.out = 0; save(); } if (s >= 2) back(s);
+  };
+  const fine = typeof matchMedia !== "undefined" && matchMedia("(pointer:fine)").matches;
+  const onBlur = () => { blurAt = fine && live() && document.visibilityState !== "hidden" ? Date.now() : 0; };
+  const onFocus = () => { const s = blurAt ? (Date.now() - blurAt) / 1000 : 0; blurAt = 0; if (s >= 4) back(s); };
+  const noCopy = (e) => { if (!e.target.closest?.("input,textarea")) e.preventDefault(); };
+  const EV = ["copy", "cut", "contextmenu", "dragstart", "selectstart"];
+  function unwatch() { document.removeEventListener("visibilitychange", onVis); removeEventListener("blur", onBlur); removeEventListener("focus", onFocus); EV.forEach((e) => root.removeEventListener(e, noCopy)); document.querySelector(".away")?.remove(); }
+  if (watch) { document.addEventListener("visibilitychange", onVis); addEventListener("blur", onBlur); addEventListener("focus", onFocus); EV.forEach((e) => root.addEventListener(e, noCopy)); }
+  // soruyu değiştir: havuzda benzeri varsa yenisi, yoksa bu soru sona, o da olmazsa baştan (şıklar karışır)
+  function renew() {
+    if (a.items[idx].type === "write") return "";           // yazılan metin silinmesin
+    answers[idx] = null; const nw = swap?.(idx);
+    if (nw) { a.items[idx] = nw; delete hints[idx]; return "Bu yüzden soru <b>benzeriyle değişti</b>."; }
+    if (!fx.late[idx] && pos < ord.length - 1) { fx.late[idx] = 1; ord.push(ord.splice(pos, 1)[0]); idx = ord[pos]; return "Bu yüzden o soru <b>sona alındı</b>, şimdi başka bir soru geliyor."; }
+    return "Bu yüzden soruya <b>baştan</b> başlıyorsun, şıkların yeri de değişti.";
+  }
+  function back(s) {
+    if (!live()) return;
+    fx.n++; fx.sec += Math.min(s, 3600); const k = swap?.id ? swap.id(idx) : idx; fx.q[k] = (fx.q[k] || 0) + 1;
+    const how = renew(); if (how) render(); else save();
+    document.querySelector(".away")?.remove(); const canHint = !!root.querySelector("[data-hint]");
+    document.body.insertAdjacentHTML("beforeend", `<div class="away" role="alertdialog" aria-modal="true"><div class="away-c"><div class="away-e">👀</div><h3>Sayfadan ayrıldın</h3><p><b>${fmtAway(Math.max(1, Math.round(s)))}</b> başka yerdeydin. <b>Öğretmenin bunu görüyor.</b></p>${how ? `<p>${how}</p>` : ""}${canHint ? `<p class="small">Takıldıysan çeviriye gitme: <b>💡 İpucu</b> düğmesine dokun.</p>` : ""}<button class="btn gold lg">Tamam, devam →</button></div></div>`);
+    const w = document.querySelector(".away"), b = w.querySelector("button"); b.onclick = () => w.remove(); b.focus();
+  }
+
+  // ---- 💡 İpucu
+  const hintable = (it) => hintSets && !exam && !["note", "write"].includes(it.type);
+  const hintX = (it) => (["mcq", "listen", "fill"].includes(it.type) && it.options.length > 2 ? it.options.map((_, i) => i).filter((i) => i !== it.answer) : []);
+  function drawHint(open) {
+    const it = a.items[idx], card = root.querySelector(".qcard"); root.querySelector(".hintbar")?.remove(); if (!hintable(it)) return;
+    const words = hintWords(it, hintSets), xs = hintX(it); if (!words.length && !xs.length) return;
+    const h = hints[idx] || { w: [], x: [] }, used = h.w.length + h.x.length, left = HINT_MAX - used, D = Object.fromEntries(words);
+    card.insertAdjacentHTML("beforeend", `<div class="hintbar">${open ? "" : `<button type="button" class="btn ghost sm" data-hint>💡 İpucu${used ? ` (${used}/${HINT_MAX})` : ""}</button>`}
+      ${h.w.length ? `<div class="hint-got">${h.w.map((w) => `<span><b>${esc(w)}</b> = ${esc(D[w] || "")}</span>`).join("")}</div>` : ""}
+      ${open ? `<div class="hint-box"><b>💡 Neye takıldın?</b><p class="small">${left > 0 ? `Her ipucu bu sorunun puanından <b>%${HINT_CUT * 100}</b> düşürür. ${left} hakkın var.` : "Bu soruda ipucu hakkın bitti."}</p>
+        ${left > 0 ? `<div class="hint-w">${words.filter(([w]) => !h.w.includes(w)).map(([w]) => `<button type="button" data-hw="${esc(w)}">${esc(w)}</button>`).join("")}${xs.length && !h.x.length ? `<button type="button" class="hx" data-hx>❌ Yanlış bir şıkkı sil</button>` : ""}</div>` : ""}
+        <button type="button" class="btn ghost sm" data-hc>Kapat</button></div>` : ""}</div>`);
+    h.x.forEach((v) => { const b = card.querySelector(`.opt[data-v="${v}"]`); if (b) { b.disabled = true; b.classList.add("gone"); if (answers[idx] === v) { answers[idx] = null; b.classList.remove("sel"); enable(false); } } });
+    const add = (k, v) => { if (checked) return; const o = (hints[idx] = hints[idx] || { w: [], x: [] }); if (o.w.length + o.x.length >= HINT_MAX) return; o[k].push(v); save(); drawHint(false); };
+    const q = (s) => card.querySelector(s);
+    if (q("[data-hint]")) q("[data-hint]").onclick = () => { if (!checked) drawHint(true); };
+    if (q("[data-hc]")) q("[data-hc]").onclick = () => drawHint(false);
+    card.querySelectorAll("[data-hw]").forEach((b) => b.onclick = () => add("w", b.dataset.hw));
+    if (q("[data-hx]")) q("[data-hx]").onclick = () => { const sel = xs.filter((i) => i !== answers[idx]); add("x", (sel.length ? sel : xs)[Math.floor(Math.random() * (sel.length || xs.length))]); };
+  }
   const L = (k) => dn ? `<b class="optl">${"ABCD"[k]})</b> ` : "";
 
   function frame(inner, canCheck) {
-    const pct = Math.round((idx / a.items.length) * 100);
+    const pct = Math.round((pos / a.items.length) * 100);
     root.innerHTML = `
-      <div class="player">
+      <div class="player${watch ? " guarded notranslate" : ""}"${watch ? ' translate="no"' : ""}>
         <div class="player-top">
           <button class="btn ghost sm" data-exit>✕ Çık</button>
           <div class="pbar"><span style="width:${pct}%"></span></div>
-          <div class="pcount">${idx + 1}/${a.items.length}</div>${deadline ? `<div class="ptimer">⏱ ${fmtT(deadline - Date.now())}</div>` : ""}
+          <div class="pcount">${pos + 1}/${a.items.length}</div>${deadline ? `<div class="ptimer">⏱ ${fmtT(deadline - Date.now())}</div>` : ""}
         </div>
         <div class="qcard">${inner}</div>
         <div class="player-foot">
           <div class="fb" aria-live="polite"></div>
           <button class="btn gold lg" data-next ${canCheck || exam ? "" : "disabled"}>${exam ? "Boş bırak →" : "Kontrol et"}</button>
-        </div>
+        </div>${watch ? `<p class="watch">👀 Soru açıkken başka sekmeye ya da uygulamaya geçersen öğretmenin görür ve soru değişir.</p>` : ""}
       </div>`;
-    root.querySelector("[data-exit]").onclick = () => { if (confirm("Ödevden çıkmak istiyor musun? Cevapların kaydedilmez.")) onExit(); };
+    root.querySelector("[data-exit]").onclick = () => { const ok = confirm("Ödevden çıkmak istiyor musun? Cevapların kaydedilmez."); blurAt = 0; if (ok) onExit(); };
     root.querySelector("[data-next]").onclick = next;
     checked = false;
   }
   const enable = (on = true) => {
     const b = root.querySelector("[data-next]"); if (!b) return;
-    if (exam) { b.disabled = false; b.textContent = on ? (idx === a.items.length - 1 ? "Bitir ✓" : "Sonraki →") : "Boş bırak →"; return; }
+    if (exam) { b.disabled = false; b.textContent = on ? (pos === ord.length - 1 ? "Bitir ✓" : "Sonraki →") : "Boş bırak →"; return; }
     b.disabled = !on;
   };
 
   function next() {
     const it = a.items[idx];
     const btn = root.querySelector("[data-next]");
-    if (it.type === "note") { answers[idx] = "read"; idx++; if (idx >= a.items.length) return onFinish(answers); return render(); }
-    if (exam && it.type !== "note") { idx++; if (idx >= a.items.length) return onFinish(answers); return render(); }
+    if (it.type === "note") { answers[idx] = "read"; return adv(); }
+    if (exam && it.type !== "note") { return adv(); }
     if (!checked) {
-      checked = true;
+      checked = true; root.querySelector(".hint-box")?.remove(); root.querySelector("[data-hint]")?.remove();
       root.querySelector(".qcard").classList.add("locked");
       const fb = root.querySelector(".fb");
       if (it.type === "write") {
@@ -191,14 +251,13 @@ export function play(root, a, { onFinish: finishCb, onExit: exitCb, practice = f
         else fb.innerHTML = `<span class="fb-no">${s > 0 ? "Neredeyse!" : "Oops!"} Doğru cevap: <b>${esc(correctText(it))}</b></span>`;
         markCorrect(it);
       }
-      btn.textContent = idx === a.items.length - 1 ? "Bitir ✓" : "Devam →";
+      btn.textContent = pos === ord.length - 1 ? "Bitir ✓" : "Devam →";
       btn.disabled = false;
       return;
     }
-    idx++;
-    if (idx >= a.items.length) return onFinish(answers);
-    render();
+    adv();
   }
+  function adv() { pos++; if (pos >= ord.length) return onFinish(answers); idx = ord[pos]; render(); }
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
   function markCorrect(it) {
@@ -218,7 +277,8 @@ export function play(root, a, { onFinish: finishCb, onExit: exitCb, practice = f
     if (it.type === "type") { const i = card.querySelector(".type-in"); i.readOnly = true; i.classList.add(scoreItem(it, answers[idx]) ? "right" : "wrong"); }
   }
 
-  function render() {
+  function render() { running = true; draw1(); drawHint(false); }
+  function draw1() {
     save();
     const it = a.items[idx];
     const table = it.table ? `<div class="qtable-w"><table class="qtable">${it.table.map((r) => (Array.isArray(r) ? r : String(r).split("|").map((x) => x.trim()))).map((r, k) => `<tr>${r.map((c) => k ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`).join("")}</tr>`).join("")}</table></div>` : "";
@@ -323,7 +383,7 @@ export function play(root, a, { onFinish: finishCb, onExit: exitCb, practice = f
       if (ch) card.querySelectorAll("[data-c]").forEach((b) => b.onclick = () => {
         if (!btn.disabled) return;
         const ok = Number(b.dataset.c) === ch.answer, msg = card.querySelector(".note-msg");
-        if (ok) { b.classList.add("right"); msg.innerHTML = `<span class="fb-ok">Harika, anlamışsın! 🎉</span>`; btn.textContent = idx === a.items.length - 1 ? "Bitir ✓" : "Devam →"; btn.disabled = false; }
+        if (ok) { b.classList.add("right"); msg.innerHTML = `<span class="fb-ok">Harika, anlamışsın! 🎉</span>`; btn.textContent = pos === ord.length - 1 ? "Bitir ✓" : "Devam →"; btn.disabled = false; }
         else {
           b.classList.add("wrong"); card.querySelectorAll("[data-c]").forEach((x) => x.disabled = true);
           let w = 4; msg.innerHTML = `<span class="fb-no">Notu bir daha oku 👀 (${w})</span>`;
@@ -345,9 +405,12 @@ export function play(root, a, { onFinish: finishCb, onExit: exitCb, practice = f
   if (saved && saved.n === a.items.length && saved.idx > 0 && saved.idx < a.items.length) {
     root.innerHTML = `<div class="card result"><div class="big">📌</div><h2>Yarım kalan ödevin var!</h2><p><b>${esc(a.title)}</b><br>${saved.idx}/${a.items.length} soruya kadar gelmiştin.</p>
       <div class="row" style="justify-content:center;gap:8px;margin-top:12px"><button class="btn ghost" id="rsNew">Baştan başla</button><button class="btn gold" id="rsGo">Kaldığım yerden devam →</button></div></div>`;
+    if (saved.fx && watch) fx = { ...fx, ...saved.fx, out: 0, late: {} };
     root.querySelector("#rsNew").onclick = () => { clearRun(saveKey); if (a.timeLimit) deadline = Date.now() + a.timeLimit * 1000; render(); };
     root.querySelector("#rsGo").onclick = () => {
-      saved.answers.forEach((v, i) => (answers[i] = v)); idx = saved.idx;
+      saved.answers.forEach((v, i) => (answers[i] = v)); pos = saved.idx;
+      if (Array.isArray(saved.ord) && saved.ord.length === ord.length) ord = saved.ord; idx = ord[pos]; hints = saved.hints || {}; fx.late = saved.fx?.late || {};
+      if (watch && saved.fx?.out && a.items[idx].type !== "note") renew();   // soru açıkken sayfayı kapatıp dönmüş: soru yine değişsin
       if (saved.deadline) { deadline = saved.deadline; if (deadline <= Date.now()) return onFinish(answers); }
       render();
     };

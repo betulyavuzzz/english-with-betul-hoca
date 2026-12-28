@@ -1,20 +1,20 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=92";
-import { SITE } from "./config.js?v=92";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=92";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=92";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=92";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS } from "./player.js?v=92";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=92";
-import { SEED_WORDSETS } from "./seed.js?v=92";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=92";
-import { computeBadges, computeStats } from "./badges.js?v=92";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=92";
-import { petSVG } from "./petart.js?v=92";
-import { mergeSeriesDupes } from "./dupes.js?v=92";
-import { dzView } from "./dzteacher.js?v=92";
-import { akMapHtml, stepLabel, sideIcon } from "./akmap.js?v=92";
-import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=92";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=92";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=93";
+import { SITE } from "./config.js?v=93";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=93";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=93";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=93";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS, fmtAway } from "./player.js?v=93";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=93";
+import { SEED_WORDSETS } from "./seed.js?v=93";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=93";
+import { computeBadges, computeStats } from "./badges.js?v=93";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=93";
+import { petSVG } from "./petart.js?v=93";
+import { mergeSeriesDupes } from "./dupes.js?v=93";
+import { dzView } from "./dzteacher.js?v=93";
+import { akMapHtml, stepLabel, sideIcon } from "./akmap.js?v=93";
+import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=93";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=93";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -110,6 +110,19 @@ async function checkFresh() {
     if (v && APP_V && v !== APP_V) location.reload();
   } catch {}
 }
+// ---- 👀 Sayfadan çıkma ve 💡 ipucu kayıtları (28 Aralık 2026'dan sonraki çözümlerde var)
+const hintN = (s) => (s?.hints || []).reduce((n, h) => n + (h.n || 0), 0);
+const awayCell = (s) => !s.focus ? `<span class="muted" title="Bu özellikten önce çözülmüş">·</span>` : s.focus.n ? `<b style="color:${s.focus.n >= 3 ? "#d64545" : "#b26a00"}">${s.focus.n} kez</b><br><span class="small muted">${fmtAway(s.focus.sec || 0)}</span>` : "✅";
+const topQ = (s) => [...(s.focus?.q || [])].sort((x, y) => y.n - x.n).slice(0, 4);
+const awayLine = (a, s) => !s.focus ? "" : `<div class="remind" style="display:block;margin:8px 0;font-size:.92rem"><b>👀 Sayfadan çıkma:</b> ${s.focus.n ? `son denemede <b>${s.focus.n} kez</b>, toplam <b>${fmtAway(s.focus.sec || 0)}</b>${topQ(s).length ? ` · ${topQ(s).map((q) => `${q.i + 1}. soru${q.n > 1 ? ` (${q.n} kez)` : ""}`).join(", ")}` : ""}` : "son denemede hiç çıkmadı ✅"}${s.focus.tot > s.focus.n ? ` · bütün denemelerde ${s.focus.tot} kez` : ""}<br><b>💡 İpucu:</b> ${hintN(s) ? `${hintN(s)} tane${s.hints.some((h) => h.w?.length) ? ` · baktığı kelimeler: ${esc([...new Set(s.hints.flatMap((h) => h.w || []))].join(", "))}` : ""}` : "kullanmadı"}</div>`;
+function awayCard(a, done) {
+  const has = done.filter((r) => r.sub.focus), L = has.filter((r) => r.sub.focus.n).sort((x, y) => y.sub.focus.n - x.sub.focus.n || y.sub.focus.sec - x.sub.focus.sec); if (!has.length) return "";
+  const W = {}; has.forEach((r) => (r.sub.hints || []).forEach((h) => (h.w || []).forEach((w) => (W[w] = (W[w] || 0) + 1)))); const top = Object.entries(W).sort((x, y) => y[1] - x[1]).slice(0, 10);
+  return `<div class="card"><h3>👀 Sayfadan çıkanlar <span class="small muted">(son denemeleri · ${has.length} öğrencinin kaydı var)</span></h3>
+    ${L.length ? L.map((r) => `<div style="padding:6px 0;border-top:1px solid #eee"><b>${esc(r.st.name)}</b> · <b>${r.sub.focus.n} kez</b>, ${fmtAway(r.sub.focus.sec || 0)}${topQ(r.sub).length ? ` <span class="small muted">· ${topQ(r.sub).map((q) => `${q.i + 1}. soru${q.n > 1 ? ` ×${q.n}` : ""}`).join(", ")}</span>` : ""}</div>`).join("") : `<p class="muted">Kimse sayfadan çıkmamış 🎉</p>`}
+    ${top.length ? `<p class="small" style="margin:10px 0 0"><b>💡 İpucunda en çok bakılan kelimeler:</b> ${top.map(([w, n]) => `<span class="badge" style="margin:2px">${esc(w)} ×${n}</span>`).join("")}</p>` : ""}
+    <p class="small muted" style="margin:8px 0 0">Telefon çalması, mesaj ya da ekranın kapanması da sayılabilir. Tek başına kopya kanıtı değildir.</p></div>`;
+}
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkFresh(); });
 setInterval(checkFresh, 10 * 60000); checkFresh();
 function draw() {
@@ -154,7 +167,7 @@ function vDeneme(m) {
   });
   const cls = {}; rows.forEach((r) => Object.entries(r.T).forEach(([k, [d, n]]) => { cls[k] = cls[k] || [0, 0]; cls[k][0] += d; cls[k][1] += n; }));
   const GOAL = grade === 6 ? 10 : 8, hit = rows.filter((r) => r.lastD != null && r.lastD >= GOAL).length, tried = rows.filter((r) => r.lastD != null).length;
-  const cell = (a, s, i, ss) => !s ? `<td class="dn-c none">·</td>` : false ? `<td class="dn-c skip" title="Önceki adım geçilmeden çözülmüş (eski sürümle). Sayılmaz; öğrenci sırayla geçmeli.">⚠️<small>${s.best ?? s.percent}</small></td>` : `<td class="dn-c ${passed(a, s) ? "ok" : (s.best ?? s.percent) >= (a.minScore || 80) ? "half" : "no"}" title="${s.attempts || 1} deneme · son ${s.percent} · ${s.passes || 0} geçiş${s.dyb ? ` · D${s.dyb[0]} Y${s.dyb[1]} B${s.dyb[2]}` : ""}">${s.best ?? s.percent}<small>${s.attempts || 1}×</small></td>`;
+  const cell = (a, s, i, ss) => !s ? `<td class="dn-c none">·</td>` : false ? `<td class="dn-c skip" title="Önceki adım geçilmeden çözülmüş (eski sürümle). Sayılmaz; öğrenci sırayla geçmeli.">⚠️<small>${s.best ?? s.percent}</small></td>` : `<td class="dn-c ${passed(a, s) ? "ok" : (s.best ?? s.percent) >= (a.minScore || 80) ? "half" : "no"}" title="${s.attempts || 1} deneme · son ${s.percent} · ${s.passes || 0} geçiş${s.dyb ? ` · D${s.dyb[0]} Y${s.dyb[1]} B${s.dyb[2]}` : ""}${s.focus?.tot ? ` · 👀 toplam ${s.focus.tot} kez sayfadan çıktı` : ""}">${s.best ?? s.percent}<small>${s.attempts || 1}×${s.focus?.tot ? ` 👀${s.focus.tot}` : ""}</small></td>`;
   const pc = (x) => x ? Math.round(100 * x[0] / x[1]) : null;
   const col = (p) => p == null ? "" : p >= 80 ? "#1f9d63" : p >= 60 ? "#f6a04d" : "#d64545";
   // 🗺️ Sınıf haritası: öğrenci geçtiği adım sayısı kadar ilerler
@@ -236,11 +249,12 @@ function vLast(m) {
         <td><div class="row" style="gap:6px"><div class="meter" style="flex:1"><span style="width:${q.pct}%;background:${q.pct >= 80 ? "#1f9d63" : q.pct >= 50 ? "#f6a04d" : "#d64545"}"></span></div><b>%${q.pct}</b></div></td>
         <td class="small">${q.top ? `“${esc(q.top[0]).slice(0, 50)}” <span class="muted">×${q.top[1]}</span>` : "–"}</td>
         <td class="small">${q.wrong.length ? q.wrong.map((r) => esc(r.st.name.split(" ")[0])).join(", ") : "–"}</td></tr>`).join("")}</table></div>` : `<p class="muted">Henüz yapan yok.</p>`}</div>
-    <div class="card"><h3>👥 Öğrenciler <span class="small muted">(puana tıklayınca cevapları açılır)</span></h3><div class="tbl-wrap"><table class="tbl"><tr><th>Şube</th><th>No</th><th>Ad Soyad</th><th class="c">Puan</th><th class="c">Son deneme</th><th class="c">Deneme</th><th class="c">✅ / ❌</th><th class="c">🔁 Kutuda</th><th>Teslim</th></tr>
-      ${rows.sort((x, y) => (best(y.sub) ?? -1) - (best(x.sub) ?? -1)).map((r) => { const x = r.sub; if (!x) return `<tr style="opacity:.55"><td>${r.st.section}</td><td>${r.st.no}</td><td>${esc(r.st.name)}</td><td class="c" colspan="6"><span class="badge late">Yapmadı</span></td></tr>`;
+    ${awayCard(a, done)}
+    <div class="card"><h3>👥 Öğrenciler <span class="small muted">(puana tıklayınca cevapları açılır)</span></h3><div class="tbl-wrap"><table class="tbl"><tr><th>Şube</th><th>No</th><th>Ad Soyad</th><th class="c">Puan</th><th class="c">Son deneme</th><th class="c">Deneme</th><th class="c">✅ / ❌</th><th class="c">🔁 Kutuda</th><th class="c">👀 Sayfadan çıkma</th><th class="c">💡 İpucu</th><th>Teslim</th></tr>
+      ${rows.sort((x, y) => (best(y.sub) ?? -1) - (best(x.sub) ?? -1)).map((r) => { const x = r.sub; if (!x) return `<tr style="opacity:.55"><td>${r.st.section}</td><td>${r.st.no}</td><td>${esc(r.st.name)}</td><td class="c" colspan="8"><span class="badge late">Yapmadı</span></td></tr>`;
         const c = (x.correct || []).filter((v) => v != null); const ok = c.filter((v) => v === 1).length; const fx = fixedOf(r.st.uid);
         const box = a.series ? 0 : a.items.filter((it, i) => it.type !== "write" && x.correct?.[i] != null && x.correct[i] < 1 && !fx.has(`${a.id}:${i}`)).length;
-        return `<tr><td>${r.st.section}</td><td>${r.st.no}</td><td>${esc(r.st.name)}</td><td class="c"><span class="cell-score score ${pctClass(best(x))}" data-sub="${a.id}|${r.st.uid}">${best(x)}</span></td><td class="c">${x.percent}</td><td class="c">${x.attempts || 1}</td><td class="c">${ok} / ${c.length - ok}</td><td class="c">${box ? `<b style="color:#d64545">${box}</b>` : "✅"}</td><td class="small">${new Date(x.submittedAt).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}${late(r) ? ` <span class="badge late">geç</span>` : ""}</td></tr>`; }).join("")}</table></div></div>`;
+        return `<tr><td>${r.st.section}</td><td>${r.st.no}</td><td>${esc(r.st.name)}</td><td class="c"><span class="cell-score score ${pctClass(best(x))}" data-sub="${a.id}|${r.st.uid}">${best(x)}</span></td><td class="c">${x.percent}</td><td class="c">${x.attempts || 1}</td><td class="c">${ok} / ${c.length - ok}</td><td class="c">${box ? `<b style="color:#d64545">${box}</b>` : "✅"}</td><td class="c">${awayCell(x)}</td><td class="c">${x.hints ? hintN(x) || "–" : `<span class="muted">·</span>`}</td><td class="small">${new Date(x.submittedAt).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}${late(r) ? ` <span class="badge late">geç</span>` : ""}</td></tr>`; }).join("")}</table></div></div>`;
   bindSec(() => { try { localStorage.setItem("ewbh-last-sec", secFilter); } catch {} vLast(m); });
   $("#aSel").onchange = (e) => { lastAid = e.target.value; vLast(m); };
   const cp = $("#cp"); if (cp) cp.onclick = () => { navigator.clipboard?.writeText(msg); toast("Kopyalandı", "ok"); };
@@ -444,7 +458,7 @@ function vHome(m) {
     for (const sub of submissions.filter((s) => s.writeTotal && !s.writingGraded)) {
       const a = assignments.find((x) => x.id === sub.assignmentId); if (!a) continue;
       const wp = autoWritePoints(a, sub.answers || {}, sub.writingPoints);
-      const r = computeResult(a, sub.answers || {}, wp);
+      const r = computeResult(a, sub.answers || {}, wp, sub.hints);
       const patch = { writingPoints: wp, writingGraded: r.writingGraded, percent: r.percent, best: r.percent };
       try { await api.saveSubmission({ ...sub, ...patch }); Object.assign(sub, patch); n++; aw.textContent = `⏳ ${n}`; } catch (e) { toast(friendlyError(e), "bad"); break; }
     }
@@ -775,7 +789,7 @@ function subModal(aid, uid, after) {
   const a = assignments.find((x) => x.id === aid), s = students.find((x) => x.uid === uid), sub = subOf(aid, uid);
   const wp = { ...(sub.autoWP || {}), ...(sub.writingPoints || {}) };
   const { el, close } = modal(`<h3>${esc(s.name)} · ${esc(a.title)}</h3>
-    <p class="small muted">${sub.attempts} deneme · en iyi ${best(sub)} · son ${sub.percent} · ${new Date(sub.submittedAt).toLocaleString("tr-TR")}</p>
+    <p class="small muted">${sub.attempts} deneme · en iyi ${best(sub)} · son ${sub.percent} · ${new Date(sub.submittedAt).toLocaleString("tr-TR")}</p>${awayLine(a, sub)}
     ${a.items.map((it, i) => { const c = sub.correct?.[i]; return `<div class="item-ed"><div class="row between"><b class="small">${i + 1}. ${esc(itemSummary(it))}</b><span>${it.type === "write" ? "✍️" : c === 1 ? "✅" : c > 0 ? "🟡" : "❌"}</span></div>
       <p class="small" style="margin:4px 0 0">Cevap: <b>${esc(answerText(it, sub.answers?.[i]))}</b></p>
       ${it.type === "write" ? `<div class="row" style="margin-top:6px"><label class="small" style="margin:0">Puan (0–${itemPoints(it)})</label><input type="number" min="0" max="${itemPoints(it)}" data-wp="${i}" value="${wp[i] ?? ""}" style="max-width:90px"></div>` : c !== 1 ? `<p class="small" style="margin:2px 0 0;color:var(--green)">Doğrusu: ${esc(correctText(it))}</p>` : ""}</div>`; }).join("")}
@@ -783,7 +797,7 @@ function subModal(aid, uid, after) {
   const b = el.querySelector("#swp");
   if (b) b.onclick = async () => {
     el.querySelectorAll("[data-wp]").forEach((x) => { if (x.value !== "") wp[x.dataset.wp] = Math.min(Number(x.max), Math.max(0, Number(x.value))); });
-    const r = computeResult(a, sub.answers || {}, wp);
+    const r = computeResult(a, sub.answers || {}, wp, sub.hints);
     const patch = { writingPoints: wp, writingGraded: r.writingGraded, percent: r.percent, best: r.percent };
     try { await api.saveSubmission({ ...sub, ...patch }); Object.assign(sub, patch); close(); (after || (() => vRes($("#main"))))(); toast("Puan kaydedildi", "ok"); }
     catch (e) { toast(friendlyError(e), "bad"); }

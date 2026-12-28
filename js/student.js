@@ -1,18 +1,18 @@
-import { api, isDemo, friendlyError } from "./api.js?v=92";
-import { SITE } from "./config.js?v=92";
-import { SKILLS } from "./defaults.js?v=92";
-import { $, $$, esc, toast, fmtDate, pctClass, speak, modal } from "./ui.js?v=92";
-import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS, loadRun, pendingRuns, clearRun } from "./player.js?v=92";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=92";
-import { computeBadges, computeStats } from "./badges.js?v=92";
-import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, shineMark, shineN, isShiny, SHINE_DAYS, rareOwned, RARE, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=92";
-import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=92";
-import { wordsHome } from "./words.js?v=92";
-import { srsSession } from "./srs.js?v=92";
-import { mergeSeriesDupes } from "./dupes.js?v=92";
-import { openAtelier } from "./dressup.js?v=92";
-import { akMapHtml, tacticCard, stepLabel, sideIcon } from "./akmap.js?v=92";
-import { soloStats, chestState, rollChest, chestKey, HOME_ITEMS, homeInfo, duelState, duelCheck, DUEL_GOLD, LEAGUES } from "./solo.js?v=92";
+import { api, isDemo, friendlyError } from "./api.js?v=93";
+import { SITE } from "./config.js?v=93";
+import { SKILLS } from "./defaults.js?v=93";
+import { shuffle, $, $$, esc, toast, fmtDate, pctClass, speak, modal } from "./ui.js?v=93";
+import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS, loadRun, pendingRuns, clearRun } from "./player.js?v=93";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=93";
+import { computeBadges, computeStats } from "./badges.js?v=93";
+import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, shineMark, shineN, isShiny, SHINE_DAYS, rareOwned, RARE, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=93";
+import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=93";
+import { wordsHome } from "./words.js?v=93";
+import { srsSession } from "./srs.js?v=93";
+import { mergeSeriesDupes } from "./dupes.js?v=93";
+import { openAtelier } from "./dressup.js?v=93";
+import { akMapHtml, tacticCard, stepLabel, sideIcon } from "./akmap.js?v=93";
+import { soloStats, chestState, rollChest, chestKey, HOME_ITEMS, homeInfo, duelState, duelCheck, DUEL_GOLD, LEAGUES } from "./solo.js?v=93";
 
 const app = $("#app");
 let settings = null;
@@ -107,7 +107,7 @@ async function loadMine() {
   wordsets = ws; practice = pr;
   // Demo: Deneme Akademisi'ni otomatik ekle (gerçek sistemde öğretmen JSON ile yükler)
   if (isDemo && !as.some((a) => a.series)) {
-    try { const da = await (await fetch("data/deneme-akademisi.json?v=92")).json();
+    try { const da = await (await fetch("data/deneme-akademisi.json?v=93")).json();
       for (const a of da) { a.published = true; a.sections = []; a.grade = me.grade; as.push({ ...a, id: await api.saveAssignment(a) }); } } catch {}
   }
   const md = mergeSeriesDupes(as.filter((a) => !a.sections?.length || a.sections.includes(me.section)), ss);
@@ -936,6 +936,11 @@ function startBox() {
 }
 
 // ---------------------------------------------------------------- Ödev çözme
+// 👀 sayfadan çıkma + 💡 ipucu özeti (ödev kaydına yazılır; sınıf arkadaşları göremez)
+const watchInfo = (prev, mt, orig = (i) => i) => ({
+  focus: { n: mt?.focus?.n || 0, sec: mt?.focus?.sec || 0, q: mt?.focus?.q || [], tot: (prev?.focus?.tot || 0) + (mt?.focus?.n || 0), totSec: (prev?.focus?.totSec || 0) + (mt?.focus?.sec || 0) },
+  hints: (mt?.hints || []).map((h) => ({ ...h, i: orig(h.i) }))
+});
 function start(id) {
   const a = assignments.find((x) => x.id === id);
   if (!a || expired(a)) { toast("Bu ödevin süresi doldu, artık yapılamaz. ⏰"); return showHome(); }
@@ -943,16 +948,17 @@ function start(id) {
   app.className = "wrap";
   window.scrollTo(0, 0);
   const lvBefore = xpNow().level;
-  const finish = async (answers) => {
+  const finish = async (answers, mt) => {
     const ans = Object.fromEntries(answers.map((v, i) => [i, Array.isArray(v) ? [...v] : v]));
     const prev = subs[id];
     const awp = a.items.some((it) => it.type === "write") ? autoWritePoints(a, ans) : null;
-    const r = computeResult(a, ans, awp);
+    const r = computeResult(a, ans, awp, mt?.hints);
     const sub = {
       assignmentId: id, uid: me.uid, grade: me.grade, section: me.section, no: me.no, name: me.name,
       week: a.week || 0, unit: a.unit, answers: ans, correct: r.correct, auto: r.auto, autoTotal: r.autoTotal,
       writeTotal: r.writeTotal, percent: r.percent, writingGraded: true, writingPoints: null, autoWP: awp,
-      best: Math.max(r.percent, prev?.best ?? 0), attempts: (prev?.attempts || 0) + 1, submittedAt: Date.now()
+      best: Math.max(r.percent, prev?.best ?? 0), attempts: (prev?.attempts || 0) + 1, submittedAt: Date.now(),
+      ...watchInfo(prev, mt)
     };
     app.innerHTML = `<div class="card result"><div class="big spin">⭐</div><p>Kaydediliyor…</p></div>`;
     try {
@@ -962,10 +968,10 @@ function start(id) {
       resultScreen(a, r, lvBefore);
     } catch (e) {
       app.innerHTML = `<div class="card result"><div class="big">⚠️</div><h2>Kaydedilemedi</h2><p>${esc(friendlyError(e))}</p><button class="btn gold" id="retry">Tekrar dene</button></div>`;
-      $("#retry").onclick = () => finish(answers);
+      $("#retry").onclick = () => finish(answers, mt);
     }
   };
-  play(app, a, { onExit: showHome, onFinish: finish, saveKey: `${me.uid}-${a.id}` });
+  play(app, { ...a, items: [...a.items] }, { onExit: showHome, onFinish: finish, saveKey: `${me.uid}-${a.id}`, watch: true, hintSets: wordsets });
 }
 
 function startDeneme(a) {
@@ -977,8 +983,15 @@ function startDeneme(a) {
     : `<p>Önce <b>taktik notunu</b> oku, sonra <b>${A.items.filter((x) => x.type !== "note").length} soru</b> çöz. Geçmek için <b>${a.minScore || 80}</b> puan${(a.passNeed || 1) > 1 ? ` (<b>${a.passNeed} farklı sette</b>)` : ""} gerekiyor.</p>`;
   app.innerHTML = `<div class="card result"><div class="big">🎯</div><h2>${esc(a.title)}</h2>${intro}<div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost" id="bk">← Geri</button><button class="btn gold lg" id="go">Başla →</button></div></div>`;
   $("#bk").onclick = showHome;
-  $("#go").onclick = () => play(app, A, { saveKey: rk, extra: { map }, onExit: showHome, onFinish: async (answers) => {
-    const prev = subs[a.id], r = computeResult(A, Object.fromEntries(answers.map((v, i) => [i, v])));
+  // sekmeden çıkınca: havuzdan aynı konuda, zorluğu en yakın, henüz sorulmamış bir soru
+  const seen = new Set(map);
+  const swap = (k) => {
+    const cur = a.items[map[k]], free = shuffle(a.items.map((it, i) => i).filter((i) => a.items[i].type !== "note" && !seen.has(i) && a.items[i].tag === cur.tag)).sort((x, y) => Math.abs((a.items[x].lv || 1) - (cur.lv || 1)) - Math.abs((a.items[y].lv || 1) - (cur.lv || 1)));
+    if (!free.length) return null; map[k] = free[0]; seen.add(free[0]); return a.items[free[0]];
+  };
+  swap.id = (k) => map[k];
+  $("#go").onclick = () => play(app, A, { saveKey: rk, extra: { map }, watch: true, swap, hintSets: wordsets, onExit: showHome, onFinish: async (answers, mt) => {
+    const prev = subs[a.id], r = computeResult(A, Object.fromEntries(answers.map((v, i) => [i, v])), null, mt?.hints);
     const correct = a.items.map(() => null), ans = {};
     map.forEach((orig, k) => { correct[orig] = r.correct[k]; ans[orig] = Array.isArray(answers[k]) ? [...answers[k]] : answers[k]; });
     const qk = map.filter((o) => a.items[o].type !== "note");
@@ -993,13 +1006,14 @@ function startDeneme(a) {
       dbl: (prev?.dbl || 0) + (pass && a.openDate === today() && (prev?.passes || 0) < 2 ? 1 : 0),
       late: (prev?.late || 0) + (pass && isLate(a) && (prev?.passes || 0) < 2 ? 1 : 0),
       ...(prev?.mergedFrom?.length ? { mergedFrom: prev.mergedFrom } : {}),
-      dyb: [D, Y, B], tagLog: [...(prev?.tagLog || []), tg].slice(-12), hist: [...(prev?.hist || []), r.percent].slice(-30)
+      dyb: [D, Y, B], tagLog: [...(prev?.tagLog || []), tg].slice(-12), hist: [...(prev?.hist || []), r.percent].slice(-30),
+      ...watchInfo(prev, mt, (k) => map[k])
     };
     app.innerHTML = `<div class="card result"><div class="big spin">⭐</div><p>Kaydediliyor…</p></div>`;
     try { await api.saveSubmission(sub); subs[a.id] = { ...prev, ...sub }; await refreshStars();
       if (pass && series().every(passed) && bonusSteps().every(passed) && !practice?.grad) { const p = pr0(); p.grad = Date.now(); p.petOwned = [...new Set([...(p.petOwned || []), "h_grad"])]; await savePr(p); sub.grad = true; } }
     catch (e) { toast("Kaydedilemedi: " + friendlyError(e), "bad"); return showHome(); }
-    denemeResult(a, sub, tg, lvBefore);
+    denemeResult(a, { ...sub, hintLost: r.hintLost }, tg, lvBefore);
   } });
 }
 function denemeResult(a, s, tg, lvBefore) {
@@ -1016,8 +1030,8 @@ function denemeResult(a, s, tg, lvBefore) {
   const whyBox = ok ? "" : `<div class="remind" style="text-align:left;max-width:420px;margin:10px auto;display:block">
     <b>📌 Bu adımı geçme kuralı:</b> ${need > 1 ? `<b>${need} farklı sette</b> ` : ""}<b>${a.minScore || 80} ve üstü</b> almak (${tot} soruda en az <b>${needC} doğru</b>).<br>
     ${pass ? `✅ Bu set sayıldı! Durumun: <b>${have} / ${need}</b> set tamam. ${need - have} set daha 80+ al, adım biter.`
-      : `❌ Bu set sayılmadı: <b>${D}</b> doğru yaptın, <b>${needC}</b> gerekiyordu → <b>${Math.max(1, needC - D)} doğru eksik</b>.${need > 1 ? ` Şu ana kadar <b>${have} / ${need}</b> set tamam.` : ""}`}<br>
-    <span class="small">💡 Her girişte yeni sorular gelir, şıkların yeri değişir; ezber işe yaramaz, taktiği uygula!</span></div>`;
+      : `❌ Bu set sayılmadı: ${D >= needC ? `<b>${D}</b> doğru yaptın ama puanın ipuçlarıyla <b>${s.percent}</b> oldu.` : `<b>${D}</b> doğru yaptın, <b>${needC}</b> gerekiyordu → <b>${needC - D} doğru eksik</b>.`}${need > 1 ? ` Şu ana kadar <b>${have} / ${need}</b> set tamam.` : ""}`}<br>
+    ${s.hintLost ? `💡 Kullandığın ipuçları puanını <b>${s.hintLost}</b> düşürdü.${!pass && D >= needC ? " Doğru sayın yetiyordu, bir dahaki sette daha az ipucu kullan!" : ""}<br>` : ""}<span class="small">💡 Her girişte yeni sorular gelir, şıkların yeri değişir; ezber işe yaramaz, taktiği uygula!</span></div>`;
   app.innerHTML = `<div class="card result"><div class="big">${head[0]}</div><h2>${esc(a.title)}</h2>
     <div class="pct ${pctClass(s.percent)}">${s.percent}<small>/100</small></div>
     <div class="dyb"><span class="d">✅ ${D} doğru</span><span class="y">❌ ${Y} yanlış</span><span class="b">⬜ ${B} boş</span>${a.mode === "exam" ? `<span class="n">Net: <b>${net}</b></span>` : ""}</div>
@@ -1039,7 +1053,7 @@ function resultScreen(a, r, lvBefore) {
     <div class="center">${avatarHtml(profile?.avatar, 100, X.level)}</div>
     <h2 style="margin-top:12px">${msg[0]} ${msg[1]}</h2>
     <div class="pct ${pctClass(p)}">${p}<small>/100</small></div>
-    <p class="muted">${msg[2]}</p>
+    <p class="muted">${msg[2]}</p>${r.hintLost ? `<p class="small">💡 Kullandığın ipuçları puanını <b>${r.hintLost}</b> düşürdü.</p>` : ""}
     <div class="xp" style="max-width:320px;margin:10px auto"><div class="xp-top"><b>Lv ${X.level}</b><span>${X.into}/${X.need} XP</span></div><div class="xp-bar"><span style="width:${(X.into / X.need) * 100}%"></span></div></div>
     ${r.writeTotal ? `<p class="small"><span class="badge ok">Yazma bölümü otomatik puanlandı; öğretmenin puanı değiştirebilir.</span></p>` : ""}
     <div class="row" style="justify-content:center;margin-top:18px">
