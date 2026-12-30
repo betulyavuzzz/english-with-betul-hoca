@@ -1,20 +1,22 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=93";
-import { SITE } from "./config.js?v=93";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=93";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=93";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=93";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS, fmtAway } from "./player.js?v=93";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=93";
-import { SEED_WORDSETS } from "./seed.js?v=93";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=93";
-import { computeBadges, computeStats } from "./badges.js?v=93";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=93";
-import { petSVG } from "./petart.js?v=93";
-import { mergeSeriesDupes } from "./dupes.js?v=93";
-import { dzView } from "./dzteacher.js?v=93";
-import { akMapHtml, stepLabel, sideIcon } from "./akmap.js?v=93";
-import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=93";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=93";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=94";
+import { SITE } from "./config.js?v=94";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=94";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=94";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=94";
+import { realCard, bindReal } from "./realteacher.js?v=94";
+import { EXAM } from "./realexam.js?v=94";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS, fmtAway } from "./player.js?v=94";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=94";
+import { SEED_WORDSETS } from "./seed.js?v=94";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=94";
+import { computeBadges, computeStats } from "./badges.js?v=94";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=94";
+import { petSVG } from "./petart.js?v=94";
+import { mergeSeriesDupes } from "./dupes.js?v=94";
+import { dzView } from "./dzteacher.js?v=94";
+import { akMapHtml, stepLabel, sideIcon } from "./akmap.js?v=94";
+import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=94";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=94";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -154,6 +156,11 @@ function vDeneme(m) {
   const pubBtn = draft.length ? `<div class="remind" style="margin-bottom:12px">📝 <div><b>${draft.length}</b> akademi adımı taslakta. <button class="btn gold sm" id="dnPub">Hepsini yayınla</button></div></div>` : "";
   const bindPub = () => { const b = $("#dnPub"); if (b) b.onclick = async () => { b.disabled = true; for (const a of draft) { a.published = true; await api.saveAssignment(a); } toast("Deneme Akademisi yayında 🎯", "ok"); vDeneme(m); }; };
   if (!L.length) { m.innerHTML = `<h2>🏁 Deneme Akademisi</h2>${pubBtn}<div class="card empty"><p>Henüz akademi adımı yayında değil. <b>Ödevler → ⬇ JSON ile ekle</b> ile <i>deneme-akademisi.json</i> dosyasını yükleyin, sonra burada yayınlayın.</p></div>`; bindPub(); return; }
+  // Akademi durumu (öğrenci sayfasındaki akMode ile aynı kural)
+  const tdy = new Date().toISOString().slice(0, 10), autoM = L.every((a) => (a.dueDate || "9") <= tdy) ? "done" : "live", mode = settings.akMode?.[grade] || autoM;
+  const realOn = grade === EXAM.grade && mode !== "live";
+  const modeCard = `<div class="card" style="margin-top:12px"><div class="row between" style="gap:10px;flex-wrap:wrap"><div><b>Öğrenciler bu sekmeyi nasıl görsün?</b><br><span class="small muted">${{ live: "Yarış sürüyor: kilitler, sıra ve günlük hatırlatmalar açık.", done: "Deneme bitti: harita ve taktik kartları duruyor, sorular kilitsiz serbest tekrar.", off: "Sekme öğrencilerde hiç görünmüyor. Kayıtlar silinmez." }[mode]}</span></div>
+    <select id="akM" style="width:auto"><option value="live">🏁 Yarış sürüyor</option><option value="done">🏆 Bitti, serbest tekrar</option><option value="off">🙈 Gizli</option></select></div></div>`;
   const studs = visStudents().filter((st) => forSec(L[0], st.section)).sort((x, y) => Number(x.no) - Number(y.no));
   const passed = (a, s) => (s?.passes || 0) >= (a.passNeed || 1);
   const tagOf = (s) => { const t = {}; (s?.tagLog || []).forEach((g) => Object.entries(g).forEach(([k, [d, n]]) => { t[k] = t[k] || [0, 0]; t[k][0] += d; t[k][1] += n; })); return t; };
@@ -179,13 +186,13 @@ function vDeneme(m) {
   let mapCard = "";
   try { mapCard = `<div class="card" style="margin-top:12px"><div class="row between"><h3 style="margin:0">🗺️ Akademi Yolu · sınıf haritası</h3><a class="btn ghost sm" href="index.html?demo=1" target="_blank">👀 Öğrenci gözüyle (demo)</a></div>
     <p class="small muted" style="margin:4px 0 10px">Öğrenciler kendi sayfalarında bu haritayı <b>isimsiz, sadece avatarlarla</b> görür (kendisi "SEN" etiketiyle). Durağa dokununca o adımdakiler aşağıda vurgulanır. ${hot ? `Bugün açılan: <b>${esc(hot.title)}</b> <span class="x2">2× XP</span> · bugün geçen: <b>${winners.length ? winners.join(", ") : "henüz kimse"}</b>` : ""}</p>
-    <div class="am-tgrid"><div>${akMapHtml({ L, state: (a) => a.openDate && a.openDate > td ? "date" : a.id === hot?.id ? "open" : "past", people, teacher: true, hot: hot?.id, gifts: false, side: BN.map((a, i) => ({ id: a.id, icon: sideIcon(a.title), label: `Takviye ${i + 1}`, st: "cur", note: `✓ ${studs.filter((st) => (subOf(a.id, st.uid)?.passes || 0) >= (a.passNeed || 1)).length}` })), finalText: "🏁 FİNAL · 30 Aralık" })}</div>
+    <div class="am-tgrid"><div>${akMapHtml({ L, state: (a) => a.openDate && a.openDate > td ? "date" : a.id === hot?.id ? "open" : "past", people, teacher: true, hot: hot?.id, gifts: false, side: BN.map((a, i) => ({ id: a.id, icon: sideIcon(a.title), label: `Takviye ${i + 1}`, st: "cur", note: `✓ ${studs.filter((st) => (subOf(a.id, st.uid)?.passes || 0) >= (a.passNeed || 1)).length}` })), finalText: mode === "live" ? "🏁 FİNAL · 30 Aralık" : "🏁 DENEME BİTTİ" })}</div>
     <div class="am-names">${Array.from({ length: L.length + 1 }, (_, k) => L.length - k).map((k) => { const g = grp(k); return g.length ? `<div id="amg-${k}" style="padding:6px 0;border-bottom:1px solid #e7e2d3"><b>${where(k)}</b> <span class="badge">${g.length}</span><br>${g.map((p) => `<span style="white-space:nowrap">${avatarHtml(p.av, 20)} ${esc(p.name)}</span>`).join(" · ")}</div>` : ""; }).join("")}</div></div></div>`; }
   catch (e) { console.error(e); mapCard = `<div class="card" style="margin-top:12px"><p class="small">⚠️ Harita çizilemedi: ${esc(e?.message || e)}</p></div>`; }
   const bnCard = BN.length ? `<div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px">🎯 Takviye adımları <span class="small muted">(zorunlu · her biri bir mini denemenin kapısı · haritada turuncu rozetler)</span></h3>${BN.map((a) => { const ok = studs.filter((st) => (subOf(a.id, st.uid)?.passes || 0) >= (a.passNeed || 1)), tried = studs.filter((st) => subOf(a.id, st.uid)).length;
       const ex = L.filter((x) => x.mode === "exam"), g = a.gate ? L.find((x) => x.step === a.gate) : ex[BN.indexOf(a) + 2] || ex[ex.length - 1];
       return `<div style="padding:6px 0;border-top:1px solid #eee"><b>${esc(a.title)}</b>${g ? ` <span class="badge">${stepLabel(L, g)} öncesi</span>` : ""} · ✅ ${ok.length}/${studs.length} geçti · ${tried} kişi denedi${ok.length ? `<br><span class="small muted">${ok.map((st) => esc(String(st.name || "").split(" ")[0])).join(", ")}</span>` : ""}</div>`; }).join("")}</div>` : "";
-  m.innerHTML = `<div class="row between"><h2 style="margin:0">🏁 Deneme Akademisi</h2>${secSelect()}</div>${pubBtn}${mapCard}${bnCard}
+  m.innerHTML = `<div class="row between"><h2 style="margin:0">🏁 Deneme Akademisi</h2>${secSelect()}</div>${pubBtn}${modeCard}${realOn ? realCard({ studs, practices, settings, lastD: (u) => rows.find((r) => r.st.uid === u)?.lastD }) : ""}${mapCard}${bnCard}
     <div class="grid" style="margin-top:12px">
       <div class="card"><h3>🎯 ${GOAL}/10 hedefi</h3><div class="pct" style="color:${col(tried ? 100 * hit / tried : null)}">${hit}<small>/${tried || 0}</small></div><p class="small muted">Son mini denemesinde ${GOAL} ve üstü doğru yapan öğrenci (deneme çözenler içinde).</p></div>
       <div class="card"><h3>📊 Sınıfın soru tipleri</h3>${Object.keys(TAGS).map((k) => { const p = pc(cls[k]); return `<div class="ak-tag"><span>${TAGS[k][0]} ${TAGS[k][1]}</span><div class="ak-bar"><i style="width:${p || 0}%;background:${col(p)}"></i></div><b>${p == null ? "—" : p + "%"}</b></div>`; }).join("")}</div>
@@ -195,6 +202,8 @@ function vDeneme(m) {
     <tbody>${rows.map((r) => `<tr><td>${esc(r.st.no)}</td><td style="white-space:nowrap">${esc(r.st.name)}</td>${L.map((a, i) => cell(a, r.ss[i], i, r.ss)).join("")}<td><b>${r.step}</b>/${L.length}</td><td><b style="color:${col(r.lastD == null ? null : r.lastD * 10)}">${r.lastD ?? "—"}</b></td>${Object.keys(TAGS).map((k) => { const p = pc(r.T[k]); return `<td style="color:${col(p)};font-weight:700">${p ?? "·"}</td>`; }).join("")}</tr>`).join("")}</tbody></table>
     <p class="small muted">T = taktik dersi (geçmek için ${L.find((a) => a.mode !== "exam")?.minScore || 80} puan, ${L.find((a) => a.mode !== "exam")?.passNeed || 1} farklı sette) · M = süreli mini deneme. Öğrenciler doğru cevapları göremez; her girişte havuzdan yeni sorular gelir.</p></div>`;
   bindSec(() => vDeneme(m)); bindPub();
+  if (realOn) bindReal({ studs, practices, settings, api, redraw: () => vDeneme(m), err: friendlyError });
+  $("#akM").value = mode; $("#akM").onchange = async (e) => { const old = settings.akMode; settings.akMode = { ...(old || {}), [grade]: e.target.value }; try { await api.saveSettings(settings); toast("Kaydedildi", "ok"); } catch (er) { settings.akMode = old; toast(friendlyError(er), "bad"); } vDeneme(m); };
   $$("[data-akside]").forEach((b) => b.onclick = () => { const a = BN.find((x) => x.id === b.dataset.akside); if (!a) return; const ok = studs.filter((st) => (subOf(a.id, st.uid)?.passes || 0) >= (a.passNeed || 1)); toast(`${a.title}: ${ok.length} kişi geçti${ok.length ? " · " + ok.map((st) => String(st.name || "").split(" ")[0]).join(", ") : ""}`); });
   $$("[data-akstop]").forEach((b) => b.onclick = () => {
     const k = L.findIndex((a) => a.id === b.dataset.akstop), el = $("#amg-" + k);
