@@ -1,6 +1,6 @@
 // 🧠 Günün Kelimeleri: akıllı tekrar oturumu
-import { esc, shuffle, speak } from "./ui.js?v=94";
-import { wordKey } from "./fun.js?v=94";
+import { esc, shuffle, speak } from "./ui.js?v=95";
+import { wordKey } from "./fun.js?v=95";
 
 const norm = (s) => String(s || "").toLowerCase().replace(/[^a-zçğıöşü]/gi, "");
 

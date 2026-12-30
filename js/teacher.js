@@ -1,22 +1,22 @@
-import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=94";
-import { SITE } from "./config.js?v=94";
-import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=94";
-import { SEED_ASSIGNMENTS } from "./seed.js?v=94";
-import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=94";
-import { realCard, bindReal } from "./realteacher.js?v=94";
-import { EXAM } from "./realexam.js?v=94";
-import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS, fmtAway } from "./player.js?v=94";
-import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=94";
-import { SEED_WORDSETS } from "./seed.js?v=94";
-import { reportHtml, TERMS, currentTerm } from "./report.js?v=94";
-import { computeBadges, computeStats } from "./badges.js?v=94";
-import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=94";
-import { petSVG } from "./petart.js?v=94";
-import { mergeSeriesDupes } from "./dupes.js?v=94";
-import { dzView } from "./dzteacher.js?v=94";
-import { akMapHtml, stepLabel, sideIcon } from "./akmap.js?v=94";
-import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=94";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=94";
+import { api, isDemo, friendlyError, studentKey as keyFn } from "./api.js?v=95";
+import { SITE } from "./config.js?v=95";
+import { ITEM_TYPES, SKILLS, COMMENT_TEMPLATES } from "./defaults.js?v=95";
+import { SEED_ASSIGNMENTS } from "./seed.js?v=95";
+import { $, $$, esc, toast, fmtDate, pctClass, modal, download } from "./ui.js?v=95";
+import { realCard, bindReal } from "./realteacher.js?v=95";
+import { EXAM } from "./realexam.js?v=95";
+import { play, computeResult, itemSummary, answerText, correctText, itemPoints, autoWritePoints, TAGS, fmtAway } from "./player.js?v=95";
+import { avatarHtml, defaultAvatar, POINT_REASONS, computeXP, weeklyXP, weekStart, weeklyEntry, podiumHtml, GAME_DAILY_XP_LIMIT } from "./game.js?v=95";
+import { SEED_WORDSETS } from "./seed.js?v=95";
+import { reportHtml, TERMS, currentTerm } from "./report.js?v=95";
+import { computeBadges, computeStats } from "./badges.js?v=95";
+import { goldInfo, streakInfo, petInfo, albumSet, petPublic, wordsThisWeek, wordKey } from "./fun.js?v=95";
+import { petSVG } from "./petart.js?v=95";
+import { mergeSeriesDupes } from "./dupes.js?v=95";
+import { dzView } from "./dzteacher.js?v=95";
+import { akMapHtml, stepLabel, sideIcon } from "./akmap.js?v=95";
+import { personalLetter, LETTER_WEEK, LETTER_TITLE } from "./letters.js?v=95";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqLong, reqShort, SHOP } from "./game.js?v=95";
 
 const app = $("#app");
 let settings, grade, view = "home";
@@ -192,7 +192,7 @@ function vDeneme(m) {
   const bnCard = BN.length ? `<div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px">🎯 Takviye adımları <span class="small muted">(zorunlu · her biri bir mini denemenin kapısı · haritada turuncu rozetler)</span></h3>${BN.map((a) => { const ok = studs.filter((st) => (subOf(a.id, st.uid)?.passes || 0) >= (a.passNeed || 1)), tried = studs.filter((st) => subOf(a.id, st.uid)).length;
       const ex = L.filter((x) => x.mode === "exam"), g = a.gate ? L.find((x) => x.step === a.gate) : ex[BN.indexOf(a) + 2] || ex[ex.length - 1];
       return `<div style="padding:6px 0;border-top:1px solid #eee"><b>${esc(a.title)}</b>${g ? ` <span class="badge">${stepLabel(L, g)} öncesi</span>` : ""} · ✅ ${ok.length}/${studs.length} geçti · ${tried} kişi denedi${ok.length ? `<br><span class="small muted">${ok.map((st) => esc(String(st.name || "").split(" ")[0])).join(", ")}</span>` : ""}</div>`; }).join("")}</div>` : "";
-  m.innerHTML = `<div class="row between"><h2 style="margin:0">🏁 Deneme Akademisi</h2>${secSelect()}</div>${pubBtn}${modeCard}${realOn ? realCard({ studs, practices, settings, lastD: (u) => rows.find((r) => r.st.uid === u)?.lastD }) : ""}${mapCard}${bnCard}
+  m.innerHTML = `<div class="row between"><h2 style="margin:0">🏁 Deneme Akademisi</h2>${secSelect()}</div>${pubBtn}${modeCard}${realOn ? realCard({ studs, practices, lastD: (u) => rows.find((r) => r.st.uid === u)?.lastD }) : ""}${mapCard}${bnCard}
     <div class="grid" style="margin-top:12px">
       <div class="card"><h3>🎯 ${GOAL}/10 hedefi</h3><div class="pct" style="color:${col(tried ? 100 * hit / tried : null)}">${hit}<small>/${tried || 0}</small></div><p class="small muted">Son mini denemesinde ${GOAL} ve üstü doğru yapan öğrenci (deneme çözenler içinde).</p></div>
       <div class="card"><h3>📊 Sınıfın soru tipleri</h3>${Object.keys(TAGS).map((k) => { const p = pc(cls[k]); return `<div class="ak-tag"><span>${TAGS[k][0]} ${TAGS[k][1]}</span><div class="ak-bar"><i style="width:${p || 0}%;background:${col(p)}"></i></div><b>${p == null ? "—" : p + "%"}</b></div>`; }).join("")}</div>
@@ -202,7 +202,7 @@ function vDeneme(m) {
     <tbody>${rows.map((r) => `<tr><td>${esc(r.st.no)}</td><td style="white-space:nowrap">${esc(r.st.name)}</td>${L.map((a, i) => cell(a, r.ss[i], i, r.ss)).join("")}<td><b>${r.step}</b>/${L.length}</td><td><b style="color:${col(r.lastD == null ? null : r.lastD * 10)}">${r.lastD ?? "—"}</b></td>${Object.keys(TAGS).map((k) => { const p = pc(r.T[k]); return `<td style="color:${col(p)};font-weight:700">${p ?? "·"}</td>`; }).join("")}</tr>`).join("")}</tbody></table>
     <p class="small muted">T = taktik dersi (geçmek için ${L.find((a) => a.mode !== "exam")?.minScore || 80} puan, ${L.find((a) => a.mode !== "exam")?.passNeed || 1} farklı sette) · M = süreli mini deneme. Öğrenciler doğru cevapları göremez; her girişte havuzdan yeni sorular gelir.</p></div>`;
   bindSec(() => vDeneme(m)); bindPub();
-  if (realOn) bindReal({ studs, practices, settings, api, redraw: () => vDeneme(m), err: friendlyError });
+  if (realOn) bindReal({ studs, practices, api, err: friendlyError });
   $("#akM").value = mode; $("#akM").onchange = async (e) => { const old = settings.akMode; settings.akMode = { ...(old || {}), [grade]: e.target.value }; try { await api.saveSettings(settings); toast("Kaydedildi", "ok"); } catch (er) { settings.akMode = old; toast(friendlyError(er), "bad"); } vDeneme(m); };
   $$("[data-akside]").forEach((b) => b.onclick = () => { const a = BN.find((x) => x.id === b.dataset.akside); if (!a) return; const ok = studs.filter((st) => (subOf(a.id, st.uid)?.passes || 0) >= (a.passNeed || 1)); toast(`${a.title}: ${ok.length} kişi geçti${ok.length ? " · " + ok.map((st) => String(st.name || "").split(" ")[0]).join(", ") : ""}`); });
   $$("[data-akstop]").forEach((b) => b.onclick = () => {
