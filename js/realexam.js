@@ -1,7 +1,7 @@
 // 📝 Gerçek deneme: çocuk sınavda işaretlediğini girer, puanı sistem hesaplar.
 // Soru ve cevaplar içerikle gösterilir (harfle değil): A ve B kitapçığında sıra farklı olsa da aynı form kullanılır.
 // Sorular tek tek gelir; hepsi bitip kaydedilince cevaplar kilitlenir ve sonuç o zaman gösterilir.
-import { esc } from "./ui.js?v=96";
+import { esc } from "./ui.js?v=97";
 export const EXAM = { id: "gd3", grade: 5, title: "5. Sınıf Gelişim Değerlendirme 3 · İngilizce", date: "30 Aralık", n: 10 };
 // [resim, soru, seçenekler, akademide çalışılacak konu]
 export const QS = [
@@ -23,6 +23,9 @@ export const BLANK = -1, UNSURE = -2;
 export const label = (i, v) => v == null ? "–" : v === BLANK ? "boş" : v === UNSURE ? "hatırlamıyor" : QS[i][2][v];
 export function grade(marks, key) { const r = { d: 0, y: 0, b: 0, u: 0 }; key.forEach((k, i) => { const v = marks?.[i]; if (v === k) r.d++; else if (v === BLANK || v == null) r.b++; else if (v === UNSURE) r.u++; else r.y++; }); return r; }
 
+// net: 3 yanlış 1 doğruyu götürür
+export const netOf = (d, y) => d - y / 3;
+export const fmtNet = (x) => (Math.round(x * 100) / 100).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 // form: tek tek soru → son kontrol → onSave(marks). Yarım kalırsa draftKey ile kaldığı yerden sürer.
 export function examForm(root, { draftKey, onSave, onExit }) {
   let m = QS.map(() => null), i = 0;

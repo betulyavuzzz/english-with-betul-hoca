@@ -1,19 +1,19 @@
-import { api, isDemo, friendlyError } from "./api.js?v=96";
-import { SITE } from "./config.js?v=96";
-import { SKILLS } from "./defaults.js?v=96";
-import { EXAM, QS, KEY, WHY, examForm, grade as realScore, label as realLabel } from "./realexam.js?v=96";
-import { shuffle, $, $$, esc, toast, fmtDate, pctClass, speak, modal } from "./ui.js?v=96";
-import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS, loadRun, pendingRuns, clearRun } from "./player.js?v=96";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=96";
-import { computeBadges, computeStats } from "./badges.js?v=96";
-import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, shineMark, shineN, isShiny, SHINE_DAYS, rareOwned, RARE, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=96";
-import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=96";
-import { wordsHome } from "./words.js?v=96";
-import { srsSession } from "./srs.js?v=96";
-import { mergeSeriesDupes } from "./dupes.js?v=96";
-import { openAtelier } from "./dressup.js?v=96";
-import { akMapHtml, tacticCard, stepLabel, sideIcon } from "./akmap.js?v=96";
-import { soloStats, chestState, rollChest, chestKey, HOME_ITEMS, homeInfo, duelState, duelCheck, DUEL_GOLD, LEAGUES } from "./solo.js?v=96";
+import { api, isDemo, friendlyError } from "./api.js?v=97";
+import { SITE } from "./config.js?v=97";
+import { SKILLS } from "./defaults.js?v=97";
+import { EXAM, QS, KEY, WHY, netOf, fmtNet, examForm, grade as realScore, label as realLabel } from "./realexam.js?v=97";
+import { shuffle, $, $$, esc, toast, fmtDate, pctClass, speak, modal } from "./ui.js?v=97";
+import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS, loadRun, pendingRuns, clearRun } from "./player.js?v=97";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=97";
+import { computeBadges, computeStats } from "./badges.js?v=97";
+import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, shineMark, shineN, isShiny, SHINE_DAYS, rareOwned, RARE, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=97";
+import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=97";
+import { wordsHome } from "./words.js?v=97";
+import { srsSession } from "./srs.js?v=97";
+import { mergeSeriesDupes } from "./dupes.js?v=97";
+import { openAtelier } from "./dressup.js?v=97";
+import { akMapHtml, tacticCard, stepLabel, sideIcon } from "./akmap.js?v=97";
+import { soloStats, chestState, rollChest, chestKey, HOME_ITEMS, homeInfo, duelState, duelCheck, DUEL_GOLD, LEAGUES } from "./solo.js?v=97";
 
 const app = $("#app");
 let settings = null;
@@ -108,7 +108,7 @@ async function loadMine() {
   wordsets = ws; practice = pr;
   // Demo: Deneme Akademisi'ni otomatik ekle (gerçek sistemde öğretmen JSON ile yükler)
   if (isDemo && !as.some((a) => a.series)) {
-    try { const da = await (await fetch("data/deneme-akademisi.json?v=96")).json();
+    try { const da = await (await fetch("data/deneme-akademisi.json?v=97")).json();
       for (const a of da) { a.published = true; a.sections = []; a.grade = me.grade; as.push({ ...a, id: await api.saveAssignment(a) }); } } catch {}
   }
   const md = mergeSeriesDupes(as.filter((a) => !a.sections?.length || a.sections.includes(me.section)), ss);
@@ -961,7 +961,7 @@ function realCard(inTab) {
 function realResult(r) {
   const g = realScore(r.a, KEY), row = (i) => { const ok = r.a[i] === KEY[i], t = !ok && tacticsL().find((x) => x.focus === QS[i][3]);
     return `<div class="item-ed rv ${ok ? "ok" : "no"}"><div style="display:flex;gap:10px;justify-content:space-between"><b>${i + 1}. ${QS[i][0]} ${QS[i][1]}</b><span>${ok ? "✅" : r.a[i] === -1 ? "⬜" : r.a[i] === -2 ? "🤔" : "❌"}</span></div><p class="small" style="margin:6px 0 0">Senin cevabın: <b>${esc(realLabel(i, r.a[i]))}</b>${ok ? "" : `<br><span style="color:var(--green)">Doğrusu: <b>${esc(realLabel(i, KEY[i]))}</b></span><br>💡 ${esc(WHY[i])}`}</p>${t ? `<button class="btn ghost sm" style="margin-top:8px" data-start="${t.id}">🔁 Bu tür soruları çalış</button>` : ""}</div>`; };
-  return `<div class="card"><h3 style="margin:0">📝 Deneme sonucun</h3><p class="small muted" style="margin:2px 0 0">${esc(EXAM.title)}</p><div class="pct ${pctClass(g.d * 10)}" style="text-align:center;font-size:3rem;font-weight:800;line-height:1.2">${g.d}<small style="font-size:1.1rem">/${EXAM.n} doğru</small></div><div class="dyb"><span class="y">❌ ${g.y} yanlış</span><span class="b">⬜ ${g.b} boş</span>${g.u ? `<span class="b">🤔 ${g.u} hatırlanmıyor</span>` : ""}</div>${g.d === EXAM.n ? `<p class="center">Hepsi doğru, harikasın! 🏆</p>` : ""}${QS.map((_, i) => row(i)).join("")}</div>`;
+  return `<div class="card"><h3 style="margin:0">📝 Deneme sonucun</h3><p class="small muted" style="margin:2px 0 0">${esc(EXAM.title)}</p><div class="pct ${pctClass(g.d * 10)}" style="text-align:center;font-size:3rem;font-weight:800;line-height:1.2">${fmtNet(netOf(g.d, g.y))}<small style="font-size:1.1rem"> net</small></div><div class="dyb"><span class="d">✅ ${g.d} doğru</span><span class="y">❌ ${g.y} yanlış</span><span class="b">⬜ ${g.b} boş</span>${g.u ? `<span class="b">🤔 ${g.u} hatırlanmıyor</span>` : ""}</div><p class="small muted center" style="margin:6px 0">3 yanlış 1 doğruyu götürür.${g.u ? " Hatırlamadıkların nete katılmadı." : ""}</p>${g.d === EXAM.n ? `<p class="center">Hepsi doğru, harikasın! 🏆</p>` : ""}${QS.map((_, i) => row(i)).join("")}</div>`;
 }
 function startReal() {
   if (realMine()) { tab = "dn"; return showHome(); }
