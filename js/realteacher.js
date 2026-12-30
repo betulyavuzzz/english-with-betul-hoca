@@ -1,6 +1,6 @@
 // 📝 Gerçek deneme · öğretmen: işaretlenenler, soru analizi, gerçek sonuçla karşılaştırma
-import { esc, toast } from "./ui.js?v=97";
-import { EXAM, QS, BLANK, UNSURE, grade as score, label, KEY, netOf, fmtNet } from "./realexam.js?v=97";
+import { esc, toast } from "./ui.js?v=98";
+import { EXAM, QS, BLANK, UNSURE, grade as score, label, KEY, netOf, fmtNet } from "./realexam.js?v=98";
 // 2. deneme İngilizce sınıf net ortalaması (sonuç PDF'inden). Diğer şubeleri öğretmen yazar → settings.realPrev
 const PREV = { "İ": 2.99 };
 const prevOf = (settings, sec) => settings.realPrev?.[EXAM.id]?.[sec] ?? PREV[sec] ?? null;

@@ -1,6 +1,6 @@
 // Etkinlik oynatıcı ve puanlama
-import { esc, shuffle, speak } from "./ui.js?v=97";
-import { hintWords } from "./hint.js?v=97";
+import { esc, shuffle, speak } from "./ui.js?v=98";
+import { hintWords } from "./hint.js?v=98";
 
 export const itemPoints = (it) => (it.type === "write" ? Number(it.points || 3) : Number(it.points || 1));
 

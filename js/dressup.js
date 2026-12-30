@@ -1,9 +1,9 @@
 // 🎨 Karakter Atölyesi — 3. Ünite (Physical appearance · Clothes · Routines)
 // Kağıt bebek: karakter kur, İngilizce tarif oku/dinle, sınıf podyumu.
-import { esc, toast, speak, canSpeak } from "./ui.js?v=97";
+import { esc, toast, speak, canSpeak } from "./ui.js?v=98";
 
-import { SKINS, COLORS, HAIR, EYES, dollHTML, repaint, thumb, boxOf, hairN, hasV2, transform, hold, SUITS, suitOf, FRAME, toArt, loadArt } from "./doll.js?v=97";
-import { PACKS, WORDS, W, PARTS, GLOSS, rich, ACTS, FREQ, week } from "./unit3.js?v=97";
+import { SKINS, COLORS, HAIR, EYES, dollHTML, repaint, thumb, boxOf, hairN, hasV2, transform, hold, SUITS, suitOf, FRAME, toArt, loadArt } from "./doll.js?v=98";
+import { PACKS, WORDS, W, PARTS, GLOSS, rich, ACTS, FREQ, week } from "./unit3.js?v=98";
 // ---------- Veri
 const BASIC = ["red", "blue", "green", "yellow", "black", "white", "pink", "purple", "orange", "brown", "grey"];
 export const OPT = {

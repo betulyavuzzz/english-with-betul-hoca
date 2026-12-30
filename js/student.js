@@ -1,19 +1,19 @@
-import { api, isDemo, friendlyError } from "./api.js?v=97";
-import { SITE } from "./config.js?v=97";
-import { SKILLS } from "./defaults.js?v=97";
-import { EXAM, QS, KEY, WHY, netOf, fmtNet, examForm, grade as realScore, label as realLabel } from "./realexam.js?v=97";
-import { shuffle, $, $$, esc, toast, fmtDate, pctClass, speak, modal } from "./ui.js?v=97";
-import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS, loadRun, pendingRuns, clearRun } from "./player.js?v=97";
-import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=97";
-import { computeBadges, computeStats } from "./badges.js?v=97";
-import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, shineMark, shineN, isShiny, SHINE_DAYS, rareOwned, RARE, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=97";
-import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=97";
-import { wordsHome } from "./words.js?v=97";
-import { srsSession } from "./srs.js?v=97";
-import { mergeSeriesDupes } from "./dupes.js?v=97";
-import { openAtelier } from "./dressup.js?v=97";
-import { akMapHtml, tacticCard, stepLabel, sideIcon } from "./akmap.js?v=97";
-import { soloStats, chestState, rollChest, chestKey, HOME_ITEMS, homeInfo, duelState, duelCheck, DUEL_GOLD, LEAGUES } from "./solo.js?v=97";
+import { api, isDemo, friendlyError } from "./api.js?v=98";
+import { SITE } from "./config.js?v=98";
+import { SKILLS } from "./defaults.js?v=98";
+import { EXAM, QS, KEY, WHY, netOf, fmtNet, examForm, grade as realScore, label as realLabel } from "./realexam.js?v=98";
+import { shuffle, $, $$, esc, toast, fmtDate, pctClass, speak, modal } from "./ui.js?v=98";
+import { play, computeResult, itemSummary, answerText, correctText, scoreItem, autoWritePoints, drawSet, TAGS, loadRun, pendingRuns, clearRun } from "./player.js?v=98";
+import { AV_BASES, AV_BGS, AV_ACCS, AV_SIDES, AV_FRAMES, LOCKED_BASES, LOCKED_BGS, isUnlocked, reqShort, reqLong, avatarHtml, defaultAvatar, computeXP, LEVELS, dayKey, GAME_DAILY_XP_LIMIT, QUIZ_MIN_CORRECT, QUIZ_MIN_MS, MEMORY_MIN_STARS, weeklyEntry, weekKey, weekLabel, podiumHtml, BOX_XP, SHOP } from "./game.js?v=98";
+import { computeBadges, computeStats } from "./badges.js?v=98";
+import { streakInfo, goldInfo, weeklyQuests, QUEST_GOLD, QUEST_BONUS, petInfo, PET_SPECIES, PET_FOOD, PET_FOODS, albumSet, wordKey, petPublic, shineMark, shineN, isShiny, SHINE_DAYS, rareOwned, RARE, moodOf, srsPick, srsApply, wordWeekAdd, wordsThisWeek, SRS_GOLD } from "./fun.js?v=98";
+import { petSVG, PET_TYPES, gardenHtml, PET_ITEMS, PET_ITEM, PET_SLOTS, petBg } from "./petart.js?v=98";
+import { wordsHome } from "./words.js?v=98";
+import { srsSession } from "./srs.js?v=98";
+import { mergeSeriesDupes } from "./dupes.js?v=98";
+import { openAtelier } from "./dressup.js?v=98";
+import { akMapHtml, tacticCard, stepLabel, sideIcon } from "./akmap.js?v=98";
+import { soloStats, chestState, rollChest, chestKey, HOME_ITEMS, homeInfo, duelState, duelCheck, DUEL_GOLD, LEAGUES } from "./solo.js?v=98";
 
 const app = $("#app");
 let settings = null;
@@ -108,7 +108,7 @@ async function loadMine() {
   wordsets = ws; practice = pr;
   // Demo: Deneme Akademisi'ni otomatik ekle (gerçek sistemde öğretmen JSON ile yükler)
   if (isDemo && !as.some((a) => a.series)) {
-    try { const da = await (await fetch("data/deneme-akademisi.json?v=97")).json();
+    try { const da = await (await fetch("data/deneme-akademisi.json?v=98")).json();
       for (const a of da) { a.published = true; a.sections = []; a.grade = me.grade; as.push({ ...a, id: await api.saveAssignment(a) }); } } catch {}
   }
   const md = mergeSeriesDupes(as.filter((a) => !a.sections?.length || a.sections.includes(me.section)), ss);

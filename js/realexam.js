@@ -1,7 +1,7 @@
 // 📝 Gerçek deneme: çocuk sınavda işaretlediğini girer, puanı sistem hesaplar.
 // Soru ve cevaplar içerikle gösterilir (harfle değil): A ve B kitapçığında sıra farklı olsa da aynı form kullanılır.
 // Sorular tek tek gelir; hepsi bitip kaydedilince cevaplar kilitlenir ve sonuç o zaman gösterilir.
-import { esc } from "./ui.js?v=97";
+import { esc } from "./ui.js?v=98";
 export const EXAM = { id: "gd3", grade: 5, title: "5. Sınıf Gelişim Değerlendirme 3 · İngilizce", date: "30 Aralık", n: 10 };
 // [resim, soru, seçenekler, akademide çalışılacak konu]
 export const QS = [
@@ -19,7 +19,7 @@ export const QS = [
 // A kitapçığı sırasıyla: B D A C D B A C D A
 export const KEY = [1, 3, 0, 2, 3, 1, 0, 2, 3, 0];
 export const WHY = ["Tabloda ilk ders 08.50'de. Quarter past eight ise 8.15 demek.", "Afişte sporlar, yer ve tarih var; takımdaki öğrenci sayısı yok.", "Metinde 8.45, 9.00, 12.30 ve 3.20 geçiyor. 10.30 hiç geçmiyor.", "In public herkesin içinde demek. Bu genel bir görgü kuralı, laboratuvar kuralı değil.", "Çöp kutusu, sözlük ve silgi anlatılmış. Tahta kalemini kimse anlatmamış.", "Raise your hand, run ve listen boşluklara uyar. Keep your books ready hiçbirine uymaz.", "What is your favourite lesson? sorusunun cevabı: It is Art.", "Doktor hastanede çalışır. I teach English cümlesi öğretmene ait.", "İlk cümle: Juan is a student from Mexico.", "Müdür, kulüpler, kantin ve laboratuvar anlatılmış. Kurallardan söz yok."];
-export const BLANK = -1, UNSURE = -2;
+export const BLANK = -1, UNSURE = -2;   // UNSURE artık seçilemez; eski kayıtlar bozulmasın diye duruyor
 export const label = (i, v) => v == null ? "–" : v === BLANK ? "boş" : v === UNSURE ? "hatırlamıyor" : QS[i][2][v];
 export function grade(marks, key) { const r = { d: 0, y: 0, b: 0, u: 0 }; key.forEach((k, i) => { const v = marks?.[i]; if (v === k) r.d++; else if (v === BLANK || v == null) r.b++; else if (v === UNSURE) r.u++; else r.y++; }); return r; }
 
@@ -29,7 +29,7 @@ export const fmtNet = (x) => (Math.round(x * 100) / 100).toLocaleString("tr-TR",
 // form: tek tek soru → son kontrol → onSave(marks). Yarım kalırsa draftKey ile kaldığı yerden sürer.
 export function examForm(root, { draftKey, onSave, onExit }) {
   let m = QS.map(() => null), i = 0;
-  try { const d = JSON.parse(localStorage.getItem(draftKey) || "null"); if (Array.isArray(d) && d.length === QS.length) { m = d; i = d.findIndex((x) => x == null); if (i < 0) i = QS.length; } } catch {}
+  try { const d = JSON.parse(localStorage.getItem(draftKey) || "null"); if (Array.isArray(d) && d.length === QS.length) { m = d.map((x) => (x === UNSURE ? null : x)); i = m.findIndex((x) => x == null); if (i < 0) i = QS.length; } } catch {}
   const keep = () => { try { localStorage.setItem(draftKey, JSON.stringify(m)); } catch {} }, $ = (s) => root.querySelector(s);
   const top = (n) => `<div class="player-top"><button class="btn ghost sm" id="rxB">✕ Çık</button><div class="pbar"><span style="width:${n * 10}%"></span></div><div class="pcount">${Math.min(n + 1, QS.length)}/${QS.length}</div></div>`;
   function start() {
@@ -39,7 +39,7 @@ export function examForm(root, { draftKey, onSave, onExit }) {
   function ask() {
     scrollTo(0, 0); if (i >= QS.length) return check(); const [e, q, o] = QS[i];
     root.innerHTML = `<div class="rx player">${top(i)}<div class="card rx-q"><p style="margin:0 0 12px"><span class="rx-e">${e}</span> <span>${q}</span></p><div class="rx-o">${o.map((t, k) => `<button type="button" data-k="${k}">${esc(t)}</button>`).join("")}</div>
-      <div class="rx-x"><button type="button" data-k="${BLANK}">⬜ Boş bıraktım</button><button type="button" data-k="${UNSURE}">🤔 Hatırlamıyorum</button></div></div>
+      <div class="rx-x"><button type="button" data-k="${BLANK}">⬜ Boş bıraktım</button></div></div>
       <div class="row between"><button class="btn ghost" id="rxP" ${i ? "" : "disabled"}>← Önceki</button><button class="btn gold lg" id="rxN">Sonraki →</button></div></div>`;
     const paint = () => { root.querySelectorAll("[data-k]").forEach((b) => { const on = m[i] === Number(b.dataset.k); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); $("#rxN").disabled = m[i] == null; };
     root.querySelectorAll("[data-k]").forEach((b) => b.onclick = () => { m[i] = Number(b.dataset.k); keep(); paint(); });
