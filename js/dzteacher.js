@@ -1,7 +1,7 @@
 // 🎨 Öğretmen paneli: Karakter Atölyesi takibi
-import { esc, modal, toast } from "./ui.js?v=95";
-import { charSVG, describe } from "./dressup.js?v=95";
-import { PACKS, WORDS, W } from "./unit3.js?v=95";
+import { esc, modal, toast } from "./ui.js?v=96";
+import { charSVG, describe } from "./dressup.js?v=96";
+import { PACKS, WORDS, W } from "./unit3.js?v=96";
 const MODES = [["learn", "📚", "Öğren", 5], ["touch", "👆", "Dokun", 8], ["dress", "🎯", "Giydir", 5], ["who", "🔍", "Kim bu?", 6], ["routine", "⏰", "Rutin", 6], ["build", "✍️", "Cümle", 8]];
 const lv = (p, en) => p?.dzW?.[en]?.[0];
 const known = (p, pack) => WORDS.filter((w) => (!pack || w.pack === pack) && (lv(p, w.en) || 0) >= 2);

@@ -1,6 +1,6 @@
 // 📝 Gerçek deneme · öğretmen: işaretlenenler, soru analizi, gerçek sonuçla karşılaştırma
-import { esc, toast } from "./ui.js?v=95";
-import { EXAM, QS, BLANK, UNSURE, grade as score, label, KEY } from "./realexam.js?v=95";
+import { esc, toast } from "./ui.js?v=96";
+import { EXAM, QS, BLANK, UNSURE, grade as score, label, KEY } from "./realexam.js?v=96";
 export function realCard({ studs, practices, lastD }) {
   const P = (u) => { const r = practices.find((p) => p.uid === u)?.realEx; return r?.id === EXAM.id ? r : null; };
   const rows = studs.map((s) => ({ s, r: P(s.uid), of: s.realOf?.id === EXAM.id ? s.realOf : null })), done = rows.filter((x) => x.r), miss = rows.filter((x) => !x.r), col = (p) => (p >= 80 ? "#1f9d63" : p >= 60 ? "#f6a04d" : "#d64545");
