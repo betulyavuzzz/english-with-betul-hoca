@@ -1,7 +1,7 @@
 // 📝 Gerçek deneme: çocuk sınavda işaretlediğini girer, puanı sistem hesaplar.
 // Soru ve cevaplar içerikle gösterilir (harfle değil): A ve B kitapçığında sıra farklı olsa da aynı form kullanılır.
 // Sorular tek tek gelir; hepsi bitip kaydedilince cevaplar kilitlenir ve sonuç o zaman gösterilir.
-import { esc } from "./ui.js?v=98";
+import { esc } from "./ui.js?v=99";
 export const EXAM = { id: "gd3", grade: 5, title: "5. Sınıf Gelişim Değerlendirme 3 · İngilizce", date: "30 Aralık", n: 10 };
 // [resim, soru, seçenekler, akademide çalışılacak konu]
 export const QS = [
